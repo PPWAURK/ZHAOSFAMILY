@@ -46,10 +46,16 @@ function formatMaterialSize(sizeBytes) {
   return `${(size / (1024 * 1024 * 1024)).toFixed(1)} GB`;
 }
 
+function getMaterialPositionIds(material) {
+  return Array.isArray(material.positionIds) && material.positionIds.length > 0
+    ? material.positionIds
+    : [material.positionId];
+}
+
 function toMaterialListItem(material) {
   return {
     id: `TM-${material.id}`,
-    pos: material.positionId,
+    positionIds: getMaterialPositionIds(material),
     type: material.type,
     req: Boolean(material.isRequired),
     isPrintable: Boolean(material.isPrintable),
@@ -88,7 +94,7 @@ export default function TrainingMaterialsPage() {
   const [editingForm, setEditingForm] = useState({
     title: "",
     description: "",
-    positionId: "FOH",
+    positionIds: ["FOH"],
     type: "VIDEO",
     isRequired: false,
     isPrintable: false,
@@ -180,7 +186,7 @@ export default function TrainingMaterialsPage() {
     () =>
       flatPositions.reduce((accumulator, position) => {
         accumulator[position.code] = materials.filter(
-          (item) => item.pos === position.code,
+          (item) => item.positionIds.includes(position.code),
         ).length;
         return accumulator;
       }, {}),
@@ -189,7 +195,7 @@ export default function TrainingMaterialsPage() {
   const metrics = useMemo(
     () => [
       {
-        value: String(materials.filter((item) => item.pos === activePosition).length),
+        value: String(materials.filter((item) => item.positionIds.includes(activePosition)).length),
         label: `当前岗位 · ${activePosition}`,
       },
       { value: String(materials.length), label: "TOTAL ITEMS" },
@@ -227,7 +233,7 @@ export default function TrainingMaterialsPage() {
     setEditingForm({
       title: item.title,
       description: item.raw.description || "",
-      positionId: item.raw.positionId,
+      positionIds: item.positionIds,
       type: item.raw.type,
       isRequired: Boolean(item.raw.isRequired),
       isPrintable: Boolean(item.raw.isPrintable),
@@ -240,7 +246,7 @@ export default function TrainingMaterialsPage() {
     setEditingForm({
       title: "",
       description: "",
-      positionId: "FOH",
+      positionIds: ["FOH"],
       type: "VIDEO",
       isRequired: false,
       isPrintable: false,
@@ -285,6 +291,11 @@ export default function TrainingMaterialsPage() {
       return;
     }
 
+    if (editingForm.positionIds.length === 0) {
+      setMaterialsError("请至少选择一个岗位");
+      return;
+    }
+
     setSavingMaterialId(materialId);
     setMaterialsError("");
 
@@ -292,7 +303,7 @@ export default function TrainingMaterialsPage() {
       const updatedMaterial = await updateTrainingMaterial(materialId, {
         title: nextTitle,
         description: editingForm.description.trim(),
-        positionId: editingForm.positionId,
+        positionIds: editingForm.positionIds,
         type: editingForm.type,
         isRequired: editingForm.isRequired,
         isPrintable: editingForm.isPrintable,
@@ -472,7 +483,9 @@ export default function TrainingMaterialsPage() {
 
           {flatPositions.map((position, index) => {
             const filters = positionFilters[position.code] || { type: "all", q: "" };
-            const totalItems = materials.filter((item) => item.pos === position.code);
+            const totalItems = materials.filter((item) =>
+              item.positionIds.includes(position.code),
+            );
             const requiredCount = totalItems.filter((item) => item.req).length;
             const hasActiveFilters = filters.type !== "all" || Boolean(filters.q);
             const visibleItems = totalItems
@@ -671,22 +684,35 @@ export default function TrainingMaterialsPage() {
                                 aria-label="资料标题"
                                 placeholder="标题"
                               />
-                              <select
-                                value={editingForm.positionId}
-                                onChange={(event) =>
-                                  setEditingForm((prev) => ({
-                                    ...prev,
-                                    positionId: event.target.value,
-                                  }))
-                                }
-                                aria-label="岗位"
+                              <fieldset
+                                className={styles.materialEditPositions}
+                                aria-label="岗位（可多选）"
                               >
                                 {activePositionOptions.map((option) => (
-                                  <option key={option.code} value={option.code}>
+                                  <label
+                                    key={option.code}
+                                    className={styles.materialEditToggle}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={editingForm.positionIds.includes(
+                                        option.code,
+                                      )}
+                                      onChange={(event) =>
+                                        setEditingForm((prev) => ({
+                                          ...prev,
+                                          positionIds: event.target.checked
+                                            ? [...prev.positionIds, option.code]
+                                            : prev.positionIds.filter(
+                                                (code) => code !== option.code,
+                                              ),
+                                        }))
+                                      }
+                                    />
                                     {getTrainingPositionLabel(option, "zh")}
-                                  </option>
+                                  </label>
                                 ))}
-                              </select>
+                              </fieldset>
                               <select
                                 value={editingForm.type}
                                 onChange={(event) =>
@@ -805,7 +831,7 @@ export default function TrainingMaterialsPage() {
                             </b>
                           )}
                           <div className={styles.materialSub}>
-                            {item.pos} · {item.type} · {item.raw.mimeType || "FILE"} · {item.sub}
+                            {item.positionIds.join(", ")} · {item.type} · {item.raw.mimeType || "FILE"} · {item.sub}
                           </div>
                         </div>
                         <div className={styles.materialCode}>{item.id}</div>
