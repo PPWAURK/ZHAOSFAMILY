@@ -132,11 +132,14 @@ export type TrainingMaterialRecipient = {
 export function resolveTrainingMaterialRecipients<
   T extends TrainingMaterialRecipient,
 >(
-  positionCode: string,
+  positionCode: string | readonly string[],
   positions: TrainingPositionResolverPositionRow[],
   mappings: TrainingJobRolePositionRow[],
   users: T[],
 ): T[] {
+  const targetCodes =
+    typeof positionCode === 'string' ? [positionCode] : positionCode;
+
   return users.filter((user) => {
     const { positionCodes } = resolveTrainingPositionCodes(
       user.jobRole,
@@ -144,7 +147,7 @@ export function resolveTrainingMaterialRecipients<
       mappings,
     );
 
-    return positionCodes.includes(positionCode);
+    return targetCodes.some((code) => positionCodes.includes(code));
   });
 }
 

@@ -475,10 +475,26 @@ model TrainingMaterial {
   progress          TrainingMaterialProgress[]
   quiz              TrainingQuiz?
   badgeRequirements TrainingBadgeRequirement[]
+  positions         TrainingMaterialPosition[]
 
   @@index([positionId])
   @@index([type])
   @@map("training_materials")
+}
+
+// A material can target several positions. `TrainingMaterial.positionId` is
+// kept as the "primary" (first selected) position for legacy consumers; this
+// join table is the source of truth for which positions a material applies to.
+model TrainingMaterialPosition {
+  materialId Int      @map("material_id")
+  positionId String   @map("position_id") @db.VarChar(40)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  material TrainingMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@id([materialId, positionId])
+  @@index([positionId])
+  @@map("training_material_positions")
 }
 
 // Singleton (id = 1) holding HQ-configurable AI quiz-generation settings.

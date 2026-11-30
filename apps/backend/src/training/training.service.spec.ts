@@ -19,6 +19,8 @@ describe('TrainingService', () => {
         findUnique: jest.fn(),
         delete: jest.fn(),
         findMany: jest.fn(),
+      },
+      trainingMaterialPosition: {
         count: jest.fn(),
       },
       trainingMaterialProgress: {
@@ -429,6 +431,142 @@ describe('TrainingService', () => {
     expect(prismaService.trainingMaterial.create).not.toHaveBeenCalled();
   });
 
+  it('stores every selected position and uses the first as the primary one', async () => {
+    const { service, prismaService } = createService();
+    prismaService.trainingPosition.findUnique.mockResolvedValue({
+      isActive: true,
+    });
+    prismaService.trainingMaterial.create.mockResolvedValue({
+      ...buildMaterialRow({ id: 7, positionId: 'FOH', isRequired: false }),
+      positions: [{ positionId: 'FOH' }, { positionId: 'BOH' }],
+    });
+
+    const result = await service.createMaterial({
+      positionIds: ['FOH', 'BOH', 'FOH'],
+      type: 'VIDEO',
+      notifyUsers: false,
+      title: 'Greeting',
+      originalName: 'greeting.mp4',
+      mimeType: 'video/mp4',
+      sizeBytes: 120,
+      bucket: 'company-private-files',
+      objectKey: 'training/FOH/VIDEO/greeting.mp4',
+    });
+
+    expect(prismaService.trainingMaterial.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: matchObject({
+          positionId: 'FOH',
+          positions: {
+            create: [{ positionId: 'FOH' }, { positionId: 'BOH' }],
+          },
+        }),
+      }),
+    );
+    expect(result.positionIds).toEqual(['FOH', 'BOH']);
+  });
+
+  it('still accepts the legacy single positionId on create', async () => {
+    const { service, prismaService } = createService();
+    prismaService.trainingPosition.findUnique.mockResolvedValue({
+      isActive: true,
+    });
+    prismaService.trainingMaterial.create.mockResolvedValue(
+      buildMaterialRow({ id: 8, positionId: 'FOH', isRequired: false }),
+    );
+
+    const result = await service.createMaterial({
+      positionId: 'FOH',
+      type: 'VIDEO',
+      notifyUsers: false,
+      title: 'Greeting',
+      originalName: 'greeting.mp4',
+      mimeType: 'video/mp4',
+      sizeBytes: 120,
+      bucket: 'company-private-files',
+      objectKey: 'training/FOH/VIDEO/greeting.mp4',
+    });
+
+    expect(prismaService.trainingMaterial.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: matchObject({
+          positions: { create: [{ positionId: 'FOH' }] },
+        }),
+      }),
+    );
+    expect(result.positionIds).toEqual(['FOH']);
+  });
+
+  it('rejects creating a material without any position', async () => {
+    const { service, prismaService } = createService();
+
+    await expect(
+      service.createMaterial({
+        positionIds: [],
+        type: 'VIDEO',
+        title: 'Greeting',
+        originalName: 'greeting.mp4',
+        mimeType: 'video/mp4',
+        sizeBytes: 120,
+        bucket: 'company-private-files',
+        objectKey: 'training/FOH/VIDEO/greeting.mp4',
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(prismaService.trainingMaterial.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects the whole material when any selected position is inactive', async () => {
+    const { service, prismaService } = createService();
+    prismaService.trainingPosition.findUnique
+      .mockResolvedValueOnce({ isActive: true })
+      .mockResolvedValueOnce({ isActive: false });
+
+    await expect(
+      service.createMaterial({
+        positionIds: ['FOH', 'OLD_POSITION'],
+        type: 'VIDEO',
+        title: 'Greeting',
+        originalName: 'greeting.mp4',
+        mimeType: 'video/mp4',
+        sizeBytes: 120,
+        bucket: 'company-private-files',
+        objectKey: 'training/FOH/VIDEO/greeting.mp4',
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(prismaService.trainingMaterial.create).not.toHaveBeenCalled();
+  });
+
+  it('replaces the position set when updating positionIds', async () => {
+    const { service, prismaService } = createService();
+    prismaService.trainingMaterial.findUnique.mockResolvedValue(
+      buildMaterialRow({ id: 9, positionId: 'FOH', isRequired: false }),
+    );
+    prismaService.trainingPosition.findUnique.mockResolvedValue({
+      isActive: true,
+    });
+    prismaService.trainingMaterial.update.mockResolvedValue({
+      ...buildMaterialRow({ id: 9, positionId: 'BOH', isRequired: false }),
+      positions: [{ positionId: 'BOH' }, { positionId: 'CASH' }],
+    });
+
+    const result = await service.updateMaterial(9, {
+      positionIds: ['BOH', 'CASH'],
+    });
+
+    expect(prismaService.trainingMaterial.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: matchObject({
+          positionId: 'BOH',
+          positions: {
+            deleteMany: {},
+            create: [{ positionId: 'BOH' }, { positionId: 'CASH' }],
+          },
+        }),
+      }),
+    );
+    expect(result.positionIds).toEqual(['BOH', 'CASH']);
+  });
+
   it('rejects printable training materials that are not PDFs', async () => {
     const { service, prismaService } = createService();
 
@@ -678,7 +816,7 @@ describe('TrainingService', () => {
 
     prismaService.trainingPosition.findUnique.mockResolvedValue(row);
     prismaService.trainingPosition.count.mockResolvedValue(0);
-    prismaService.trainingMaterial.count.mockResolvedValue(0);
+    prismaService.trainingMaterialPosition.count.mockResolvedValue(0);
     prismaService.trainingPosition.delete.mockResolvedValue(row);
 
     await expect(service.deletePosition('CUSTOM_BARISTA')).resolves.toEqual({
@@ -719,7 +857,7 @@ describe('TrainingService', () => {
       sortOrder: 90,
     });
     prismaService.trainingPosition.count.mockResolvedValue(0);
-    prismaService.trainingMaterial.count.mockResolvedValue(1);
+    prismaService.trainingMaterialPosition.count.mockResolvedValue(1);
 
     await expect(
       service.deletePosition('CUSTOM_BARISTA'),
@@ -741,7 +879,7 @@ describe('TrainingService', () => {
       sortOrder: 90,
     });
     prismaService.trainingPosition.count.mockResolvedValue(0);
-    prismaService.trainingMaterial.count.mockResolvedValue(0);
+    prismaService.trainingMaterialPosition.count.mockResolvedValue(0);
     prismaService.trainingJobRolePosition.count.mockResolvedValue(1);
 
     await expect(
@@ -945,8 +1083,8 @@ describe('TrainingService', () => {
     expect(prismaService.trainingMaterial.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          positionId: {
-            in: ['FRONT_HOST', 'FOH', 'ALL'],
+          positions: {
+            some: { positionId: { in: ['FRONT_HOST', 'FOH', 'ALL'] } },
           },
         },
       }),
@@ -1055,9 +1193,7 @@ describe('TrainingService', () => {
     expect(prismaService.trainingMaterial.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          positionId: {
-            in: ['ALL', 'HOLDING'],
-          },
+          positions: { some: { positionId: { in: ['ALL', 'HOLDING'] } } },
         },
       }),
     );
@@ -1209,8 +1345,12 @@ describe('TrainingService', () => {
     expect(prismaService.trainingMaterial.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          positionId: {
-            in: ['ALL', 'FOH', 'BOH', 'CASH', 'SM', 'RM', 'HOLDING'],
+          positions: {
+            some: {
+              positionId: {
+                in: ['ALL', 'FOH', 'BOH', 'CASH', 'SM', 'RM', 'HOLDING'],
+              },
+            },
           },
         },
       }),
@@ -1732,6 +1872,10 @@ describe('TrainingService', () => {
     });
   });
 });
+
+function matchObject(shape: Record<string, unknown>): Record<string, unknown> {
+  return expect.objectContaining(shape) as Record<string, unknown>;
+}
 
 function buildMaterialRow(overrides: {
   id: number;

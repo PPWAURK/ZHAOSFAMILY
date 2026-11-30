@@ -42,6 +42,7 @@ type ReportUser = {
 type RequiredMaterial = {
   id: number;
   positionId: string;
+  positions?: { positionId: string }[];
 };
 
 type ProgressRow = {
@@ -247,8 +248,12 @@ export class TrainingMonthlyReportService {
       mappings,
     ).positionCodes;
     const positionCodeSet = new Set(positionCodes);
-    const requiredMaterials = materials.filter((material) =>
-      positionCodeSet.has(material.positionId),
+    const requiredMaterials = materials.filter(
+      (material) =>
+        positionCodeSet.has(material.positionId) ||
+        (material.positions ?? []).some((position) =>
+          positionCodeSet.has(position.positionId),
+        ),
     );
     const requiredMaterialIds = new Set(
       requiredMaterials.map((material) => material.id),
@@ -514,7 +519,11 @@ export class TrainingMonthlyReportService {
   private async listRequiredMaterials(): Promise<RequiredMaterial[]> {
     return this.prismaService.trainingMaterial.findMany({
       where: { isRequired: true },
-      select: { id: true, positionId: true },
+      select: {
+        id: true,
+        positionId: true,
+        positions: { select: { positionId: true } },
+      },
       orderBy: [{ id: 'asc' }],
     });
   }

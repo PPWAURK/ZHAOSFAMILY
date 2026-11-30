@@ -47,9 +47,15 @@ export const TRAINING_MATERIAL_TYPES = [
   'OTHER',
 ] as const;
 
+/** Upper bound on positions per material (guards against oversized payloads). */
+export const MAX_MATERIAL_POSITIONS = 100;
+
 export type TrainingMaterialItem = {
   id: number;
+  /** Primary (first selected) position, kept for legacy consumers. */
   positionId: string;
+  /** Every position the material applies to; the primary one comes first. */
+  positionIds: string[];
   type: string;
   isRequired: boolean;
   isPrintable: boolean;

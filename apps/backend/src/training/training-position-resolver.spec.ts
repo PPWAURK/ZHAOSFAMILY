@@ -191,4 +191,17 @@ describe('resolveTrainingMaterialRecipients', () => {
     // never reaches them.
     expect(recipientIds('FOH')).not.toContain(4);
   });
+
+  it('unions the recipients of every position when several are given', () => {
+    const ids = resolveTrainingMaterialRecipients(
+      ['FOH', 'BOH'],
+      positions,
+      mappings,
+      users,
+    )
+      .map((user) => user.id)
+      .sort();
+
+    expect(ids).toEqual([1, 2, 3]);
+  });
 });
