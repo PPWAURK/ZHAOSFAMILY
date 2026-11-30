@@ -35,7 +35,13 @@ export async function uploadTrainingMedia(
   formData.append("file", file);
   formData.append("folder", options.folder || "training/ALL/GENERAL");
 
-  return apiClient.upload<TrainingMediaUploadResult>("/media/upload", formData);
+  return apiClient.upload<TrainingMediaUploadResult>("/media/upload", formData, {
+    onUploadProgress: options.onProgress
+      ? (event) => {
+          if (event.total) options.onProgress?.(event.loaded / event.total);
+        }
+      : undefined,
+  });
 }
 
 export async function fetchTrainingCourse(id: string): Promise<TrainingCourse> {

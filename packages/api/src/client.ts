@@ -44,7 +44,11 @@ export type ApiClient = {
     config?: AxiosRequestConfig,
   ) => Promise<TResponse>;
   delete: <TResponse = unknown>(path: string, config?: AxiosRequestConfig) => Promise<TResponse>;
-  upload: <TResponse = unknown>(path: string, formData: FormData) => Promise<TResponse>;
+  upload: <TResponse = unknown>(
+    path: string,
+    formData: FormData,
+    config?: Pick<AxiosRequestConfig, "onUploadProgress">,
+  ) => Promise<TResponse>;
   refresh: () => Promise<string | null>;
 };
 
@@ -207,8 +211,13 @@ export function createApiClient({
       request<TResponse>({ ...config, method: "PUT", url: path, data: body }),
     delete: <TResponse = unknown>(path: string, config?: AxiosRequestConfig) =>
       request<TResponse>({ ...config, method: "DELETE", url: path }),
-    upload: <TResponse = unknown>(path: string, formData: FormData) =>
+    upload: <TResponse = unknown>(
+      path: string,
+      formData: FormData,
+      config?: Pick<AxiosRequestConfig, "onUploadProgress">,
+    ) =>
       request<TResponse>({
+        onUploadProgress: config?.onUploadProgress,
         method: "POST",
         url: path,
         data: formData,
