@@ -1,0 +1,400 @@
+.workspace {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 18px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink-10);
+  padding: 28px 0;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 760px;
+}
+
+.title {
+  margin: 16px 0 10px;
+  font-family: var(--zh-serif);
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0 0 18px;
+  color: var(--ink-50);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 70px;
+  padding: 10px 14px;
+  border: 1px dashed var(--ink-30);
+  background: var(--cream);
+  color: var(--ink-50);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.dropzone:hover {
+  border-color: var(--red);
+  color: var(--ink-70);
+}
+
+.dropzoneAction {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.fileInput {
+  display: none;
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 14px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-50);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--red);
+}
+
+.queueHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.queueHeader span {
+  color: var(--ink-50);
+}
+
+.queueHeader a {
+  color: var(--red);
+  text-decoration: none;
+}
+
+.cards {
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--ink-10);
+  background: var(--paper);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardFile {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.cardFile strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.cardFile span {
+  color: var(--ink-50);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.cardStatus {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.statusReady,
+.statusActive {
+  color: var(--warn);
+}
+
+.statusUploaded {
+  color: var(--ok);
+}
+
+.statusFailed {
+  color: var(--red);
+}
+
+.cardStatus button,
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-50);
+  font: 10px var(--mono);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.linkButton {
+  justify-self: start;
+  color: var(--red);
+}
+
+.cardStatus button:hover:not(:disabled),
+.linkButton:hover:not(:disabled) {
+  color: var(--red-deep);
+}
+
+.cardStatus button:disabled,
+.linkButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cardStatus button:focus-visible,
+.linkButton:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.progress {
+  height: 4px;
+  background: var(--ink-10);
+}
+
+.progressBar {
+  height: 100%;
+  background: var(--red);
+  transition: width 0.2s ease;
+}
+
+.cardError {
+  margin: 0;
+  color: var(--red);
+  font-size: 12px;
+}
+
+.cardFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-50);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.field input,
+.field select,
+.positionPicker input,
+.positionPickerInvalid input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--ink-10);
+  background: var(--paper);
+  color: var(--ink);
+  font: 13px var(--zh);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.field input:focus,
+.field select:focus,
+.positionPicker input:focus,
+.positionPickerInvalid input:focus {
+  border-color: var(--red);
+  outline: 2px solid color-mix(in srgb, var(--red) 18%, transparent);
+  outline-offset: 2px;
+}
+
+.positionPicker,
+.positionPickerInvalid {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--ink-10);
+}
+
+.positionPickerInvalid {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.positionPickerHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-50);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.positionPickerHeader strong {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.positionOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.positionOption,
+.positionOptionActive {
+  display: grid;
+  gap: 3px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--ink-10);
+  background: var(--paper);
+  color: var(--ink-70);
+  text-align: left;
+  cursor: pointer;
+}
+
+.positionOption span,
+.positionOptionActive span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.positionOption small,
+.positionOptionActive small {
+  color: var(--ink-50);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.positionOption:hover:not(:disabled) {
+  border-color: var(--ink-30);
+}
+
+.positionOptionActive {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red-deep);
+}
+
+.positionOptionActive small {
+  color: var(--red-deep);
+}
+
+.positionOption:focus-visible,
+.positionOptionActive:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.positionOption:disabled,
+.positionOptionActive:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.positionEmpty,
+.empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink-50);
+  font-size: 13px;
+}
+
+.positionError {
+  margin: 0;
+  color: var(--red);
+  font-size: 12px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.submitButton {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.submitButton:disabled {
+  background: var(--ink-10);
+  border-color: var(--ink-10);
+  color: var(--ink-40);
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .cardFields {
+    grid-template-columns: 1fr;
+  }
+
+  .footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

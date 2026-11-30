@@ -20,7 +20,10 @@ export type TrainingMaterial = {
   description?: string | null;
   type?: TrainingMaterialType | null;
   isPrintable?: boolean;
+  /** Primary position (first selected); kept for legacy consumers. */
   positionId?: string | null;
+  /** Every position the material applies to. */
+  positionIds?: string[];
   objectKey?: string | null;
   [key: string]: unknown;
 };
@@ -33,6 +36,8 @@ export type TrainingMaterialFilters = {
 
 export type TrainingMediaUploadOptions = {
   folder?: string;
+  /** Called with a 0..1 fraction while the file bytes are being sent. */
+  onProgress?: (fraction: number) => void;
 };
 
 export type TrainingMediaUploadResult = {
@@ -44,7 +49,21 @@ export type TrainingMediaUploadResult = {
   [key: string]: unknown;
 };
 
-export type CreateTrainingMaterialInput = Record<string, unknown>;
+export type CreateTrainingMaterialInput = {
+  /** One or more positions; the first becomes the primary position. */
+  positionIds: string[];
+  type: string;
+  isRequired?: boolean;
+  isPrintable?: boolean;
+  notifyUsers?: boolean;
+  title: string;
+  description?: string;
+  originalName?: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  bucket?: string;
+  objectKey?: string;
+};
 
 export type UpdateTrainingMaterialInput = Record<string, unknown>;
 

@@ -4,10 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
 import TrainingLayout from "@/features/training/components/TrainingLayout";
-import TrainingUploadWorkspace, {
-  getFileBaseName,
-  getMediaTypeForFile,
-} from "@/features/training/components/TrainingUploadWorkspace";
+import TrainingUploadWorkspace from "@/features/training/components/TrainingUploadWorkspace";
 import { TRAINING_COPY } from "@/features/training/constants/training-copy";
 import {
   createTrainingMaterial,
@@ -17,10 +14,18 @@ import {
 import {
   DEFAULT_TRAINING_POSITION_TREE,
   flattenTrainingPositions,
-  getTrainingPositionLabel,
-  getTrainingPositionSecondaryLabel,
   mergeDefaultTrainingPositions,
 } from "@/features/training/utils/trainingPositions";
+import {
+  applyPositionsToAll,
+  createQueuedFile,
+  getItemsMissingPositions,
+  getPendingItems,
+  getFileBaseName,
+  resolveMediaType,
+  splitOversizedFiles,
+  toggleItemPosition,
+} from "@/features/training/utils/trainingUploadQueue";
 
 const UPLOAD_PAGE_COPY = {
   zh: {
@@ -64,28 +69,6 @@ const UPLOAD_PAGE_COPY = {
   },
 };
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 * 1024;
-const MEDIA_TYPE_OPTIONS = [
-  { value: "AUTO", label: "自动识别" },
-  { value: "VIDEO", label: "视频" },
-  { value: "PDF", label: "PDF" },
-  { value: "IMAGE", label: "图片" },
-  { value: "ARTICLE", label: "文章" },
-  { value: "QUIZ", label: "测验" },
-  { value: "OTHER", label: "其他" },
-];
-
-function getPositionSearchText(position) {
-  return [
-    position.code,
-    getTrainingPositionLabel(position, "zh"),
-    getTrainingPositionSecondaryLabel(position, "zh"),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-}
-
 export default function TrainingUploadPage() {
   const { user, isLoading } = useAuth();
   const nextFileIdRef = useRef(0);
@@ -93,12 +76,9 @@ export default function TrainingUploadPage() {
   const [uploadSummary, setUploadSummary] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [isUploading, setIsUploading] = useState(false);
-  const [positionId, setPositionId] = useState("FOH");
-  const [positionQuery, setPositionQuery] = useState("");
+  const [showValidation, setShowValidation] = useState(false);
   const [positions, setPositions] = useState(DEFAULT_TRAINING_POSITION_TREE);
   const [positionsError, setPositionsError] = useState("");
-  const [mediaType, setMediaType] = useState("AUTO");
-  const [materialTitle, setMaterialTitle] = useState("");
   const [isRequired, setIsRequired] = useState(false);
   const [isPrintable, setIsPrintable] = useState(false);
   const [shouldNotify, setShouldNotify] = useState(true);
@@ -109,22 +89,7 @@ export default function TrainingUploadPage() {
       flattenTrainingPositions(positions).filter((position) => position.isActive),
     [positions],
   );
-  const filteredPositionOptions = useMemo(() => {
-    const normalizedQuery = positionQuery.trim().toLowerCase();
-
-    if (!normalizedQuery) return positionOptions;
-
-    return positionOptions.filter((position) =>
-      getPositionSearchText(position).includes(normalizedQuery),
-    );
-  }, [positionOptions, positionQuery]);
-  const selectedPosition = positionOptions.find(
-    (position) => position.code === positionId,
-  );
-  const pendingFiles = queuedFiles.filter(
-    (item) => item.status !== "uploaded",
-  );
-  const hasSingleFile = queuedFiles.length === 1;
+  const pendingFileCount = getPendingItems(queuedFiles).length;
 
   useEffect(() => {
     let isActive = true;
@@ -137,18 +102,8 @@ export default function TrainingUploadPage() {
           return;
         }
 
-        const mergedPositions = mergeDefaultTrainingPositions(nextPositions);
-        const nextOptions = flattenTrainingPositions(mergedPositions).filter(
-          (position) => position.isActive,
-        );
-        setPositions(mergedPositions);
+        setPositions(mergeDefaultTrainingPositions(nextPositions));
         setPositionsError("");
-
-        setPositionId((currentPositionId) =>
-          nextOptions.some((position) => position.code === currentPositionId)
-            ? currentPositionId
-            : nextOptions[0]?.code || "FOH",
-        );
       } catch (error) {
         if (isActive) {
           setPositionsError(error.message || "岗位列表加载失败，已使用默认岗位。");
@@ -166,34 +121,52 @@ export default function TrainingUploadPage() {
   function addFiles(files) {
     if (isUploading) return;
 
-    const oversizedFiles = files.filter((file) => file.size > MAX_UPLOAD_BYTES);
-    const validFiles = files.filter((file) => file.size <= MAX_UPLOAD_BYTES);
+    const { accepted, oversizedCount } = splitOversizedFiles(files);
 
-    if (validFiles.length > 0) {
+    if (accepted.length > 0) {
       setQueuedFiles((currentFiles) => [
         ...currentFiles,
-        ...validFiles.map((file) => ({
-          id: `${file.name}-${file.lastModified}-${nextFileIdRef.current++}`,
-          file,
-          status: "ready",
-          error: "",
-          objectKey: "",
-        })),
+        ...accepted.map((file) =>
+          createQueuedFile(
+            file,
+            `${file.name}-${file.lastModified}-${nextFileIdRef.current++}`,
+          ),
+        ),
       ]);
-    }
-
-    if (validFiles.length === 1 && queuedFiles.length === 0) {
-      setMaterialTitle(getFileBaseName(validFiles[0].name));
-    } else if (validFiles.length > 1) {
-      setMaterialTitle("");
     }
 
     setUploadSummary(null);
     setErrorMessage(
-      oversizedFiles.length > 0
-        ? `${oversizedFiles.length} 个文件超过 5GB，未加入上传队列。`
+      oversizedCount > 0
+        ? `${oversizedCount} 个文件超过 5GB，未加入上传队列。`
         : "",
     );
+  }
+
+  function updateQueuedFile(fileId, changes) {
+    setQueuedFiles((currentFiles) =>
+      currentFiles.map((item) =>
+        item.id === fileId ? { ...item, ...changes } : item,
+      ),
+    );
+  }
+
+  function togglePosition(fileId, positionCode) {
+    setQueuedFiles((currentFiles) =>
+      currentFiles.map((item) =>
+        item.id === fileId ? toggleItemPosition(item, positionCode) : item,
+      ),
+    );
+  }
+
+  function applyPositionsFrom(fileId) {
+    setQueuedFiles((currentFiles) => {
+      const source = currentFiles.find((item) => item.id === fileId);
+
+      return source
+        ? applyPositionsToAll(currentFiles, source.positionIds)
+        : currentFiles;
+    });
   }
 
   function removeFile(fileId) {
@@ -214,23 +187,60 @@ export default function TrainingUploadPage() {
     setUploadSummary(null);
   }
 
-  function updateQueuedFile(fileId, changes) {
-    setQueuedFiles((currentFiles) =>
-      currentFiles.map((item) =>
-        item.id === fileId ? { ...item, ...changes } : item,
-      ),
-    );
-  }
+  /** Uploads the file (unless a previous attempt already did) and creates the material. */
+  async function uploadItem(item) {
+    const materialType = resolveMediaType(item);
+    let uploaded = item.uploaded;
 
-  function getMaterialTitle(file) {
-    return hasSingleFile && materialTitle.trim()
-      ? materialTitle.trim()
-      : getFileBaseName(file.name);
+    if (!uploaded) {
+      updateQueuedFile(item.id, { status: "uploading", progress: 0, error: "" });
+      uploaded = await uploadTrainingMedia(item.file, {
+        folder: `training/${item.positionIds[0]}/${materialType}`,
+        onProgress: (progress) => updateQueuedFile(item.id, { progress }),
+      });
+      updateQueuedFile(item.id, { uploaded, progress: 1 });
+    }
+
+    updateQueuedFile(item.id, { status: "creating", error: "" });
+
+    const material = await createTrainingMaterial({
+      positionIds: item.positionIds,
+      type: materialType,
+      isRequired,
+      isPrintable:
+        isPrintable && uploaded.mimeType?.toLowerCase() === "application/pdf",
+      notifyUsers: shouldNotify,
+      title: item.title.trim() || getFileBaseName(item.file.name),
+      description: "",
+      originalName: uploaded.originalName,
+      mimeType: uploaded.mimeType,
+      sizeBytes: uploaded.size,
+      bucket: uploaded.bucket,
+      objectKey: uploaded.objectKey,
+    });
+
+    updateQueuedFile(item.id, {
+      status: "uploaded",
+      materialId: material.id,
+      progress: 1,
+    });
   }
 
   async function handleUpload() {
-    if (pendingFiles.length === 0) {
+    const pendingItems = getPendingItems(queuedFiles);
+
+    if (pendingItems.length === 0) {
       setErrorMessage("请先选择至少一个文件。");
+      return;
+    }
+
+    setShowValidation(true);
+    const missingPositions = getItemsMissingPositions(queuedFiles);
+
+    if (missingPositions.length > 0) {
+      setErrorMessage(
+        `还有 ${missingPositions.length} 份资料没有选择岗位，请为每份资料至少勾选一个岗位。`,
+      );
       return;
     }
 
@@ -241,38 +251,10 @@ export default function TrainingUploadPage() {
     let uploadedCount = 0;
     let failedCount = 0;
 
-    for (const item of pendingFiles) {
-      const materialType = mediaType === "AUTO" ? getMediaTypeForFile(item.file) : mediaType;
-      const uploadFolder = `training/${positionId}/${materialType}`;
-
-      updateQueuedFile(item.id, { status: "uploading", error: "" });
-
+    for (const item of pendingItems) {
       try {
-        const uploaded = await uploadTrainingMedia(item.file, {
-          folder: uploadFolder,
-        });
-        const material = await createTrainingMaterial({
-          positionId,
-          type: materialType,
-          isRequired,
-          isPrintable:
-            isPrintable && uploaded.mimeType?.toLowerCase() === "application/pdf",
-          notifyUsers: shouldNotify,
-          title: getMaterialTitle(item.file),
-          description: "",
-          originalName: uploaded.originalName,
-          mimeType: uploaded.mimeType,
-          sizeBytes: uploaded.size,
-          bucket: uploaded.bucket,
-          objectKey: uploaded.objectKey,
-        });
-
+        await uploadItem(item);
         uploadedCount += 1;
-        updateQueuedFile(item.id, {
-          status: "uploaded",
-          materialId: material.id,
-          objectKey: uploaded.objectKey || "",
-        });
       } catch (error) {
         failedCount += 1;
         updateQueuedFile(item.id, {
@@ -283,10 +265,9 @@ export default function TrainingUploadPage() {
     }
 
     setIsUploading(false);
-
     setUploadSummary({ uploadedCount, failedCount });
     if (failedCount > 0) {
-      setErrorMessage(`${failedCount} 个文件上传失败，可在右侧队列中查看并重试。`);
+      setErrorMessage(`${failedCount} 份资料上传失败，已保留在列表中，可直接再次提交重试。`);
     }
   }
 
@@ -302,33 +283,26 @@ export default function TrainingUploadPage() {
             </section>
           ) : (
             <TrainingUploadWorkspace
-              hasSingleFile={hasSingleFile}
               isRequired={isRequired}
               isPrintable={isPrintable}
               shouldNotify={shouldNotify}
               isUploading={isUploading}
-              materialTitle={materialTitle}
-              mediaType={mediaType}
-              mediaTypeOptions={MEDIA_TYPE_OPTIONS}
-              pendingFileCount={pendingFiles.length}
-              positionId={positionId}
-              positionOptions={filteredPositionOptions}
-              positionQuery={positionQuery}
+              showValidation={showValidation}
+              pendingFileCount={pendingFileCount}
+              positionOptions={positionOptions}
               positionsError={positionsError}
               queuedFiles={queuedFiles}
-              selectedPosition={selectedPosition}
               onAddFiles={addFiles}
               onClearUploadedFiles={clearUploadedFiles}
-              onMaterialTitleChange={setMaterialTitle}
-              onMediaTypeChange={setMediaType}
-              onPositionChange={setPositionId}
-              onPositionQueryChange={setPositionQuery}
+              onItemChange={updateQueuedFile}
+              onTogglePosition={togglePosition}
+              onApplyPositionsToAll={applyPositionsFrom}
               onRemoveFile={removeFile}
               onRequiredChange={setIsRequired}
               onPrintableChange={setIsPrintable}
               onNotifyChange={setShouldNotify}
               onUpload={handleUpload}
-              styles={styles}
+              pageStyles={styles}
               t={t}
             />
           )}

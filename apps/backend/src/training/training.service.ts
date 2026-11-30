@@ -45,9 +45,14 @@ import {
 } from './training-position-resolver';
 import type { TrainingJobRolePositionRow } from './training-position-resolver';
 
+const MATERIAL_POSITIONS_INCLUDE = {
+  positions: { select: { positionId: true } },
+} as const;
+
 type TrainingMaterialRow = {
   id: number;
   positionId: string;
+  positions?: { positionId: string }[];
   type: string;
   isRequired: boolean;
   isPrintable: boolean;
@@ -154,12 +159,45 @@ const SYSTEM_POSITION_CODES = new Set([
   'KITCHEN_VERSATILE',
 ]);
 
+/** Primary position first, then the rest of the join rows, de-duplicated. */
+function getMaterialPositionIds(row: {
+  positionId: string;
+  positions?: { positionId: string }[];
+}): string[] {
+  return [
+    ...new Set([
+      row.positionId,
+      ...(row.positions ?? []).map((position) => position.positionId),
+    ]),
+  ];
+}
+
+/**
+ * Normalises the requested positions of a create/update payload: the new
+ * `positionIds` list wins, the legacy single `positionId` is still accepted.
+ * The first entry becomes the material's primary position.
+ */
+function resolveRequestedPositionIds(dto: {
+  positionId?: string;
+  positionIds?: string[];
+}): string[] {
+  const requested = dto.positionIds ?? (dto.positionId ? [dto.positionId] : []);
+  const unique = [...new Set(requested)];
+
+  if (unique.length === 0) {
+    throw new BadRequestException('INVALID_TRAINING_POSITION');
+  }
+
+  return unique;
+}
+
 function toTrainingMaterialItem(
   row: TrainingMaterialRow,
 ): TrainingMaterialItem {
   return {
     id: row.id,
     positionId: row.positionId,
+    positionIds: getMaterialPositionIds(row),
     type: row.type,
     isRequired: row.isRequired,
     isPrintable: row.isPrintable,
@@ -465,7 +503,7 @@ export class TrainingService {
       this.prismaService.trainingPosition.count({
         where: { parentCode: code },
       }),
-      this.prismaService.trainingMaterial.count({
+      this.prismaService.trainingMaterialPosition.count({
         where: { positionId: code },
       }),
       this.prismaService.trainingJobRolePosition.count({
@@ -499,7 +537,7 @@ export class TrainingService {
     const rows = await this.prismaService.trainingMaterial.findMany({
       where: {
         ...(query.positionId !== undefined
-          ? { positionId: query.positionId }
+          ? { positions: { some: { positionId: query.positionId } } }
           : {}),
         ...(query.type !== undefined ? { type: query.type } : {}),
         ...(searchText
@@ -512,6 +550,7 @@ export class TrainingService {
             }
           : {}),
       },
+      include: MATERIAL_POSITIONS_INCLUDE,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
 
@@ -521,6 +560,7 @@ export class TrainingService {
   async getMaterial(id: number): Promise<TrainingMaterialItem> {
     const row = await this.prismaService.trainingMaterial.findUnique({
       where: { id },
+      include: MATERIAL_POSITIONS_INCLUDE,
     });
 
     if (!row) {
@@ -844,13 +884,18 @@ export class TrainingService {
       this.listActivePositionRows(),
       this.listJobRolePositionRows(),
       this.prismaService.trainingMaterial.findMany({
-        select: { id: true, positionId: true, isRequired: true },
+        select: {
+          id: true,
+          positionId: true,
+          isRequired: true,
+          positions: { select: { positionId: true } },
+        },
       }),
     ]);
     const mappedRoles = new Set(mappings.map((mapping) => mapping.jobRole));
     const positionCodes = new Set(positions.map((position) => position.code));
     const materialPositionCodes = new Set(
-      materials.map((material) => material.positionId),
+      materials.flatMap(getMaterialPositionIds),
     );
 
     return {
@@ -863,8 +908,8 @@ export class TrainingService {
       orphanMaterials: [
         ...new Set(
           materials
-            .filter((material) => !positionCodes.has(material.positionId))
-            .map((material) => material.positionId),
+            .flatMap(getMaterialPositionIds)
+            .filter((code) => !positionCodes.has(code)),
         ),
       ],
       rolesResolvingToEmpty: this.getRolesResolvingToEmpty(
@@ -961,12 +1006,17 @@ export class TrainingService {
   async createMaterial(
     dto: CreateTrainingMaterialDto,
   ): Promise<TrainingMaterialItem> {
-    await this.ensureActiveMaterialPosition(dto.positionId);
+    const positionIds = resolveRequestedPositionIds(dto);
+    await this.ensureActiveMaterialPositions(positionIds);
     this.ensureMaterialCanBePrinted(dto.isPrintable, dto.mimeType);
 
     const row = await this.prismaService.trainingMaterial.create({
+      include: MATERIAL_POSITIONS_INCLUDE,
       data: {
-        positionId: dto.positionId,
+        positionId: positionIds[0],
+        positions: {
+          create: positionIds.map((positionId) => ({ positionId })),
+        },
         type: dto.type,
         isRequired: dto.isRequired ?? false,
         isPrintable: dto.isPrintable ?? false,
@@ -981,7 +1031,7 @@ export class TrainingService {
     });
 
     if (dto.notifyUsers !== false) {
-      await this.notifyNewTrainingMaterial(row.id, row.positionId, row.title);
+      await this.notifyNewTrainingMaterial(row.id, positionIds, row.title);
     }
 
     return toTrainingMaterialItem(row);
@@ -994,7 +1044,7 @@ export class TrainingService {
    */
   private async notifyNewTrainingMaterial(
     materialId: number,
-    positionCode: string,
+    positionCodes: string[],
     title: string,
   ): Promise<void> {
     try {
@@ -1008,7 +1058,7 @@ export class TrainingService {
       ]);
 
       const recipients = resolveTrainingMaterialRecipients(
-        positionCode,
+        positionCodes,
         positions,
         mappings,
         users,
@@ -1048,15 +1098,28 @@ export class TrainingService {
   ): Promise<TrainingMaterialItem> {
     const existing = await this.getMaterial(id);
 
-    if (dto.positionId !== undefined) {
-      await this.ensureActiveMaterialPosition(dto.positionId);
+    const positionIds =
+      dto.positionIds !== undefined || dto.positionId !== undefined
+        ? resolveRequestedPositionIds(dto)
+        : null;
+    if (positionIds) {
+      await this.ensureActiveMaterialPositions(positionIds);
     }
     this.ensureMaterialCanBePrinted(dto.isPrintable, existing.mimeType);
 
     const row = await this.prismaService.trainingMaterial.update({
       where: { id },
+      include: MATERIAL_POSITIONS_INCLUDE,
       data: {
-        ...(dto.positionId !== undefined ? { positionId: dto.positionId } : {}),
+        ...(positionIds
+          ? {
+              positionId: positionIds[0],
+              positions: {
+                deleteMany: {},
+                create: positionIds.map((positionId) => ({ positionId })),
+              },
+            }
+          : {}),
         ...(dto.type !== undefined ? { type: dto.type } : {}),
         ...(dto.isRequired !== undefined ? { isRequired: dto.isRequired } : {}),
         ...(dto.isPrintable !== undefined
@@ -1151,6 +1214,12 @@ export class TrainingService {
     return descendants;
   }
 
+  private async ensureActiveMaterialPositions(codes: string[]): Promise<void> {
+    for (const code of codes) {
+      await this.ensureActiveMaterialPosition(code);
+    }
+  }
+
   private async ensureActiveMaterialPosition(code: string): Promise<void> {
     const position = await this.prismaService.trainingPosition.findUnique({
       where: { code },
@@ -1200,10 +1269,9 @@ export class TrainingService {
   ): Promise<TrainingMaterialItem[]> {
     const rows = await this.prismaService.trainingMaterial.findMany({
       where: {
-        positionId: {
-          in: positionCodes,
-        },
+        positions: { some: { positionId: { in: positionCodes } } },
       },
+      include: MATERIAL_POSITIONS_INCLUDE,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
 
@@ -1213,6 +1281,7 @@ export class TrainingService {
   private async listRequiredMaterials(): Promise<TrainingMaterialItem[]> {
     const rows = await this.prismaService.trainingMaterial.findMany({
       where: { isRequired: true },
+      include: MATERIAL_POSITIONS_INCLUDE,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
 
@@ -1306,7 +1375,7 @@ export class TrainingService {
       mappings,
     );
     const requiredMaterials = materials.filter((material) =>
-      positionCodes.includes(material.positionId),
+      material.positionIds.some((code) => positionCodes.includes(code)),
     );
     const requiredMaterialIds = new Set(
       requiredMaterials.map((material) => material.id),
@@ -1356,7 +1425,11 @@ export class TrainingService {
   private getRolesResolvingToEmpty(
     positions: TrainingPositionRow[],
     mappings: TrainingJobRolePositionRow[],
-    materials: { positionId: string; isRequired: boolean }[],
+    materials: {
+      positionId: string;
+      positions?: { positionId: string }[];
+      isRequired: boolean;
+    }[],
   ): string[] {
     return TRAINING_JOB_ROLE_VALUES.filter((role) => {
       const result = resolveTrainingPositionCodes(role, positions, mappings);
@@ -1364,7 +1437,9 @@ export class TrainingService {
       return !materials.some(
         (material) =>
           material.isRequired &&
-          result.positionCodes.includes(material.positionId),
+          getMaterialPositionIds(material).some((code) =>
+            result.positionCodes.includes(code),
+          ),
       );
     });
   }

@@ -1,5 +1,9 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayNotEmpty,
+  ArrayUnique,
+  IsArray,
   IsBoolean,
   IsIn,
   IsOptional,
@@ -8,14 +12,32 @@ import {
   Matches,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
-import { TRAINING_MATERIAL_TYPES } from '../training.types';
+import {
+  MAX_MATERIAL_POSITIONS,
+  TRAINING_MATERIAL_TYPES,
+} from '../training.types';
 
 export class CreateTrainingMaterialDto {
+  /** Legacy single-position field; prefer `positionIds`. */
+  @ValidateIf((dto: CreateTrainingMaterialDto) => dto.positionIds === undefined)
   @IsString({ message: 'INVALID_TRAINING_POSITION' })
   @Length(1, 40, { message: 'INVALID_TRAINING_POSITION' })
   @Matches(/^[A-Z0-9_]+$/, { message: 'INVALID_TRAINING_POSITION' })
-  positionId!: string;
+  positionId?: string;
+
+  @IsOptional()
+  @IsArray({ message: 'INVALID_TRAINING_POSITION' })
+  @ArrayNotEmpty({ message: 'INVALID_TRAINING_POSITION' })
+  @ArrayMaxSize(MAX_MATERIAL_POSITIONS, {
+    message: 'INVALID_TRAINING_POSITION',
+  })
+  @ArrayUnique(undefined, { message: 'INVALID_TRAINING_POSITION' })
+  @IsString({ each: true, message: 'INVALID_TRAINING_POSITION' })
+  @Length(1, 40, { each: true, message: 'INVALID_TRAINING_POSITION' })
+  @Matches(/^[A-Z0-9_]+$/, { each: true, message: 'INVALID_TRAINING_POSITION' })
+  positionIds?: string[];
 
   @IsIn(TRAINING_MATERIAL_TYPES, { message: 'INVALID_TRAINING_MATERIAL_TYPE' })
   type!: string;
