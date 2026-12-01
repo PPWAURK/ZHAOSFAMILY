@@ -9,6 +9,7 @@ import type { ExamUiLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
 import { uploadKnowledgeMaterial } from "../services/knowledgeBaseApi";
 import CategorySelect from "./CategorySelect";
+import ui from "./KnowledgeUi.module.css";
 
 const ACCEPT = ".pdf,.docx,.txt,application/pdf,text/plain";
 
@@ -64,22 +65,34 @@ export default function KnowledgeUploadForm({
   };
 
   return (
-    <form className={styles.panel} onSubmit={(event) => void submit(event)}>
-      <h2 className={styles.sectionTitle} style={{ marginTop: 0 }}>
-        {copy.knowledge.uploadTitle}
-      </h2>
-      <p className={styles.muted}>{copy.knowledge.fileHint}</p>
-      <div className={styles.formGrid}>
-        <label className={styles.field}>
-          {copy.knowledge.fieldFile}
-          <input
-            type="file"
-            accept={ACCEPT}
-            multiple
-            required
-            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-          />
-        </label>
+    <form className={ui.card} onSubmit={(event) => void submit(event)}>
+      <h2 className={ui.cardTitle}>{copy.knowledge.uploadTitle}</h2>
+      <p className={ui.cardHint}>{copy.knowledge.fileHint}</p>
+      <label className={ui.dropzone}>
+        <input
+          type="file"
+          accept={ACCEPT}
+          multiple
+          required
+          aria-label={copy.knowledge.fieldFile}
+          onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+        />
+        <span className={ui.dropIcon} aria-hidden="true">
+          +
+        </span>
+        <span className={ui.dropMain}>
+          {files.length ? copy.knowledge.filesSelected(files.length) : copy.knowledge.dropMain}
+        </span>
+        <span className={ui.dropSub}>{copy.knowledge.dropSub}</span>
+      </label>
+      {files.length ? (
+        <ul className={ui.fileList}>
+          {files.map((file) => (
+            <li key={`${file.name}-${file.size}`}>{file.name}</li>
+          ))}
+        </ul>
+      ) : null}
+      <div className={ui.fields}>
         <CategorySelect
           label={copy.knowledge.fieldCategory}
           emptyLabel={noCategoryLabel}
@@ -95,6 +108,13 @@ export default function KnowledgeUploadForm({
             onChange={(e) => setDescription(e.target.value)}
           />
         </label>
+      </div>
+      {errors.map((message) => (
+        <p key={message} className={styles.error}>
+          {message}
+        </p>
+      ))}
+      <div className={ui.formFooter}>
         <button
           type="submit"
           className={styles.buttonPrimary}
@@ -105,14 +125,6 @@ export default function KnowledgeUploadForm({
             : copy.knowledge.upload}
         </button>
       </div>
-      {files.length > 1 && !isUploading ? (
-        <p className={styles.muted}>{copy.knowledge.filesSelected(files.length)}</p>
-      ) : null}
-      {errors.map((message) => (
-        <p key={message} className={styles.error}>
-          {message}
-        </p>
-      ))}
     </form>
   );
 }

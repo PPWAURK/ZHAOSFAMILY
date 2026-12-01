@@ -1,18 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import type { ExamCategory, KnowledgeMaterial, UpdateKnowledgeMaterialInput } from "@zhao/types";
+import type { KnowledgeMaterial, UpdateKnowledgeMaterialInput } from "@zhao/types";
 
 import ChunkPreviewModal from "../components/ChunkPreviewModal";
 import ExamBankLayout from "../components/ExamBankLayout";
 import CategoryManager from "../components/CategoryManager";
 import KnowledgeUploadForm from "../components/KnowledgeUploadForm";
 import MaterialEditorModal from "../components/MaterialEditorModal";
-import StatusBadge from "../components/StatusBadge";
+import MaterialCard from "../components/MaterialCard";
+import cards from "../components/MaterialCard.module.css";
+import ui from "../components/KnowledgeUi.module.css";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
-import { EXAM_MATERIAL_COPY, type ExamMaterialCopy } from "../constants/exam-material-copy";
+import { EXAM_MATERIAL_COPY } from "../constants/exam-material-copy";
 import styles from "../exams.module.css";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useConfirmAction } from "../hooks/useConfirmAction";
@@ -24,82 +26,13 @@ import {
   reprocessKnowledgeMaterial,
   updateKnowledgeMaterial,
 } from "../services/knowledgeBaseApi";
-import { formatDifficultyCounts, sumCounts } from "../utils/difficultyTargets";
-import { categoryName, formatBytes, formatDateTime } from "../utils/examFormat";
 
 const POLL_MS = 10_000;
+type MaterialStatus = KnowledgeMaterial["status"];
+const SUMMARY_STATUSES: MaterialStatus[] = ["READY", "PROCESSING", "PENDING", "FAILED"];
 
-function statusDetail(material: KnowledgeMaterial, copy: ExamBankCopy): string | null {
-  if (material.status !== "FAILED") return null;
-  return material.errorCode === "KB_MATERIAL_NO_TEXT"
-    ? copy.knowledge.noText
-    : copy.knowledge.failed;
-}
-
-type MaterialRowProps = {
-  material: KnowledgeMaterial;
-  categories: readonly ExamCategory[];
-  copy: ExamBankCopy;
-  labels: ExamMaterialCopy;
-  lang: ExamUiLanguage;
-  onPreview: () => void;
-  onEdit: () => void;
-  onReprocess: () => void;
-  onDelete: () => void;
-};
-
-function MaterialRow({ material, categories, copy, labels, lang, ...on }: MaterialRowProps) {
-  const detail = statusDetail(material, copy);
-  return (
-    <tr>
-      <td>
-        <strong>{material.title}</strong>
-        <br />
-        <span className={styles.muted}>
-          {material.originalName} · {formatDateTime(material.createdAt, lang)}
-        </span>
-      </td>
-      <td>{categoryName(material.categoryId, categories, labels.editor.noCategory)}</td>
-      <td>
-        {material.targets ? (
-          <>
-            {formatDifficultyCounts(material.targets)}
-            <br />
-            <span className={styles.muted}>{labels.targets.sum(sumCounts(material.targets))}</span>
-          </>
-        ) : (
-          <span className={styles.muted}>{labels.targets.none}</span>
-        )}
-      </td>
-      <td>
-        <StatusBadge status={material.status} label={copy.materialStatuses[material.status]} />
-        {detail ? <p className={styles.muted}>{detail}</p> : null}
-      </td>
-      <td>{material.language ?? "—"}</td>
-      <td>{material.chunkCount}</td>
-      <td>{formatBytes(material.sizeBytes)}</td>
-      <td>
-        <div className={styles.actions}>
-          <button type="button" className={styles.button} onClick={on.onEdit}>
-            {copy.edit}
-          </button>
-          {material.status === "READY" ? (
-            <button type="button" className={styles.button} onClick={on.onPreview}>
-              {copy.knowledge.preview}
-            </button>
-          ) : null}
-          {material.status === "READY" || material.status === "FAILED" ? (
-            <button type="button" className={styles.button} onClick={on.onReprocess}>
-              {copy.knowledge.reprocess}
-            </button>
-          ) : null}
-          <button type="button" className={styles.buttonDanger} onClick={on.onDelete}>
-            {copy.delete}
-          </button>
-        </div>
-      </td>
-    </tr>
-  );
+function countBy(materials: readonly KnowledgeMaterial[], status: MaterialStatus): number {
+  return materials.filter((m) => m.status === status).length;
 }
 
 function KnowledgeContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLanguage }) {
@@ -145,58 +78,69 @@ function KnowledgeContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLang
     }
   };
 
+  const list = materials.data ?? [];
+
   return (
     <>
-      <CategoryManager
-        categories={categories.data ?? []}
-        copy={copy}
-        lang={lang}
-        onChanged={categories.reload}
-      />
-      <KnowledgeUploadForm
-        copy={copy}
-        lang={lang}
-        categories={categories.data ?? []}
-        noCategoryLabel={labels.editor.noCategory}
-        onUploaded={materials.reload}
-      />
+      {list.length ? (
+        <div className={ui.summary}>
+          <div className={ui.summaryItem}>
+            {copy.knowledge.total}
+            <strong>{list.length}</strong>
+          </div>
+          {SUMMARY_STATUSES.filter((status) => countBy(list, status) > 0).map((status) => (
+            <div key={status} className={ui.summaryItem}>
+              {copy.materialStatuses[status]}
+              <strong>{countBy(list, status)}</strong>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <div className={ui.topRow}>
+        <KnowledgeUploadForm
+          copy={copy}
+          lang={lang}
+          categories={categories.data ?? []}
+          noCategoryLabel={labels.editor.noCategory}
+          onUploaded={materials.reload}
+        />
+        <CategoryManager
+          categories={categories.data ?? []}
+          copy={copy}
+          lang={lang}
+          onChanged={categories.reload}
+        />
+      </div>
+      <div className={ui.listHeader}>
+        <h2 className={ui.listTitle}>{copy.knowledge.columns.title}</h2>
+        {list.length ? <span className={styles.muted}>{list.length}</span> : null}
+      </div>
       {actionError ? <p className={styles.error}>{actionError}</p> : null}
       {materials.isLoading && !materials.data ? (
         <p className={styles.muted}>{copy.loading}</p>
       ) : null}
       {materials.error ? <p className={styles.error}>{copy.loadError}</p> : null}
       {materials.data?.length === 0 ? <p className={styles.muted}>{copy.empty}</p> : null}
-      {materials.data?.length ? (
-        <div className={styles.tableScroller}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                {Object.values(copy.knowledge.columns).map((label) => (
-                  <th key={label}>{label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {materials.data.map((material) => (
-                <MaterialRow
-                  key={material.id}
-                  material={material}
-                  categories={categories.data ?? []}
-                  copy={copy}
-                  labels={labels}
-                  lang={lang}
-                  onPreview={() => setPreview(material)}
-                  onEdit={() => {
-                    setEditorError(null);
-                    setEditing(material);
-                  }}
-                  onReprocess={() => void run(() => reprocessKnowledgeMaterial(material.id))}
-                  onDelete={() => void remove(material)}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {list.length ? (
+        <ul className={cards.materials}>
+          {list.map((material) => (
+            <MaterialCard
+              key={material.id}
+              material={material}
+              categories={categories.data ?? []}
+              copy={copy}
+              labels={labels}
+              lang={lang}
+              onPreview={() => setPreview(material)}
+              onEdit={() => {
+                setEditorError(null);
+                setEditing(material);
+              }}
+              onReprocess={() => void run(() => reprocessKnowledgeMaterial(material.id))}
+              onDelete={() => void remove(material)}
+            />
+          ))}
+        </ul>
       ) : null}
       {preview ? (
         <ChunkPreviewModal

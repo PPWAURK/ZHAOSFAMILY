@@ -1,0 +1,154 @@
+/* Generation job cards and the coverage meter. */
+
+.jobs {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+}
+
+.jobHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.jobId {
+  font: 600 14px var(--mono);
+  color: var(--ink);
+}
+
+.jobMode {
+  padding: 2px 8px;
+  background: var(--ink-05);
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.jobSub {
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.jobError {
+  margin: 8px 0 0;
+  font: 12px var(--mono);
+  color: var(--red-deep);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.progressTrack {
+  flex: 1;
+  max-width: 420px;
+  height: 8px;
+  background: var(--ink-05);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--red);
+  transition: width 0.3s;
+}
+
+.progressText {
+  font: 12px var(--mono);
+  color: var(--ink-60);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 11px var(--mono);
+  color: var(--ink-60);
+}
+
+.stats b {
+  font: 600 15px var(--ui-sans);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.statAlert b {
+  color: #8a5a12;
+}
+
+.jobActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.covTitle {
+  font-weight: 600;
+}
+
+.covMeter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.covTrack {
+  display: inline-block;
+  width: 64px;
+  height: 5px;
+  background: var(--ink-10);
+}
+
+.covFill,
+.covDone {
+  display: block;
+  height: 100%;
+  background: #d99a1e;
+}
+
+.covDone {
+  background: #2f7d4f;
+}
+
+.covPercent {
+  font: 11px var(--mono);
+  color: var(--ink-60);
+}
+
+@media (max-width: 760px) {
+  .job {
+    grid-template-columns: 1fr;
+  }
+
+  .jobActions {
+    justify-content: flex-start;
+  }
+}

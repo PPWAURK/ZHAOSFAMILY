@@ -13,6 +13,7 @@ import type { ExamMaterialCopy } from "../constants/exam-material-copy";
 import styles from "../exams.module.css";
 import CategorySelect from "./CategorySelect";
 import DifficultyTargetsInput from "./DifficultyTargetsInput";
+import ui from "./KnowledgeModal.module.css";
 
 type MaterialEditorModalProps = {
   material: KnowledgeMaterial;
@@ -57,7 +58,21 @@ export default function MaterialEditorModal({
           onSave({ title: title.trim(), categoryId, targets });
         }}
       >
-        <h2>{labels.editor.title}</h2>
+        <div className={ui.modalHead}>
+          <div>
+            <h2>{labels.editor.title}</h2>
+            <p className={ui.modalSub}>{material.originalName}</p>
+          </div>
+          <button
+            type="button"
+            className={ui.closeX}
+            aria-label={copy.cancel}
+            disabled={isSaving}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
         <div className={styles.formGrid}>
           <label className={styles.field}>
             {labels.editor.fieldTitle}
@@ -83,16 +98,16 @@ export default function MaterialEditorModal({
           onChange={setTargets}
         />
         {error ? <p className={styles.error}>{error}</p> : null}
-        <div className={styles.actions} style={{ marginTop: 16 }}>
+        <div className={ui.modalFooter}>
+          <button type="button" className={styles.button} disabled={isSaving} onClick={onClose}>
+            {copy.cancel}
+          </button>
           <button
             type="submit"
             className={styles.buttonPrimary}
             disabled={isSaving || !title.trim()}
           >
             {copy.save}
-          </button>
-          <button type="button" className={styles.button} disabled={isSaving} onClick={onClose}>
-            {copy.cancel}
           </button>
         </div>
       </form>

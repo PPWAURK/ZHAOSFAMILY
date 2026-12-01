@@ -5,6 +5,7 @@ import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
 import { formatDateTime } from "../utils/examFormat";
+import ui from "./GenerationJobs.module.css";
 import StatusBadge from "./StatusBadge";
 
 /** Statuses of a job that is still running (pollable, cancelable). */
@@ -35,64 +36,70 @@ export default function GenerationJobsTable({
 }) {
   const columns = copy.generation.columns;
   return (
-    <div className={styles.tableScroller}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            {Object.values(columns).map((label) => (
-              <th key={label}>{label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {jobs.map((job) => (
-            <tr key={job.id}>
-              <td>#{job.id}</td>
-              <td>{copy.generation.modes[job.mode] ?? job.mode}</td>
-              <td>
+    <ul className={ui.jobs}>
+      {jobs.map((job) => {
+        const percent = progressPercent(job);
+        return (
+          <li key={job.id} className={ui.job}>
+            <div>
+              <div className={ui.jobHead}>
+                <span className={ui.jobId}>#{job.id}</span>
                 <StatusBadge status={job.status} label={copy.jobStatuses[job.status]} />
-                <br />
-                <span className={styles.muted}>{copy.generation.round(job.round)}</span>
-                {job.errorCode ? <p className={styles.muted}>{job.errorCode}</p> : null}
-              </td>
-              <td>
-                <div className={styles.progressBar} aria-label={`${progressPercent(job)}%`}>
-                  <span style={{ width: `${progressPercent(job)}%` }} />
-                </div>
-                <span className={styles.muted}>
-                  {job.keptCount} / {job.requestedCount}
+                <span className={ui.jobMode}>{copy.generation.modes[job.mode] ?? job.mode}</span>
+                <span className={ui.jobSub}>
+                  {copy.generation.round(job.round)} · {formatDateTime(job.createdAt, lang)}
                 </span>
-              </td>
-              <td>{job.keptCount}</td>
-              <td>{job.duplicateCount}</td>
-              <td>{job.invalidCount}</td>
-              <td>{job.draftCount}</td>
-              <td>{formatDateTime(job.createdAt, lang)}</td>
-              <td>
-                <div className={styles.actions}>
-                  {job.draftCount > 0 ? (
-                    <Link
-                      className={styles.button}
-                      href={`/dashboard/exam-bank/review?jobId=${job.id}`}
-                    >
-                      {copy.generation.reviewDrafts}
-                    </Link>
-                  ) : null}
-                  {ACTIVE_JOB_STATUSES.has(job.status) && job.status !== "CANCELING" ? (
-                    <button
-                      type="button"
-                      className={styles.buttonDanger}
-                      onClick={() => onCancel(job.id)}
-                    >
-                      {copy.generation.cancelJob}
-                    </button>
-                  ) : null}
+              </div>
+              <div className={ui.progress}>
+                <div className={ui.progressTrack} aria-label={`${columns.progress} ${percent}%`}>
+                  <div className={ui.progressFill} style={{ width: `${percent}%` }} />
                 </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                <span className={ui.progressText}>
+                  {job.keptCount} / {job.requestedCount} · {percent}%
+                </span>
+              </div>
+              <ul className={ui.stats}>
+                <li>
+                  {columns.kept}
+                  <b>{job.keptCount}</b>
+                </li>
+                <li className={job.draftCount > 0 ? ui.statAlert : undefined}>
+                  {columns.drafts}
+                  <b>{job.draftCount}</b>
+                </li>
+                <li>
+                  {columns.duplicates}
+                  <b>{job.duplicateCount}</b>
+                </li>
+                <li>
+                  {columns.invalid}
+                  <b>{job.invalidCount}</b>
+                </li>
+              </ul>
+              {job.errorCode ? <p className={ui.jobError}>{job.errorCode}</p> : null}
+            </div>
+            <div className={ui.jobActions}>
+              {job.draftCount > 0 ? (
+                <Link
+                  className={styles.buttonPrimary}
+                  href={`/dashboard/exam-bank/review?jobId=${job.id}`}
+                >
+                  {copy.generation.reviewDrafts}
+                </Link>
+              ) : null}
+              {ACTIVE_JOB_STATUSES.has(job.status) && job.status !== "CANCELING" ? (
+                <button
+                  type="button"
+                  className={styles.buttonDanger}
+                  onClick={() => onCancel(job.id)}
+                >
+                  {copy.generation.cancelJob}
+                </button>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

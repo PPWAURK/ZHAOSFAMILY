@@ -10,6 +10,7 @@ import {
   groupCoverageByCategory,
   hasMissingQuestions,
 } from "../utils/materialCoverage";
+import ui from "./GenerationJobs.module.css";
 
 type CountsCellProps = { counts: ExamDifficultyCounts | null; isAlert?: boolean };
 
@@ -21,6 +22,23 @@ function CountsCell({ counts, isAlert = false }: CountsCellProps) {
       {formatDifficultyCounts(counts)}
       <span className={planStyles.cellTotal}>{total}</span>
     </td>
+  );
+}
+
+function CoverageMeter({ row }: { row: MaterialCoverage }) {
+  const target = row.targets ? sumCounts(row.targets) : 0;
+  const approved = sumCounts(row.approved);
+  const percent = target ? Math.min(100, Math.round((approved / target) * 100)) : 0;
+  return (
+    <span className={ui.covMeter} title={`${approved} / ${target}`}>
+      <span className={ui.covTrack}>
+        <span
+          className={percent >= 100 ? ui.covDone : ui.covFill}
+          style={{ width: `${percent}%` }}
+        />
+      </span>
+      <span className={ui.covPercent}>{percent}%</span>
+    </span>
   );
 }
 
@@ -76,7 +94,8 @@ export default function CoverageTable({
                     />
                   </td>
                   <td>
-                    {row.title}
+                    <span className={ui.covTitle}>{row.title}</span>
+                    {row.targets ? <CoverageMeter row={row} /> : null}
                     {row.status !== "READY" ? (
                       <span className={styles.muted}> · {labels.notReady}</span>
                     ) : null}

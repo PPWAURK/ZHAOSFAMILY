@@ -1,0 +1,246 @@
+/* AI generation page: coverage card, generation form, job cards, difficulty targets. */
+
+.card {
+  margin: 0 0 24px;
+  padding: 22px 24px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cardTitle {
+  margin: 0 0 4px;
+  font: 500 20px var(--zh-serif);
+  color: var(--ink);
+}
+
+.cardHint {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-60);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 10px;
+  font: 600 13px var(--ui-sans);
+  color: var(--ink);
+}
+
+.step:first-of-type {
+  margin-top: 0;
+}
+
+.stepNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font: 600 11px var(--mono);
+}
+
+.stepAside {
+  margin-left: auto;
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  max-height: 280px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--ink-20);
+  font: 13px var(--ui-sans);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pick:hover {
+  border-color: var(--ink-40);
+}
+
+.pickOn {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.pick input {
+  accent-color: var(--red);
+}
+
+.pickTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickMeta {
+  font: 11px var(--mono);
+  color: var(--ink-60);
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.mixInputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mixBar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: 10px;
+  background: var(--ink-05);
+}
+
+.mix0 {
+  background: var(--red);
+}
+
+.mix1 {
+  background: var(--ink);
+}
+
+.mix2 {
+  background: var(--ink-40);
+}
+
+.estimate,
+.estimateWarn {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid #2f7d4f;
+  background: #eef7f1;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.estimateWarn {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red-deep);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink-10);
+}
+
+.footerNote {
+  margin-right: auto;
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.targets {
+  margin: 18px 0 0;
+  padding: 16px;
+  border: 1px solid var(--ink-10);
+  background: var(--ink-05);
+  min-width: 0;
+}
+
+.targetsLegend {
+  padding: 0 6px;
+  font: 600 13px var(--ui-sans);
+  color: var(--ink);
+}
+
+.targetsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.narrow {
+  width: 110px;
+}
+
+.presets {
+  display: inline-flex;
+  border: 1px solid var(--ink-20);
+}
+
+.preset {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--ink-20);
+  background: var(--paper);
+  font: 13px var(--ui-sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.preset:last-child {
+  border-right: 0;
+}
+
+.preset:hover:not(:disabled) {
+  background: var(--red-soft);
+  color: var(--red-deep);
+}
+
+.preset:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sum {
+  align-self: center;
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+@media (max-width: 760px) {
+  .settings {
+    grid-template-columns: 1fr;
+  }
+}
+

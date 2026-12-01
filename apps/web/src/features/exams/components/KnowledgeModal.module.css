@@ -1,0 +1,67 @@
+/* Modals of the knowledge page: header with close button, chunk cards, footer. */
+
+.modalHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink-10);
+}
+
+.modalHead h2 {
+  margin: 0;
+}
+
+.modalSub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-60);
+}
+
+.closeX {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeX:hover {
+  border-color: var(--ink);
+}
+
+.chunk {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--ink-10);
+  border-left: 3px solid var(--ink-20);
+  background: var(--ink-05);
+}
+
+.chunkMeta {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+  font: 11px var(--mono);
+  color: var(--ink-60);
+}
+
+.chunkText {
+  margin: 0;
+  font: 13px/1.6 var(--ui-sans);
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink-10);
+}

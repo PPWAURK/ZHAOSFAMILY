@@ -1,0 +1,151 @@
+.toolbar {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chipsLabel {
+  margin-right: 6px;
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.chip,
+.chipOn {
+  min-height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--ink-20);
+  border-radius: 15px;
+  background: var(--paper);
+  color: var(--ink-60);
+  font: 13px var(--ui-sans);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  border-color: var(--ink-40);
+  color: var(--ink);
+}
+
+.chipOn {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
+.chip:focus-visible,
+.chipOn:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px 12px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font: 11px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.field input,
+.field select {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  color: var(--ink);
+  font: 13px var(--ui-sans);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red-soft);
+}
+
+.search {
+  grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+  .search {
+    grid-column: auto;
+  }
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.barActive {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.selectAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 13px var(--ui-sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.selectAll input {
+  accent-color: var(--red);
+}
+
+.count {
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.count strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  width: 1px;
+  height: 22px;
+  background: var(--ink-20);
+}

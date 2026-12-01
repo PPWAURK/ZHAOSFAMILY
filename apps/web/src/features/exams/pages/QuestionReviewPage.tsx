@@ -4,11 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type {
   ExamQuestion,
-  ExamQuestionDifficulty,
   ExamQuestionInput,
   ExamQuestionQuery,
-  ExamQuestionStatus,
-  ExamQuestionType,
   ExamReviewAction,
 } from "@zhao/types";
 
@@ -16,6 +13,8 @@ import CategoryManager from "../components/CategoryManager";
 import ExamBankLayout from "../components/ExamBankLayout";
 import Pagination from "../components/Pagination";
 import QuestionEditorModal from "../components/QuestionEditorModal";
+import ReviewBulkBar from "../components/ReviewBulkBar";
+import ReviewFilterBar from "../components/ReviewFilterBar";
 import ReviewQuestionCard from "../components/ReviewQuestionCard";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
@@ -24,7 +23,6 @@ import styles from "../exams.module.css";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useReviewShortcuts } from "../hooks/useReviewShortcuts";
 import { downloadCsv } from "@/features/dashboard/utils/platformReportCsv";
-import { EXAM_DIFFICULTIES } from "../utils/difficultyTargets";
 import { buildExamQuestionsCsv } from "../utils/examQuestionsCsv";
 import {
   createExamQuestion,
@@ -36,8 +34,6 @@ import {
 } from "../services/examQuestionsApi";
 
 const PAGE_SIZE = 20;
-const STATUSES: ExamQuestionStatus[] = ["DRAFT", "APPROVED", "REJECTED", "ARCHIVED"];
-const TYPES: ExamQuestionType[] = ["single", "multiple", "boolean"];
 
 type EditorState = { question: ExamQuestion | null } | null;
 
@@ -149,143 +145,23 @@ function ReviewContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLanguag
         lang={lang}
         onChanged={categories.reload}
       />
-      <div className={styles.formGrid}>
-        <label className={styles.field}>
-          {copy.review.filters.status}
-          <select
-            value={query.status ?? ""}
-            onChange={(e) =>
-              filter({ status: (e.target.value || undefined) as ExamQuestionStatus })
-            }
-          >
-            <option value="">{copy.review.all}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {copy.questionStatuses[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {copy.review.filters.type}
-          <select
-            value={query.type ?? ""}
-            onChange={(e) => filter({ type: (e.target.value || undefined) as ExamQuestionType })}
-          >
-            <option value="">{copy.review.all}</option>
-            {TYPES.map((t) => (
-              <option key={t} value={t}>
-                {copy.types[t]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {copy.review.filters.difficulty}
-          <select
-            value={query.difficulty ?? ""}
-            onChange={(e) =>
-              filter({ difficulty: (e.target.value || undefined) as ExamQuestionDifficulty })
-            }
-          >
-            <option value="">{copy.review.all}</option>
-            {EXAM_DIFFICULTIES.map((d) => (
-              <option key={d} value={d}>
-                {copy.difficulties[d]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {copy.review.filters.category}
-          <select
-            value={query.categoryId ?? ""}
-            onChange={(e) =>
-              filter({ categoryId: e.target.value ? Number(e.target.value) : undefined })
-            }
-          >
-            <option value="">{copy.review.all}</option>
-            {(categories.data ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nameZh} / {c.nameFr}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {copy.review.filters.job}
-          <input
-            type="number"
-            min={1}
-            value={query.jobId ?? ""}
-            onChange={(e) => filter({ jobId: e.target.value ? Number(e.target.value) : undefined })}
-          />
-        </label>
-        <label className={styles.field}>
-          {copy.review.filters.search}
-          <input
-            defaultValue={query.q ?? ""}
-            maxLength={100}
-            onBlur={(e) => filter({ q: e.target.value.trim() || undefined })}
-          />
-        </label>
-      </div>
-
-      <div className={styles.examBar}>
-        <div className={styles.actions}>
-          <label className={styles.checkboxRow}>
-            <input
-              type="checkbox"
-              checked={items.length > 0 && selected.length === items.length}
-              onChange={(e) => setSelected(e.target.checked ? items.map((q) => q.id) : [])}
-            />
-            {copy.review.selectPage}
-          </label>
-          <span className={styles.muted}>{copy.review.selected(selected.length)}</span>
-          {questions.data ? <span className={styles.muted}>· {questions.data.total}</span> : null}
-        </div>
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.buttonPrimary}
-            disabled={!selected.length}
-            onClick={() => void review(selected, "approve")}
-          >
-            {copy.review.approve}
-          </button>
-          <button
-            type="button"
-            className={styles.buttonDanger}
-            disabled={!selected.length}
-            onClick={() => void review(selected, "reject")}
-          >
-            {copy.review.reject}
-          </button>
-          <button
-            type="button"
-            className={styles.button}
-            disabled={!selected.length}
-            onClick={() => void review(selected, "archive")}
-          >
-            {copy.review.archive}
-          </button>
-          <button
-            type="button"
-            className={styles.button}
-            onClick={() => setEditor({ question: null })}
-          >
-            {copy.review.newQuestion}
-          </button>
-          <button
-            type="button"
-            className={styles.button}
-            disabled={isExporting || !questions.data?.total}
-            onClick={() => void exportCsv()}
-          >
-            {isExporting ? copy.review.exporting : copy.review.exportCsv}
-          </button>
-        </div>
-      </div>
+      <ReviewFilterBar
+        copy={copy}
+        query={query}
+        categories={categories.data ?? []}
+        onFilter={filter}
+      />
+      <ReviewBulkBar
+        copy={copy}
+        pageCount={items.length}
+        selectedCount={selected.length}
+        total={questions.data ? questions.data.total : null}
+        isExporting={isExporting}
+        onSelectPage={(isChecked) => setSelected(isChecked ? items.map((q) => q.id) : [])}
+        onReview={(action) => void review(selected, action)}
+        onCreate={() => setEditor({ question: null })}
+        onExport={() => void exportCsv()}
+      />
 
       {error ? <p className={styles.error}>{error}</p> : null}
       {questions.isLoading && !questions.data ? (

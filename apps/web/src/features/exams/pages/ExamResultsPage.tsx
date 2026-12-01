@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import type { ExamResultQuery, ExamResultRow, ExamTemplate } from "@zhao/types";
 
@@ -10,7 +9,9 @@ import { downloadCsv } from "@/features/dashboard/utils/platformReportCsv";
 
 import ExamBankLayout from "../components/ExamBankLayout";
 import Pagination from "../components/Pagination";
-import StatusBadge from "../components/StatusBadge";
+import ResultsFilterBar from "../components/ResultsFilterBar";
+import ResultsTable from "../components/ResultsTable";
+import bar from "../components/FilterToolbar.module.css";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
@@ -18,21 +19,10 @@ import styles from "../exams.module.css";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { fetchExamResults } from "../services/examResultsApi";
 import { fetchExamTemplates } from "../services/examTemplatesApi";
-import { formatDateTime, formatDuration } from "../utils/examFormat";
 import { buildExamResultsCsv } from "../utils/examResultsCsv";
 
 const PAGE_SIZE = 50;
 const EXPORT_PAGE_SIZE = 1000;
-
-function resultBadge(row: ExamResultRow, copy: ExamBankCopy) {
-  const label = row.passed ? copy.results.pass : copy.results.fail;
-  return (
-    <StatusBadge
-      tone={row.passed ? "ok" : "bad"}
-      label={row.status === "EXPIRED" ? `${label} · ${copy.results.expired}` : label}
-    />
-  );
-}
 
 /** Fetches every page of the current filter (1000 rows per request) for the CSV. */
 async function fetchAllResults(query: ExamResultQuery): Promise<ExamResultRow[]> {
@@ -77,82 +67,18 @@ function ResultsContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLangua
 
   return (
     <>
-      <div className={styles.formGrid}>
-        <label className={styles.field}>
-          {labels.filters.template}
-          <select
-            value={query.templateId ?? ""}
-            onChange={(e) =>
-              filter({ templateId: e.target.value ? Number(e.target.value) : undefined })
-            }
-          >
-            <option value="">{labels.passedOptions.all}</option>
-            {(lookups.data?.[0] ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {title(t)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.filters.restaurant}
-          <select
-            value={query.restaurantId ?? ""}
-            onChange={(e) =>
-              filter({ restaurantId: e.target.value ? Number(e.target.value) : undefined })
-            }
-          >
-            <option value="">{labels.passedOptions.all}</option>
-            {(lookups.data?.[1] ?? []).map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.filters.passed}
-          <select
-            value={query.passed === undefined ? "" : String(query.passed)}
-            onChange={(e) =>
-              filter({ passed: e.target.value === "" ? undefined : e.target.value === "true" })
-            }
-          >
-            <option value="">{labels.passedOptions.all}</option>
-            <option value="true">{labels.passedOptions.true}</option>
-            <option value="false">{labels.passedOptions.false}</option>
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.filters.from}
-          <input
-            type="date"
-            value={query.from ?? ""}
-            onChange={(e) => filter({ from: e.target.value || undefined })}
-          />
-        </label>
-        <label className={styles.field}>
-          {labels.filters.to}
-          <input
-            type="date"
-            value={query.to?.slice(0, 10) ?? ""}
-            onChange={(e) =>
-              filter({ to: e.target.value ? `${e.target.value}T23:59:59.999Z` : undefined })
-            }
-          />
-        </label>
-        <label className={styles.field}>
-          {labels.filters.search}
-          <input
-            defaultValue={query.q ?? ""}
-            maxLength={100}
-            onBlur={(e) => filter({ q: e.target.value.trim() || undefined })}
-          />
-        </label>
-      </div>
-
-      <div className={styles.examBar}>
-        <span className={styles.muted}>{results.data ? labels.total(results.data.total) : ""}</span>
+      <ResultsFilterBar
+        copy={copy}
+        query={query}
+        templates={lookups.data?.[0] ?? []}
+        restaurants={lookups.data?.[1] ?? []}
+        templateTitle={title}
+        onFilter={filter}
+      />
+      <div className={bar.bar}>
+        <span className={bar.count}>
+          <strong>{results.data ? labels.total(results.data.total) : ""}</strong>
+        </span>
         <button
           type="button"
           className={styles.button}
@@ -167,44 +93,7 @@ function ResultsContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLangua
       {results.error ? <p className={styles.error}>{copy.loadError}</p> : null}
       {results.data?.items.length === 0 ? <p className={styles.muted}>{copy.empty}</p> : null}
       {results.data?.items.length ? (
-        <div className={styles.tableScroller}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                {Object.values(labels.columns).map((label, index) => (
-                  <th key={`${label}-${index}`}>{label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {results.data.items.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    {row.user.name}
-                    <br />
-                    <span className={styles.muted}>{row.user.email}</span>
-                  </td>
-                  <td>{row.restaurant.name}</td>
-                  <td>{title(row)}</td>
-                  <td>
-                    {row.score ?? "—"} ({row.correctCount ?? 0}/{row.totalCount})
-                  </td>
-                  <td>{resultBadge(row, copy)}</td>
-                  <td>{formatDateTime(row.submittedAt, lang)}</td>
-                  <td>{formatDuration(row.durationSeconds)}</td>
-                  <td>
-                    <Link
-                      className={styles.linkButton}
-                      href={`/dashboard/exam-bank/results/detail?attemptId=${row.id}`}
-                    >
-                      {labels.detail}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ResultsTable copy={copy} lang={lang} rows={results.data.items} />
       ) : null}
       {results.data ? (
         <Pagination

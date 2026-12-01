@@ -1,7 +1,8 @@
 import type { ExamQuestion, ExamReviewAction } from "@zhao/types";
 
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
-import styles from "../exams.module.css";
+import shared from "../exams.module.css";
+import styles from "./ReviewQuestionCard.module.css";
 import StatusBadge from "./StatusBadge";
 
 type ReviewQuestionCardProps = {
@@ -14,7 +15,13 @@ type ReviewQuestionCardProps = {
   onEdit: () => void;
 };
 
-/** Admin view of one question: both languages side by side, correct options highlighted. */
+function optionKeyLabel(key: string): string {
+  if (key === "true") return "✓";
+  if (key === "false") return "✗";
+  return key;
+}
+
+/** Admin view of one question: both languages, correct options highlighted in green. */
 export default function ReviewQuestionCard({
   question,
   copy,
@@ -28,14 +35,16 @@ export default function ReviewQuestionCard({
   const category = question.category
     ? `${question.category.nameZh} / ${question.category.nameFr}`
     : null;
+  const cardClass = [
+    styles.card,
+    isSelected ? styles.selected : "",
+    isFocused ? styles.focused : "",
+  ].join(" ");
 
   return (
-    <article
-      className={`${styles.question} ${isFocused ? styles.questionFocused : ""}`}
-      data-question-id={question.id}
-    >
-      <div className={styles.questionHeader}>
-        <label className={styles.checkboxRow}>
+    <article className={cardClass} data-question-id={question.id}>
+      <header className={styles.header}>
+        <label className={styles.id}>
           <input
             type="checkbox"
             checked={isSelected}
@@ -45,81 +54,86 @@ export default function ReviewQuestionCard({
           #{question.id}
         </label>
         <StatusBadge status={question.status} label={copy.questionStatuses[question.status]} />
-        <span className={styles.badge}>{copy.types[question.type]}</span>
-        <span className={styles.badge}>{copy.difficulties[question.difficulty]}</span>
-        {category ? <span className={styles.badge}>{category}</span> : null}
+        <span className={styles.tag}>{copy.types[question.type]}</span>
+        <span className={styles.tag}>{copy.difficulties[question.difficulty]}</span>
+        {category ? <span className={styles.tag}>{category}</span> : null}
         {question.sourceMaterial ? (
-          <span>
+          <span className={styles.source} title={question.sourceMaterial.title}>
             {copy.review.source}: {question.sourceMaterial.title}
           </span>
         ) : null}
+      </header>
+
+      <div className={styles.body}>
+        {question.knowledgePoint ? (
+          <span className={styles.knowledge}>
+            {copy.review.knowledgePoint}: {question.knowledgePoint}
+          </span>
+        ) : null}
+        <p className={styles.prompt}>{question.promptZh}</p>
+        <p className={styles.promptFr}>{question.promptFr}</p>
+
+        <ul className={styles.options}>
+          {question.options.map((option) => (
+            <li
+              key={option.key}
+              className={correct.has(option.key) ? styles.optionCorrect : styles.option}
+            >
+              <span className={styles.key}>{optionKeyLabel(option.key)}</span>
+              <span className={styles.optionText}>
+                <span>{option.zh}</span>
+                <span className={styles.optionFr}>{option.fr}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className={styles.notes}>
+          {question.explanationZh || question.explanationFr ? (
+            <div className={styles.note}>
+              <span className={styles.noteTitle}>{copy.review.explanation}</span>
+              {question.explanationZh}
+              {question.explanationFr ? (
+                <span className={styles.optionFr}>
+                  <br />
+                  {question.explanationFr}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {question.evidence ? (
+            <div className={styles.note}>
+              <span className={styles.noteTitle}>{copy.review.evidence}</span>« {question.evidence} »
+            </div>
+          ) : null}
+        </div>
+        {question.rejectReason ? <p className={styles.reject}>{question.rejectReason}</p> : null}
       </div>
 
-      {question.knowledgePoint ? (
-        <p className={styles.muted}>
-          {copy.review.knowledgePoint}: {question.knowledgePoint}
-        </p>
-      ) : null}
-      <p className={styles.prompt}>{question.promptZh}</p>
-      <p className={styles.promptSecondary}>{question.promptFr}</p>
-
-      <ul className={styles.options}>
-        {question.options.map((option) => (
-          <li
-            key={option.key}
-            className={correct.has(option.key) ? styles.optionCorrect : styles.option}
-          >
-            <span className={styles.optionKey}>
-              {option.key === "true" ? "✓" : option.key === "false" ? "✗" : option.key}
-            </span>
-            <span>
-              {option.zh}
-              <br />
-              <span className={styles.muted}>{option.fr}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      {question.explanationZh || question.explanationFr ? (
-        <div className={styles.explanation}>
-          <strong>{copy.review.explanation}: </strong>
-          {question.explanationZh}
-          <br />
-          <span className={styles.muted}>{question.explanationFr}</span>
-        </div>
-      ) : null}
-      {question.evidence ? (
-        <div className={styles.explanation}>
-          <strong>{copy.review.evidence}: </strong>« {question.evidence} »
-        </div>
-      ) : null}
-      {question.rejectReason ? <p className={styles.error}>{question.rejectReason}</p> : null}
-
-      <div className={styles.actions} style={{ marginTop: 12 }}>
+      <footer className={styles.footer}>
+        <button type="button" className={shared.button} onClick={onEdit}>
+          {copy.edit}
+        </button>
+        {question.status !== "ARCHIVED" ? (
+          <button type="button" className={shared.button} onClick={() => onReview("archive")}>
+            {copy.review.archive}
+          </button>
+        ) : null}
+        {question.status !== "REJECTED" ? (
+          <button type="button" className={shared.buttonDanger} onClick={() => onReview("reject")}>
+            {copy.review.reject}
+          </button>
+        ) : null}
         {question.status !== "APPROVED" ? (
           <button
             type="button"
-            className={styles.buttonPrimary}
+            className={shared.buttonPrimary}
             onClick={() => onReview("approve")}
           >
             {copy.review.approve}
           </button>
         ) : null}
-        {question.status !== "REJECTED" ? (
-          <button type="button" className={styles.buttonDanger} onClick={() => onReview("reject")}>
-            {copy.review.reject}
-          </button>
-        ) : null}
-        {question.status !== "ARCHIVED" ? (
-          <button type="button" className={styles.button} onClick={() => onReview("archive")}>
-            {copy.review.archive}
-          </button>
-        ) : null}
-        <button type="button" className={styles.button} onClick={onEdit}>
-          {copy.edit}
-        </button>
-      </div>
+      </footer>
     </article>
   );
 }

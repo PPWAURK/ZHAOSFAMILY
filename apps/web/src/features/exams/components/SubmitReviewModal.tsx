@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import type { ExamCopy } from "../constants/exam-copy";
 import styles from "../exams.module.css";
+import local from "./SubmitReviewModal.module.css";
 import { formatCountdown } from "../utils/examTimer";
 
 type SubmitReviewModalProps = {
@@ -57,27 +58,31 @@ export default function SubmitReviewModal({
         if (event.key === "Escape" && !isSubmitting) onClose();
       }}
     >
-      <div className={`${styles.modal} ${styles.submitModal}`}>
+      <div className={local.dialog}>
         <h2 id="exam-submit-review-title">{labels.title}</h2>
-        <div className={styles.submitStats}>
-          <div className={styles.metric}>
+        <div className={local.stats}>
+          <div className={local.stat}>
             <span>{labels.answered}</span>
             <strong>
               {answeredCount} / {total}
             </strong>
           </div>
-          <div className={styles.metric}>
+          <div className={local.stat}>
             <span>{labels.unanswered}</span>
-            <strong className={unansweredNumbers.length ? styles.textUrgent : undefined}>
+            <strong className={unansweredNumbers.length ? local.urgent : undefined}>
               {unansweredNumbers.length}
             </strong>
           </div>
           {remainingMs !== null ? (
-            <div className={styles.metric}>
+            <div className={local.stat}>
               <span>{labels.timeLeft}</span>
               <strong>{formatCountdown(remainingMs)}</strong>
             </div>
           ) : null}
+        </div>
+
+        <div className={local.progress} aria-hidden="true">
+          <span style={{ width: `${total > 0 ? (answeredCount / total) * 100 : 0}%` }} />
         </div>
 
         {unansweredNumbers.length ? (
@@ -104,7 +109,7 @@ export default function SubmitReviewModal({
 
         {sectionNotice ? <p className={styles.notice}>{sectionNotice}</p> : null}
         {error ? <p className={styles.error}>{error}</p> : null}
-        <div className={styles.submitActions}>
+        <div className={local.actions}>
           <button type="button" className={styles.button} disabled={isSubmitting} onClick={onClose}>
             {labels.back}
           </button>

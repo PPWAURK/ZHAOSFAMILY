@@ -8,6 +8,7 @@ import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
 import { createExamCategory, deleteExamCategory } from "../services/examQuestionsApi";
+import ui from "./KnowledgeUi.module.css";
 
 type CategoryManagerProps = {
   categories: ExamCategory[];
@@ -48,25 +49,30 @@ export default function CategoryManager({
   };
 
   return (
-    <details className={styles.panel}>
-      <summary>
-        {copy.review.categories} ({categories.length})
-      </summary>
-      <ul>
+    <section className={ui.card}>
+      <h2 className={ui.cardTitle}>
+        {copy.review.categories} · {categories.length}
+      </h2>
+      <ul className={ui.chips}>
         {categories.map((category) => (
-          <li key={category.id} className={styles.checkboxRow}>
-            <code>{category.code}</code> {category.nameZh} / {category.nameFr}
+          <li key={category.id} className={ui.chip}>
+            <code>{category.code}</code>
+            <span>
+              {category.nameZh} <span className={ui.chipFr}>/ {category.nameFr}</span>
+            </span>
             <button
               type="button"
-              className={styles.linkButton}
+              className={ui.chipRemove}
+              aria-label={`${copy.delete} ${category.nameZh}`}
+              title={copy.delete}
               onClick={() => void run(() => deleteExamCategory(category.id))}
             >
-              {copy.delete}
+              ×
             </button>
           </li>
         ))}
       </ul>
-      <form className={styles.formGrid} onSubmit={submit}>
+      <form className={ui.categoryForm} onSubmit={submit}>
         <label className={styles.field}>
           {copy.review.categoryCode}
           <input
@@ -99,6 +105,6 @@ export default function CategoryManager({
         </button>
       </form>
       {error ? <p className={styles.error}>{error}</p> : null}
-    </details>
+    </section>
   );
 }

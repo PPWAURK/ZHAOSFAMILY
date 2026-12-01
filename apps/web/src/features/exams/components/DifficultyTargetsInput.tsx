@@ -6,7 +6,6 @@ import type { ExamDifficultyCounts } from "@zhao/types";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamMaterialCopy } from "../constants/exam-material-copy";
 import styles from "../exams.module.css";
-import planStyles from "../examPlan.module.css";
 import {
   DIFFICULTY_PROFILES,
   DIFFICULTY_PROFILE_KEYS,
@@ -16,6 +15,7 @@ import {
   sumCounts,
   toCount,
 } from "../utils/difficultyTargets";
+import ui from "./GenerationUi.module.css";
 
 type DifficultyTargetsInputProps = {
   value: ExamDifficultyCounts | null;
@@ -38,11 +38,11 @@ export default function DifficultyTargetsInput({
   const counts = value ?? emptyDifficultyCounts();
 
   return (
-    <fieldset className={planStyles.fieldset}>
-      <legend className={styles.field}>{labels.title}</legend>
+    <fieldset className={ui.targets}>
+      <legend className={ui.targetsLegend}>{labels.title}</legend>
       <p className={styles.muted}>{labels.hint}</p>
-      <div className={styles.actions}>
-        <label className={`${styles.field} ${planStyles.narrowField}`}>
+      <div className={ui.targetsRow}>
+        <label className={`${styles.field} ${ui.narrow}`}>
           {labels.total}
           <input
             type="number"
@@ -52,21 +52,23 @@ export default function DifficultyTargetsInput({
             onChange={(e) => setTotal(e.target.value)}
           />
         </label>
-        {DIFFICULTY_PROFILE_KEYS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={styles.button}
-            disabled={toCount(total) === 0}
-            onClick={() => onChange(splitByRatio(toCount(total), DIFFICULTY_PROFILES[key]))}
-          >
-            {labels.profiles[key]}
-          </button>
-        ))}
+        <div className={ui.presets}>
+          {DIFFICULTY_PROFILE_KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={ui.preset}
+              disabled={toCount(total) === 0}
+              onClick={() => onChange(splitByRatio(toCount(total), DIFFICULTY_PROFILES[key]))}
+            >
+              {labels.profiles[key]}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className={styles.actions} style={{ marginTop: 12 }}>
+      <div className={ui.targetsRow}>
         {EXAM_DIFFICULTIES.map((d) => (
-          <label key={d} className={`${styles.field} ${planStyles.narrowField}`}>
+          <label key={d} className={`${styles.field} ${ui.narrow}`}>
             {copy.difficulties[d]}
             <input
               type="number"
@@ -77,7 +79,7 @@ export default function DifficultyTargetsInput({
             />
           </label>
         ))}
-        <span className={styles.muted}>{value ? labels.sum(sumCounts(value)) : labels.none}</span>
+        <span className={ui.sum}>{value ? labels.sum(sumCounts(value)) : labels.none}</span>
         <button
           type="button"
           className={styles.button}

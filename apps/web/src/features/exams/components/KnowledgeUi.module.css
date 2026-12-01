@@ -1,0 +1,202 @@
+/* Knowledge base page: summary strip, upload dropzone, category chips, material cards. */
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.summaryItem {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.summaryItem strong {
+  font: 500 22px/1 var(--zh-serif);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.topRow {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+  margin-bottom: 28px;
+  align-items: start;
+}
+
+.card {
+  padding: 20px 22px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.cardTitle {
+  margin: 0 0 4px;
+  font: 500 18px var(--zh-serif);
+  color: var(--ink);
+}
+
+.cardHint {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-60);
+}
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 120px;
+  padding: 18px;
+  border: 1.5px dashed var(--ink-40);
+  background: var(--ink-05);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dropzone:hover,
+.dropzone:focus-within {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.dropzone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dropIcon {
+  font: 600 22px/1 var(--mono);
+  color: var(--red);
+}
+
+.dropMain {
+  font: 600 14px var(--ui-sans);
+  color: var(--ink);
+}
+
+.dropSub {
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.fileList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileList li {
+  padding: 3px 8px;
+  background: var(--ink-05);
+  border: 1px solid var(--ink-10);
+  font: 12px var(--ui-sans);
+  color: var(--ink);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.formFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  font: 13px var(--ui-sans);
+  color: var(--ink);
+}
+
+.chip code {
+  font: 11px var(--mono);
+  color: var(--ink-60);
+}
+
+.chipFr {
+  color: var(--ink-60);
+}
+
+.chipRemove {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-40);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chipRemove:hover {
+  background: var(--red-soft);
+  color: var(--red-deep);
+}
+
+.categoryForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink-10);
+}
+
+.listHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.listTitle {
+  margin: 0;
+  font: 500 20px var(--zh-serif);
+}
+
+@media (max-width: 860px) {
+  .topRow,
+  .fields,
+  .categoryForm {
+    grid-template-columns: 1fr;
+  }
+}

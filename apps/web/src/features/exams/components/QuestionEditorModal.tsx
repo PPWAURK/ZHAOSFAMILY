@@ -11,12 +11,19 @@ import type {
 } from "@zhao/types";
 
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
-import styles from "../exams.module.css";
+import shared from "../exams.module.css";
+import styles from "./QuestionEditorModal.module.css";
 import { EXAM_DIFFICULTIES } from "../utils/difficultyTargets";
 
 const CHOICE_KEYS = ["A", "B", "C", "D", "E"];
 const TYPES: ExamQuestionType[] = ["single", "multiple", "boolean"];
 const KNOWLEDGE_POINT_MAX = 100;
+
+function optionKeyLabel(key: string): string {
+  if (key === "true") return "✓";
+  if (key === "false") return "✗";
+  return key;
+}
 
 type Draft = Required<Omit<ExamQuestionInput, "categoryId">> & { categoryId: number | null };
 
@@ -88,161 +95,182 @@ export default function QuestionEditorModal({
   };
   const canAddOption = draft.type !== "boolean" && draft.options.length < CHOICE_KEYS.length;
 
+  const submit = () =>
+    onSave({
+      ...draft,
+      explanationZh: draft.explanationZh || null,
+      explanationFr: draft.explanationFr || null,
+      knowledgePoint: draft.knowledgePoint?.trim() || null,
+    });
+
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={labels.title}>
+    <div className={shared.backdrop} role="dialog" aria-modal="true" aria-label={labels.title}>
       <form
-        className={styles.modal}
+        className={styles.dialog}
         onSubmit={(event) => {
           event.preventDefault();
-          onSave({
-            ...draft,
-            explanationZh: draft.explanationZh || null,
-            explanationFr: draft.explanationFr || null,
-            knowledgePoint: draft.knowledgePoint?.trim() || null,
-          });
+          submit();
         }}
       >
-        <h2>{question ? labels.title : copy.review.newQuestion}</h2>
-        <div className={styles.formGrid}>
-          <label className={styles.field}>
-            {labels.type}
-            <select
-              value={draft.type}
-              onChange={(e) => changeType(e.target.value as ExamQuestionType)}
-            >
-              {TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {copy.types[t]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.field}>
-            {labels.difficulty}
-            <select
-              value={draft.difficulty}
-              onChange={(e) => update({ difficulty: e.target.value as ExamQuestionDifficulty })}
-            >
-              {EXAM_DIFFICULTIES.map((d) => (
-                <option key={d} value={d}>
-                  {copy.difficulties[d]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.field}>
-            {labels.category}
-            <select
-              value={draft.categoryId ?? ""}
-              onChange={(e) =>
-                update({ categoryId: e.target.value ? Number(e.target.value) : null })
-              }
-            >
-              <option value="">—</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nameZh} / {c.nameFr}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className={styles.head}>
+          <h2>{question ? `${labels.title} #${question.id}` : copy.review.newQuestion}</h2>
+          <button type="button" className={styles.close} aria-label={copy.close} onClick={onClose}>
+            ×
+          </button>
         </div>
-        <label className={styles.field} style={{ marginTop: 12 }}>
-          {labels.knowledgePoint}
-          <input
-            value={draft.knowledgePoint ?? ""}
-            maxLength={KNOWLEDGE_POINT_MAX}
-            onChange={(e) => update({ knowledgePoint: e.target.value })}
-          />
-        </label>
-        <label className={styles.field} style={{ marginTop: 12 }}>
-          {labels.promptZh}
-          <textarea
-            value={draft.promptZh}
-            maxLength={1000}
-            required
-            onChange={(e) => update({ promptZh: e.target.value })}
-          />
-        </label>
-        <label className={styles.field} style={{ marginTop: 12 }}>
-          {labels.promptFr}
-          <textarea
-            value={draft.promptFr}
-            maxLength={1000}
-            required
-            onChange={(e) => update({ promptFr: e.target.value })}
-          />
-        </label>
 
-        {draft.options.map((option, index) => (
-          <div key={option.key} className={styles.formGrid} style={{ marginTop: 12 }}>
-            <label className={styles.checkboxRow}>
-              <input
-                type={draft.type === "multiple" ? "checkbox" : "radio"}
-                name="correct"
-                checked={draft.correctKeys.includes(option.key)}
-                onChange={() => toggleCorrect(option.key)}
-              />
-              {option.key} · {labels.correct}
+        <div className={styles.body}>
+          <div className={styles.row3}>
+            <label className={styles.field}>
+              {labels.type}
+              <select
+                value={draft.type}
+                onChange={(e) => changeType(e.target.value as ExamQuestionType)}
+              >
+                {TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {copy.types[t]}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className={styles.field}>
-              {labels.optionZh}
-              <input
-                value={option.zh}
+              {labels.difficulty}
+              <select
+                value={draft.difficulty}
+                onChange={(e) => update({ difficulty: e.target.value as ExamQuestionDifficulty })}
+              >
+                {EXAM_DIFFICULTIES.map((d) => (
+                  <option key={d} value={d}>
+                    {copy.difficulties[d]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.field}>
+              {labels.category}
+              <select
+                value={draft.categoryId ?? ""}
+                onChange={(e) =>
+                  update({ categoryId: e.target.value ? Number(e.target.value) : null })
+                }
+              >
+                <option value="">—</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nameZh} / {c.nameFr}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className={styles.field}>
+            {labels.knowledgePoint}
+            <input
+              value={draft.knowledgePoint ?? ""}
+              maxLength={KNOWLEDGE_POINT_MAX}
+              onChange={(e) => update({ knowledgePoint: e.target.value })}
+            />
+          </label>
+
+          <div className={styles.row2}>
+            <label className={styles.field}>
+              {labels.promptZh}
+              <textarea
+                value={draft.promptZh}
+                maxLength={1000}
                 required
-                onChange={(e) => changeOption(index, { zh: e.target.value })}
+                onChange={(e) => update({ promptZh: e.target.value })}
               />
             </label>
             <label className={styles.field}>
-              {labels.optionFr}
-              <input
-                value={option.fr}
+              {labels.promptFr}
+              <textarea
+                value={draft.promptFr}
+                maxLength={1000}
                 required
-                onChange={(e) => changeOption(index, { fr: e.target.value })}
+                onChange={(e) => update({ promptFr: e.target.value })}
               />
             </label>
           </div>
-        ))}
-        {canAddOption ? (
-          <button
-            type="button"
-            className={styles.button}
-            style={{ marginTop: 12 }}
-            onClick={() =>
-              update({
-                options: [
-                  ...draft.options,
-                  { key: CHOICE_KEYS[draft.options.length], zh: "", fr: "" },
-                ],
-              })
-            }
-          >
-            {labels.addOption}
-          </button>
-        ) : null}
 
-        <label className={styles.field} style={{ marginTop: 12 }}>
-          {labels.explanationZh}
-          <textarea
-            value={draft.explanationZh ?? ""}
-            onChange={(e) => update({ explanationZh: e.target.value })}
-          />
-        </label>
-        <label className={styles.field} style={{ marginTop: 12 }}>
-          {labels.explanationFr}
-          <textarea
-            value={draft.explanationFr ?? ""}
-            onChange={(e) => update({ explanationFr: e.target.value })}
-          />
-        </label>
+          <div className={styles.section}>
+            {draft.options.map((option, index) => {
+              const isCorrect = draft.correctKeys.includes(option.key);
+              return (
+                <div key={option.key} className={isCorrect ? styles.optionOn : styles.option}>
+                  <label className={styles.correct}>
+                    <input
+                      type={draft.type === "multiple" ? "checkbox" : "radio"}
+                      name="correct"
+                      checked={isCorrect}
+                      onChange={() => toggleCorrect(option.key)}
+                    />
+                    <span className={styles.key}>{optionKeyLabel(option.key)}</span>
+                    {labels.correct}
+                  </label>
+                  <input
+                    className={styles.optionInput}
+                    aria-label={`${option.key} ${labels.optionZh}`}
+                    placeholder={labels.optionZh}
+                    value={option.zh}
+                    required
+                    onChange={(e) => changeOption(index, { zh: e.target.value })}
+                  />
+                  <input
+                    className={styles.optionInput}
+                    aria-label={`${option.key} ${labels.optionFr}`}
+                    placeholder={labels.optionFr}
+                    value={option.fr}
+                    required
+                    onChange={(e) => changeOption(index, { fr: e.target.value })}
+                  />
+                </div>
+              );
+            })}
+            {canAddOption ? (
+              <button
+                type="button"
+                className={styles.addOption}
+                onClick={() =>
+                  update({
+                    options: [
+                      ...draft.options,
+                      { key: CHOICE_KEYS[draft.options.length], zh: "", fr: "" },
+                    ],
+                  })
+                }
+              >
+                + {labels.addOption}
+              </button>
+            ) : null}
+          </div>
 
-        {error ? <p className={styles.error}>{error}</p> : null}
-        <div className={styles.actions} style={{ marginTop: 16 }}>
-          <button type="submit" className={styles.buttonPrimary}>
-            {copy.save}
-          </button>
-          <button type="button" className={styles.button} onClick={onClose}>
+          <div className={styles.row2}>
+            <label className={styles.field}>
+              {labels.explanationZh}
+              <textarea
+                value={draft.explanationZh ?? ""}
+                onChange={(e) => update({ explanationZh: e.target.value })}
+              />
+            </label>
+            <label className={styles.field}>
+              {labels.explanationFr}
+              <textarea
+                value={draft.explanationFr ?? ""}
+                onChange={(e) => update({ explanationFr: e.target.value })}
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className={styles.foot}>
+          {error ? <p className={styles.footError}>{error}</p> : null}
+          <button type="button" className={shared.button} onClick={onClose}>
             {copy.cancel}
+          </button>
+          <button type="submit" className={shared.buttonPrimary}>
+            {copy.save}
           </button>
         </div>
       </form>

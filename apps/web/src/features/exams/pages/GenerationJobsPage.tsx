@@ -5,6 +5,7 @@ import type { CreateGenerationJobInput, GenerationEstimate, KnowledgeMaterial } 
 
 import CoveragePanel from "../components/CoveragePanel";
 import ExamBankLayout from "../components/ExamBankLayout";
+import ui from "../components/GenerationUi.module.css";
 import GenerationJobsTable, { ACTIVE_JOB_STATUSES } from "../components/GenerationJobsTable";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
@@ -60,23 +61,40 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
     );
   };
 
+  const mixTotal = Math.max(1, mix.single + mix.multiple + mix.boolean);
+
   return (
-    <div className={styles.panel}>
-      <p className={styles.field}>{copy.generation.materials}</p>
-      <div className={styles.checkList}>
-        {ready.length === 0 ? <span className={styles.muted}>{copy.empty}</span> : null}
-        {ready.map((material) => (
-          <label key={material.id} className={styles.checkboxRow}>
-            <input
-              type="checkbox"
-              checked={selected.includes(material.id)}
-              onChange={() => toggle(material.id)}
-            />
-            {material.title} ({material.chunkCount})
-          </label>
-        ))}
+    <section className={ui.card} aria-label={copy.generation.modes.COUNT}>
+      <div className={ui.cardHead}>
+        <h2 className={ui.cardTitle}>{copy.generation.modes.COUNT}</h2>
       </div>
-      <div className={styles.formGrid} style={{ marginTop: 16 }}>
+      <div className={ui.step}>
+        <span className={ui.stepNo}>1</span>
+        {copy.generation.materials}
+        <span className={ui.stepAside}>
+          {selected.length} / {ready.length}
+        </span>
+      </div>
+      <div className={ui.picker}>
+        {ready.length === 0 ? <span className={styles.muted}>{copy.empty}</span> : null}
+        {ready.map((material) => {
+          const isOn = selected.includes(material.id);
+          return (
+            <label key={material.id} className={`${ui.pick} ${isOn ? ui.pickOn : ""}`}>
+              <input type="checkbox" checked={isOn} onChange={() => toggle(material.id)} />
+              <span className={ui.pickTitle} title={material.title}>
+                {material.title}
+              </span>
+              <span className={ui.pickMeta}>{material.chunkCount}</span>
+            </label>
+          );
+        })}
+      </div>
+      <div className={ui.step}>
+        <span className={ui.stepNo}>2</span>
+        {copy.generation.mix}
+      </div>
+      <div className={ui.settings}>
         <label className={styles.field}>
           {copy.generation.count}
           <input
@@ -89,24 +107,37 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
             }}
           />
         </label>
-        {(["single", "multiple", "boolean"] as const).map((type) => (
-          <label key={type} className={styles.field}>
-            {copy.generation.mix} · {copy.types[type]}
-            <input
-              type="number"
-              min={0}
-              max={100}
-              value={mix[type]}
-              onChange={(e) => {
-                setEstimate(null);
-                setMix({ ...mix, [type]: Number(e.target.value) });
-              }}
-            />
-          </label>
-        ))}
+        <div>
+          <div className={ui.mixInputs}>
+            {(["single", "multiple", "boolean"] as const).map((type) => (
+              <label key={type} className={styles.field}>
+                {copy.types[type]} %
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={mix[type]}
+                  onChange={(e) => {
+                    setEstimate(null);
+                    setMix({ ...mix, [type]: Number(e.target.value) });
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          <div className={ui.mixBar} aria-hidden="true">
+            {(["single", "multiple", "boolean"] as const).map((type, i) => (
+              <div
+                key={type}
+                className={[ui.mix0, ui.mix1, ui.mix2][i]}
+                style={{ width: `${(Math.max(0, mix[type]) / mixTotal) * 100}%` }}
+              />
+            ))}
+          </div>
+        </div>
       </div>
       {estimate ? (
-        <p className={estimate.isCapped ? styles.error : styles.notice}>
+        <p className={estimate.isCapped ? ui.estimateWarn : ui.estimate}>
           {copy.generation.estimateResult(
             estimate.requestCount,
             estimate.plannedCount,
@@ -116,7 +147,7 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
         </p>
       ) : null}
       {error ? <p className={styles.error}>{error}</p> : null}
-      <div className={styles.actions} style={{ marginTop: 16 }}>
+      <div className={ui.footer}>
         <button
           type="button"
           className={styles.button}
@@ -140,7 +171,7 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
           {copy.generation.start}
         </button>
       </div>
-    </div>
+    </section>
   );
 }
 

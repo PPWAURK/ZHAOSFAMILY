@@ -17,6 +17,7 @@ import {
 import { formatUsd } from "../utils/examFormat";
 import { hasMissingQuestions } from "../utils/materialCoverage";
 import CoverageTable from "./CoverageTable";
+import ui from "./GenerationUi.module.css";
 
 type CoveragePanelProps = {
   lang: ExamUiLanguage;
@@ -65,13 +66,15 @@ export default function CoveragePanel({
     changeSelection(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
 
   return (
-    <section className={styles.panel} aria-label={labels.title}>
-      <h2 className={styles.sectionTitle} style={{ marginTop: 0 }}>
-        {labels.title}
-      </h2>
-      <p className={styles.muted}>
-        {labels.subtitle} {labels.order}
-      </p>
+    <section className={ui.card} aria-label={labels.title}>
+      <div className={ui.cardHead}>
+        <div>
+          <h2 className={ui.cardTitle}>{labels.title}</h2>
+          <p className={ui.cardHint}>
+            {labels.subtitle} {labels.order}
+          </p>
+        </div>
+      </div>
       {coverage.error ? (
         <p className={styles.error}>{describeExamError(coverage.error, lang)}</p>
       ) : null}
@@ -85,7 +88,7 @@ export default function CoveragePanel({
         />
       ) : null}
       {estimate ? (
-        <p className={styles.notice}>
+        <p className={ui.estimate}>
           {labels.plan(
             estimate.plannedCount,
             estimate.requestCount,
@@ -94,7 +97,8 @@ export default function CoveragePanel({
         </p>
       ) : null}
       {error ? <p className={styles.error}>{error}</p> : null}
-      <div className={styles.actions} style={{ marginTop: 12 }}>
+      <div className={ui.footer}>
+        <span className={ui.footerNote}>{labels.selected(selected.length)}</span>
         <button
           type="button"
           className={styles.button}
@@ -108,7 +112,6 @@ export default function CoveragePanel({
             {labels.clearSelection}
           </button>
         ) : null}
-        <span className={styles.muted}>{labels.selected(selected.length)}</span>
         {estimate ? (
           <>
             <button
