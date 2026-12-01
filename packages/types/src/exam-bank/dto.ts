@@ -119,3 +119,8 @@ export type ExamResultQuery = {
   page?: number;
   pageSize?: number;
 };
+
+export type ExamAccessSettingsInput = {
+  isRestricted: boolean;
+  allowedRoleIds: number[];
+};

@@ -4,6 +4,8 @@ type ErrorCopy = Record<string, string>;
 
 const ZH: ErrorCopy = {
   EXAM_NOT_REGISTERED: "你不在这场考试的考生名单里，请联系考官。",
+  EXAM_ONLINE_LOCKED: "考试暂未开放，目前仅限考官使用。",
+  EXAM_ACCESS_ROLE_INVALID: "所选角色不存在,请刷新后重试。",
   EXAM_REGISTRATION_HAS_ATTEMPT: "该考生已经进场，不能移除。",
   EXAM_REGISTRATION_NOT_FOUND: "名单里没有这位考生。",
   EXAM_REGISTRATION_USER_NOT_FOUND: "有考生账号不存在或未通过审核。",
@@ -57,6 +59,8 @@ const ZH: ErrorCopy = {
 
 const EN: ErrorCopy = {
   EXAM_NOT_REGISTERED: "You are not on this exam's roster. Contact the examiner.",
+  EXAM_ONLINE_LOCKED: "Exams are not open yet; only examiners can use them for now.",
+  EXAM_ACCESS_ROLE_INVALID: "A selected role no longer exists. Refresh and retry.",
   EXAM_REGISTRATION_HAS_ATTEMPT: "This examinee already joined and cannot be removed.",
   EXAM_REGISTRATION_NOT_FOUND: "This examinee is not on the roster.",
   EXAM_REGISTRATION_USER_NOT_FOUND: "Some accounts do not exist or are not approved.",
@@ -113,6 +117,9 @@ const EN: ErrorCopy = {
 
 const FR: ErrorCopy = {
   EXAM_NOT_REGISTERED: "Vous n'êtes pas sur la liste de cet examen. Contactez l'examinateur.",
+  EXAM_ONLINE_LOCKED:
+    "Les examens ne sont pas encore ouverts ; seuls les examinateurs peuvent les utiliser pour l'instant.",
+  EXAM_ACCESS_ROLE_INVALID: "Un rôle sélectionné n'existe plus. Actualisez et réessayez.",
   EXAM_REGISTRATION_HAS_ATTEMPT: "Ce candidat est déjà entré et ne peut pas être retiré.",
   EXAM_REGISTRATION_NOT_FOUND: "Ce candidat n'est pas sur la liste.",
   EXAM_REGISTRATION_USER_NOT_FOUND: "Certains comptes n'existent pas ou ne sont pas validés.",

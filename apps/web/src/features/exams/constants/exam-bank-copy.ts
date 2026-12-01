@@ -37,6 +37,16 @@ const ZH = {
     CANCELING: "取消中",
     CANCELED: "已取消",
   },
+  access: {
+    title: "在线考试开放范围",
+    hint: "关闭时所有人都能参加在线考试。开启后只有勾选的角色,以及拥有考试权限的考官可以考试。",
+    restrict: "限制在线考试",
+    rolesTitle: "开放给以下角色",
+    roleUsers: (n: number) => `${n} 人`,
+    examinersNote: "拥有题库、场次或成绩权限的考官始终可以考试。",
+    status: (isRestricted: boolean): string => (isRestricted ? "当前:已限制" : "当前:对所有人开放"),
+    saved: "已保存",
+  },
   overview: {
     subtitle: "知识库材料 → AI 生成草稿 → 人工审核 → 进入抽题池 → 按试卷模板随机组卷。",
     approvedPool: "抽题池(已通过)",
@@ -271,6 +281,17 @@ const EN: ExamBankCopy = {
     FAILED: "Failed",
     CANCELING: "Canceling",
     CANCELED: "Canceled",
+  },
+  access: {
+    title: "Who can take online exams",
+    hint: "When off, everyone can take online exams. When on, only the ticked roles and examiners (users with an exam permission) can.",
+    restrict: "Restrict online exams",
+    rolesTitle: "Open to these roles",
+    roleUsers: (n: number) => `${n} users`,
+    examinersNote: "Examiners with a bank, session or results permission can always take exams.",
+    status: (isRestricted: boolean): string =>
+      isRestricted ? "Now: restricted" : "Now: open to everyone",
+    saved: "Saved",
   },
   overview: {
     subtitle: "Knowledge base → AI drafts → human review → draw pool → randomly built exams.",
@@ -517,6 +538,18 @@ const FR: ExamBankCopy = {
     FAILED: "Échec",
     CANCELING: "Annulation",
     CANCELED: "Annulé",
+  },
+  access: {
+    title: "Qui peut passer les examens en ligne",
+    hint: "Désactivé : tout le monde peut passer les examens en ligne. Activé : seuls les rôles cochés et les examinateurs (avec une permission d'examen) le peuvent.",
+    restrict: "Restreindre les examens en ligne",
+    rolesTitle: "Ouvert à ces rôles",
+    roleUsers: (n: number) => `${n} utilisateurs`,
+    examinersNote:
+      "Les examinateurs avec une permission de banque, de session ou de résultats peuvent toujours passer les examens.",
+    status: (isRestricted: boolean): string =>
+      isRestricted ? "Actuellement : restreint" : "Actuellement : ouvert à tous",
+    saved: "Enregistré",
   },
   overview: {
     subtitle:

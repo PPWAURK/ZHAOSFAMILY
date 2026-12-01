@@ -6,8 +6,10 @@ import type { ExamCategory, ExamQuestionStats, ExamQuestionStatus } from "@zhao/
 
 import { useAuth } from "@/features/auth/context/AuthContext";
 
+import AccessSettingsPanel from "../components/AccessSettingsPanel";
 import ExamBankLayout from "../components/ExamBankLayout";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
+import type { ExamUiLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { fetchExamCategories, fetchExamQuestionStats } from "../services/examQuestionsApi";
@@ -15,7 +17,7 @@ import { hasExamPermission } from "../utils/examAccess";
 
 const STATUSES: ExamQuestionStatus[] = ["DRAFT", "APPROVED", "REJECTED", "ARCHIVED"];
 
-function OverviewContent({ copy }: { copy: ExamBankCopy }) {
+function OverviewContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLanguage }) {
   const stats = useAsyncData<[ExamQuestionStats, ExamCategory[]]>(
     () => Promise.all([fetchExamQuestionStats(), fetchExamCategories()]),
     [],
@@ -70,6 +72,8 @@ function OverviewContent({ copy }: { copy: ExamBankCopy }) {
           </tbody>
         </table>
       )}
+
+      <AccessSettingsPanel copy={copy} lang={lang} />
     </>
   );
 }
@@ -87,7 +91,7 @@ export default function ExamBankOverviewPage() {
 
   return (
     <ExamBankLayout active="overview" subtitle={(copy) => copy.overview.subtitle}>
-      {({ copy }) => <OverviewContent copy={copy} />}
+      {({ copy, lang }) => <OverviewContent copy={copy} lang={lang} />}
     </ExamBankLayout>
   );
 }

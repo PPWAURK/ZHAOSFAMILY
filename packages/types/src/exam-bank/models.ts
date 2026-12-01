@@ -469,3 +469,17 @@ export type ExamSessionTemplateOption = {
   accessMode: ExamTemplateAccessMode;
   isActive: boolean;
 };
+
+export type ExamAccessRole = {
+  id: number;
+  name: string;
+  description: string | null;
+  userCount: number;
+};
+
+/** Who may take online exams; examiners (exam permission holders) always may. */
+export type ExamAccessSettings = {
+  isRestricted: boolean;
+  allowedRoleIds: number[];
+  roles: ExamAccessRole[];
+};
