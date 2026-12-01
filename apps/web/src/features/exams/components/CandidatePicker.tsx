@@ -11,6 +11,7 @@ import type { ExamSessionCopy } from "../constants/exam-session-copy";
 import styles from "../exams.module.css";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { addRegistrations, fetchCandidates } from "../services/examSessionsApi";
+import roster from "./Roster.module.css";
 
 type CandidatePickerProps = {
   sessionId: number;
@@ -82,11 +83,9 @@ export default function CandidatePicker({ sessionId, copy, lang, onAdded }: Cand
   };
 
   return (
-    <div className={styles.panel}>
-      <h3 className={styles.sectionTitle} style={{ marginTop: 0 }}>
-        {text.addTitle}
-      </h3>
-      <form className={styles.formGrid} onSubmit={(event) => void search(event)}>
+    <div className={roster.picker}>
+      <h3>{text.addTitle}</h3>
+      <form className={roster.searchRow} onSubmit={(event) => void search(event)}>
         <label className={styles.field}>
           {text.allStores}
           <select value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)}>
@@ -112,8 +111,8 @@ export default function CandidatePicker({ sessionId, copy, lang, onAdded }: Cand
       </form>
       {results?.length === 0 ? <p className={styles.muted}>{text.noResults}</p> : null}
       {results?.length ? (
-        <>
-          <div className={styles.actions}>
+        <div className={roster.results}>
+          <div className={roster.resultsBar}>
             <button type="button" className={styles.button} onClick={toggleAll}>
               {text.selectAll}
             </button>
@@ -126,32 +125,34 @@ export default function CandidatePicker({ sessionId, copy, lang, onAdded }: Cand
               {text.addSelected(selected.size)}
             </button>
           </div>
-          <div className={styles.tableScroller}>
-            <table className={styles.table}>
-              <tbody>
-                {results.map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={c.name}
-                        disabled={c.isRegistered}
-                        checked={c.isRegistered || selected.has(c.id)}
-                        onChange={() => toggle(c.id)}
-                      />
-                    </td>
-                    <td>{c.name}</td>
-                    <td>{c.restaurant.name}</td>
-                    <td>{c.jobRole ?? "—"}</td>
-                    <td>{c.isRegistered ? text.alreadyAdded : ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={roster.resultList}>
+            {results.map((c) => {
+              const isOn = c.isRegistered || selected.has(c.id);
+              const rowClass = c.isRegistered
+                ? roster.resultDone
+                : isOn
+                  ? roster.resultSelected
+                  : "";
+              return (
+                <label key={c.id} className={`${roster.resultRow} ${rowClass}`}>
+                  <input
+                    type="checkbox"
+                    aria-label={c.name}
+                    disabled={c.isRegistered}
+                    checked={isOn}
+                    onChange={() => toggle(c.id)}
+                  />
+                  <strong>{c.name}</strong>
+                  <span>{c.restaurant.name}</span>
+                  <span className={roster.position}>{c.jobRole ?? "—"}</span>
+                  <span className={styles.muted}>{c.isRegistered ? text.alreadyAdded : ""}</span>
+                </label>
+              );
+            })}
           </div>
-        </>
+        </div>
       ) : null}
-      {message ? <p className={styles.muted}>{message}</p> : null}
+      {message ? <p className={roster.message}>{message}</p> : null}
       {error ? <p className={styles.error}>{error}</p> : null}
     </div>
   );

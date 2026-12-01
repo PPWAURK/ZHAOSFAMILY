@@ -9,6 +9,8 @@ import { downloadCsv } from "@/features/dashboard/utils/platformReportCsv";
 
 import RegistrationPanel from "../components/RegistrationPanel";
 import ExamSessionsLayout from "../components/ExamSessionsLayout";
+import view from "../components/SessionDetail.module.css";
+import SessionHero from "../components/SessionHero";
 import StatusBadge from "../components/StatusBadge";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
@@ -29,11 +31,6 @@ import { sessionWindowText } from "./ExamSessionsPage";
 
 const REFRESH_MS = 10_000;
 const ATTEMPT_TONE = { IN_PROGRESS: "warn", SUBMITTED: "ok", EXPIRED: "neutral" } as const;
-
-function codeHint(session: ExamSessionDetail, copy: ExamSessionCopy): string {
-  if (session.status === "CLOSED") return copy.codeClosed;
-  return session.status === "OPEN" ? copy.codeHint : copy.codeInactive;
-}
 
 /** 「第 2/2 场」 or 「休息中」 for a running sectioned paper; null otherwise. */
 export function participantSectionText(
@@ -57,32 +54,33 @@ function ParticipantRow({
   const sectionText = participantSectionText(p, copy);
   return (
     <tr>
-      <td>{p.user.name}</td>
+      <td className={view.name}>{p.user.name}</td>
       <td>{p.restaurant.name}</td>
       <td>
-        <div className={styles.progressBar} aria-label={`${percent}%`}>
-          <span style={{ width: `${percent}%` }} />
-        </div>
-        <span className={styles.muted}>
-          {p.answeredCount} / {p.totalCount}
-        </span>
-      </td>
-      <td>
-        <StatusBadge tone={ATTEMPT_TONE[p.status]} label={copy.attemptStatuses[p.status]} />
-        {sectionText ? (
-          <>
-            <br />
-            <span className={styles.muted}>{sectionText}</span>
-          </>
-        ) : null}
-      </td>
-      <td>
-        {p.score ?? "—"}
-        {p.passed !== null ? (
-          <span className={p.passed ? styles.badgeOk : styles.badgeBad} style={{ marginLeft: 8 }}>
-            {p.passed ? copy.pass : copy.fail}
+        <div className={view.progressCell}>
+          <div className={view.progressTrack} aria-label={`${percent}%`}>
+            <span style={{ width: `${percent}%` }} />
+          </div>
+          <span className={styles.muted}>
+            {p.answeredCount} / {p.totalCount}
           </span>
-        ) : null}
+        </div>
+      </td>
+      <td>
+        <div className={view.cellStack}>
+          <StatusBadge tone={ATTEMPT_TONE[p.status]} label={copy.attemptStatuses[p.status]} />
+          {sectionText ? <span className={styles.muted}>{sectionText}</span> : null}
+        </div>
+      </td>
+      <td>
+        <div className={view.cellStack}>
+          <span className={view.score}>{p.score ?? "—"}</span>
+          {p.passed !== null ? (
+            <span className={p.passed ? styles.badgeOk : styles.badgeBad}>
+              {p.passed ? copy.pass : copy.fail}
+            </span>
+          ) : null}
+        </div>
       </td>
       <td>{formatDateTime(p.startedAt, lang)}</td>
       <td>{formatDateTime(p.submittedAt, lang)}</td>
@@ -102,23 +100,23 @@ function SessionBody({
   const stats = summarizeSession(session);
   return (
     <>
-      <div className={styles.metrics}>
+      <div className={view.metrics}>
         {(["participants", "inProgress", "submitted", "passed"] as const).map((key) => (
-          <div key={key} className={styles.metric}>
+          <div key={key} className={view.metric}>
             <span>{copy.metrics[key]}</span>
             <strong>{stats[key]}</strong>
           </div>
         ))}
-        <div className={styles.metric}>
+        <div className={view.metric}>
           <span>{copy.metrics.average}</span>
           <strong>{stats.average ?? "—"}</strong>
         </div>
       </div>
       {session.participants.length === 0 ? (
-        <p className={styles.muted}>{copy.noParticipants}</p>
+        <p className={view.empty}>{copy.noParticipants}</p>
       ) : null}
       {session.participants.length ? (
-        <div className={styles.tableScroller}>
+        <div className={view.tableCard}>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -173,77 +171,29 @@ function DetailContent({ copy, lang }: { copy: ExamSessionCopy; lang: ExamUiLang
 
   return (
     <>
-      <Link className={styles.linkButton} href="/dashboard/exam-sessions">
+      <Link className={view.back} href="/dashboard/exam-sessions">
         ← {copy.back}
       </Link>
       {detail.isLoading && !session ? <p className={styles.muted}>{copy.loading}</p> : null}
       {detail.error || !(sessionId > 0) ? <p className={styles.error}>{copy.loadError}</p> : null}
       {session ? (
         <>
-          <div className={styles.panel}>
-            <p className={styles.field}>{copy.codeLabel}</p>
-            <p
-              className={`${styles.sessionCode} ${session.status !== "OPEN" ? styles.sessionCodeInactive : ""}`}
-            >
-              {session.code}
-            </p>
-            <p className={styles.muted}>{codeHint(session, copy)}</p>
-            <div className={styles.meta}>
-              <StatusBadge
-                tone={
-                  session.status === "OPEN"
-                    ? "ok"
-                    : session.status === "CLOSED"
-                      ? "neutral"
-                      : "warn"
-                }
-                label={copy.statuses[session.status]}
-              />
-              <span>{lang === "zh" ? session.template.titleZh : session.template.titleFr}</span>
-              {session.label ? <span>{session.label}</span> : null}
-              <span>{sessionWindowText(session, copy, lang)}</span>
-              <span>{session.examiner.name}</span>
-            </div>
-            <div className={styles.actions} style={{ marginTop: 16 }}>
-              {session.status === "SCHEDULED" ? (
-                <button
-                  type="button"
-                  className={styles.buttonPrimary}
-                  disabled={isBusy}
-                  onClick={() => void run(() => openExamSession(sessionId))}
-                >
-                  {copy.open}
-                </button>
-              ) : null}
-              {session.status !== "CLOSED" ? (
-                <button
-                  type="button"
-                  className={styles.buttonDanger}
-                  disabled={isBusy}
-                  onClick={() => void close()}
-                >
-                  {copy.close}
-                </button>
-              ) : null}
-              <button
-                type="button"
-                className={styles.button}
-                disabled={!session.participants.length}
-                onClick={() =>
-                  downloadCsv(
-                    `exam-session-${session.code}.csv`,
-                    buildExamSessionCsv(session, roster.data ?? []),
-                  )
-                }
-              >
-                {copy.exportCsv}
-              </button>
-              {session.status !== "CLOSED" ? (
-                <span className={styles.muted}>{copy.autoRefresh}</span>
-              ) : null}
-            </div>
-            {error ? <p className={styles.error}>{error}</p> : null}
-          </div>
+          <SessionHero
+            session={session}
+            copy={copy}
+            lang={lang}
+            windowText={sessionWindowText(session, copy, lang)}
+            isBusy={isBusy}
+            error={error}
+            onOpen={() => void run(() => openExamSession(sessionId))}
+            onClose={() => void close()}
+            onExport={() =>
+              downloadCsv(
+                `exam-session-${session.code}.csv`,
+                buildExamSessionCsv(session, roster.data ?? []),
+              )
+            }
+          />
           <RegistrationPanel
             session={session}
             registrations={roster.data ?? []}

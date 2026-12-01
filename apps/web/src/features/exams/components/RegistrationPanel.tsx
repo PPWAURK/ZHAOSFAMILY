@@ -9,6 +9,7 @@ import type { ExamSessionCopy } from "../constants/exam-session-copy";
 import styles from "../exams.module.css";
 import { removeRegistration } from "../services/examSessionsApi";
 import CandidatePicker from "./CandidatePicker";
+import roster from "./Roster.module.css";
 import StatusBadge from "./StatusBadge";
 
 const TONE = {
@@ -17,6 +18,8 @@ const TONE = {
   SUBMITTED: "ok",
   ABSENT: "neutral",
 } as const;
+
+const STATUSES = ["NOT_STARTED", "IN_PROGRESS", "SUBMITTED", "ABSENT"] as const;
 
 type RegistrationPanelProps = {
   session: ExamSessionDetail;
@@ -48,15 +51,32 @@ export default function RegistrationPanel({
     }
   };
 
+  const counts = STATUSES.map((status) => ({
+    status,
+    count: registrations.filter((r) => r.status === status).length,
+  })).filter((entry) => entry.count > 0);
+
   return (
-    <>
-      <h2 className={styles.sectionTitle}>
-        {text.title} · {text.registeredCount(registrations.length)}
-      </h2>
-      {session.requireRegistration ? null : <p className={styles.muted}>{text.notNeeded}</p>}
-      {registrations.length === 0 ? <p className={styles.muted}>{text.empty}</p> : null}
+    <section className={roster.card}>
+      <header className={roster.head}>
+        <h2>
+          {text.title}
+          <span>{text.registeredCount(registrations.length)}</span>
+        </h2>
+        {counts.length ? (
+          <div className={roster.counts}>
+            {counts.map(({ status, count }) => (
+              <span key={status} className={roster.count}>
+                {text.statuses[status]} <b>{count}</b>
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </header>
+      {session.requireRegistration ? null : <p className={roster.notice}>{text.notNeeded}</p>}
+      {registrations.length === 0 ? <p className={roster.empty}>{text.empty}</p> : null}
       {registrations.length ? (
-        <div className={styles.tableScroller}>
+        <div className={roster.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -68,9 +88,11 @@ export default function RegistrationPanel({
             <tbody>
               {registrations.map((r) => (
                 <tr key={r.userId}>
-                  <td>{r.name}</td>
+                  <td>
+                    <strong>{r.name}</strong>
+                  </td>
                   <td>{r.restaurant.name}</td>
-                  <td>{r.jobRole ?? "—"}</td>
+                  <td className={roster.position}>{r.jobRole ?? "—"}</td>
                   <td>
                     <StatusBadge tone={TONE[r.status]} label={text.statuses[r.status]} />
                   </td>
@@ -96,6 +118,6 @@ export default function RegistrationPanel({
       {isClosed ? null : (
         <CandidatePicker sessionId={session.id} copy={copy} lang={lang} onAdded={onChanged} />
       )}
-    </>
+    </section>
   );
 }

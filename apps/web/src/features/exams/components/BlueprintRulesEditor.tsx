@@ -5,6 +5,7 @@ import styles from "../exams.module.css";
 import planStyles from "../examPlan.module.css";
 import { toCount } from "../utils/difficultyTargets";
 import { UNSET_ID, addRule, removeRule, updateRule } from "../utils/examBlueprint";
+import bp from "./Blueprint.module.css";
 
 type BlueprintRulesEditorProps = {
   blueprint: ExamBlueprint;
@@ -21,16 +22,16 @@ export default function BlueprintRulesEditor({
   onChange,
 }: BlueprintRulesEditorProps) {
   return (
-    <fieldset className={planStyles.sectionBox}>
-      <legend className={planStyles.sectionLegend}>{labels.rules}</legend>
+    <fieldset className={bp.rules}>
+      <h4>{labels.rules}</h4>
       <p className={styles.muted}>{labels.rulesHint}</p>
       {blueprint.rules.map((rule, ruleIndex) => {
         const taken = new Set(
           blueprint.rules.filter((_, i) => i !== ruleIndex).map((r) => r.categoryId),
         );
         return (
-          <div key={ruleIndex} className={styles.actions} style={{ marginBottom: 8 }}>
-            <label className={styles.field}>
+          <div key={ruleIndex} className={bp.ruleRow}>
+            <label className={`${styles.field} ${bp.ruleCategory}`}>
               {labels.ruleCategory}
               <select
                 value={rule.categoryId}
@@ -70,8 +71,13 @@ export default function BlueprintRulesEditor({
           </div>
         );
       })}
-      <button type="button" className={styles.button} onClick={() => onChange(addRule(blueprint))}>
-        {labels.addRule}
+      <button
+        type="button"
+        className={bp.addSection}
+        style={{ marginTop: 12 }}
+        onClick={() => onChange(addRule(blueprint))}
+      >
+        + {labels.addRule}
       </button>
     </fieldset>
   );

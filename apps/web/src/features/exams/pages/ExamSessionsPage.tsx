@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { ExamSession, ExamSessionTemplateOption } from "@zhao/types";
 
 import ExamSessionsLayout from "../components/ExamSessionsLayout";
-import StatusBadge from "../components/StatusBadge";
+import SessionCard from "../components/SessionCard";
+import ui from "../components/Sessions.module.css";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
 import type { ExamSessionCopy } from "../constants/exam-session-copy";
@@ -18,8 +18,6 @@ import {
   fetchSessionTemplates,
 } from "../services/examSessionsApi";
 import { formatDateTime } from "../utils/examFormat";
-
-const STATUS_TONE = { SCHEDULED: "warn", OPEN: "ok", CLOSED: "neutral" } as const;
 
 /** <input type="datetime-local"> gives local time without zone; send it as ISO. */
 const toIso = (value: string) => (value ? new Date(value).toISOString() : undefined);
@@ -87,11 +85,9 @@ function CreateSessionForm({ copy, lang, templates, onCreated }: CreateFormProps
   };
 
   return (
-    <form className={styles.panel} onSubmit={(event) => void submit(event)}>
-      <h2 className={styles.sectionTitle} style={{ marginTop: 0 }}>
-        {copy.create.title}
-      </h2>
-      <div className={styles.formGrid}>
+    <form className={ui.createCard} onSubmit={(event) => void submit(event)}>
+      <h2>{copy.create.title}</h2>
+      <div className={ui.createGrid}>
         <label className={styles.field}>
           {copy.create.template}
           <select value={templateId} required onChange={(e) => setTemplateId(e.target.value)}>
@@ -107,27 +103,33 @@ function CreateSessionForm({ copy, lang, templates, onCreated }: CreateFormProps
           {copy.create.label}
           <input value={label} maxLength={100} onChange={(e) => setLabel(e.target.value)} />
         </label>
-        <label className={styles.field}>
-          {copy.create.startsAt}
-          <input
-            type="datetime-local"
-            value={startsAt}
-            onChange={(e) => setStartsAt(e.target.value)}
-          />
-        </label>
-        <label className={styles.field}>
-          {copy.create.endsAt}
-          <input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
-        </label>
-        <label className={styles.field}>
-          <span>
+        <div className={styles.formGrid}>
+          <label className={styles.field}>
+            {copy.create.startsAt}
             <input
-              type="checkbox"
-              checked={requireRegistration}
-              onChange={(e) => setRequireRegistration(e.target.checked)}
-            />{" "}
-            {copy.registration.requireLabel}
-          </span>
+              type="datetime-local"
+              value={startsAt}
+              onChange={(e) => setStartsAt(e.target.value)}
+            />
+          </label>
+          <label className={styles.field}>
+            {copy.create.endsAt}
+            <input
+              type="datetime-local"
+              value={endsAt}
+              onChange={(e) => setEndsAt(e.target.value)}
+            />
+          </label>
+        </div>
+      </div>
+      <div className={ui.createFooter}>
+        <label className={ui.check}>
+          <input
+            type="checkbox"
+            checked={requireRegistration}
+            onChange={(e) => setRequireRegistration(e.target.checked)}
+          />
+          {copy.registration.requireLabel}
         </label>
         <button type="submit" className={styles.buttonPrimary} disabled={isSaving || !templateId}>
           {copy.create.submit}
@@ -138,7 +140,7 @@ function CreateSessionForm({ copy, lang, templates, onCreated }: CreateFormProps
   );
 }
 
-function SessionsTable({
+function SessionList({
   copy,
   lang,
   sessions,
@@ -148,53 +150,16 @@ function SessionsTable({
   sessions: ExamSession[];
 }) {
   return (
-    <div className={styles.tableScroller}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            {Object.values(copy.columns).map((label, index) => (
-              <th key={`${label}-${index}`}>{label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {sessions.map((session) => (
-            <tr key={session.id}>
-              <td>
-                <strong className={styles.progressText}>{session.code}</strong>
-              </td>
-              <td>
-                {lang === "zh" ? session.template.titleZh : session.template.titleFr}
-                {session.label ? (
-                  <>
-                    <br />
-                    <span className={styles.muted}>{session.label}</span>
-                  </>
-                ) : null}
-              </td>
-              <td>
-                <StatusBadge
-                  tone={STATUS_TONE[session.status]}
-                  label={copy.statuses[session.status]}
-                />
-              </td>
-              <td>{sessionWindowText(session, copy, lang)}</td>
-              <td>
-                {session.participantCount} / {session.submittedCount}
-              </td>
-              <td>{session.examiner.name}</td>
-              <td>
-                <Link
-                  className={styles.button}
-                  href={`/dashboard/exam-sessions/detail?sessionId=${session.id}`}
-                >
-                  {copy.manage}
-                </Link>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className={ui.list}>
+      {sessions.map((session) => (
+        <SessionCard
+          key={session.id}
+          session={session}
+          copy={copy}
+          lang={lang}
+          windowText={sessionWindowText(session, copy, lang)}
+        />
+      ))}
     </div>
   );
 }
@@ -218,7 +183,7 @@ function SessionsContent({ copy, lang }: { copy: ExamSessionCopy; lang: ExamUiLa
       {sessions.error ? <p className={styles.error}>{copy.loadError}</p> : null}
       {sessions.data?.length === 0 ? <p className={styles.muted}>{copy.empty}</p> : null}
       {sessions.data?.length ? (
-        <SessionsTable copy={copy} lang={lang} sessions={sessions.data} />
+        <SessionList copy={copy} lang={lang} sessions={sessions.data} />
       ) : null}
     </>
   );

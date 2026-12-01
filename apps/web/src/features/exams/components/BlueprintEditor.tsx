@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type {
   ExamBlueprint,
   ExamBlueprintCheck,
@@ -21,6 +22,7 @@ import {
   findSectionCheck,
   removeSection,
 } from "../utils/examBlueprint";
+import bp from "./Blueprint.module.css";
 import BlueprintRulesEditor from "./BlueprintRulesEditor";
 import BlueprintSectionEditor from "./BlueprintSectionEditor";
 
@@ -83,7 +85,7 @@ export default function BlueprintEditor(props: BlueprintEditorProps) {
 
   return (
     <div className={planStyles.blueprint}>
-      <div className={styles.actions}>
+      <div className={bp.toolbar}>
         <label className={`${styles.field} ${planStyles.narrowField}`}>
           {labels.breakMinutes}
           <input
@@ -94,7 +96,7 @@ export default function BlueprintEditor(props: BlueprintEditorProps) {
             onChange={(e) => onChange({ ...blueprint, breakMinutes: toCount(e.target.value) })}
           />
         </label>
-        <strong>
+        <strong className={bp.summary}>
           {labels.summary(
             blueprint.sections.length,
             summary.questionCount,
@@ -102,35 +104,45 @@ export default function BlueprintEditor(props: BlueprintEditorProps) {
           )}
         </strong>
       </div>
-      {blueprint.sections.map((_, index) => (
-        <BlueprintSectionEditor
-          key={index}
-          blueprint={blueprint}
-          index={index}
-          materials={materials}
-          check={findSectionCheck(check.data, checkedSections ?? [], index)}
-          copy={copy}
-          labels={labels}
-          onChange={onChange}
-          onRemove={canRemove ? () => onChange(removeSection(blueprint, index)) : undefined}
-        />
-      ))}
-      {blueprint.sections.length < MAX_BLUEPRINT_SECTIONS ? (
-        <button
-          type="button"
-          className={styles.button}
-          onClick={() => onChange(addSection(blueprint))}
-        >
-          {labels.addSection}
-        </button>
-      ) : null}
+      <div className={bp.timeline}>
+        {blueprint.sections.map((_, index) => (
+          <Fragment key={index}>
+            {index > 0 ? (
+              <div className={bp.breakMarker}>
+                {labels.breakMinutes} · {blueprint.breakMinutes}
+              </div>
+            ) : null}
+            <BlueprintSectionEditor
+              blueprint={blueprint}
+              index={index}
+              materials={materials}
+              check={findSectionCheck(check.data, checkedSections ?? [], index)}
+              copy={copy}
+              labels={labels}
+              onChange={onChange}
+              onRemove={canRemove ? () => onChange(removeSection(blueprint, index)) : undefined}
+            />
+          </Fragment>
+        ))}
+        {blueprint.sections.length < MAX_BLUEPRINT_SECTIONS ? (
+          <button
+            type="button"
+            className={bp.addSection}
+            onClick={() => onChange(addSection(blueprint))}
+          >
+            + {labels.addSection}
+          </button>
+        ) : null}
+      </div>
       <BlueprintRulesEditor
         blueprint={blueprint}
         categories={categories}
         labels={labels}
         onChange={onChange}
       />
-      <CheckStatus {...props} />
+      <div className={bp.status}>
+        <CheckStatus {...props} />
+      </div>
     </div>
   );
 }
