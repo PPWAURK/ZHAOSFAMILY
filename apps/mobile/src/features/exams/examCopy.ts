@@ -107,6 +107,7 @@ const ZH = {
     EXAM_SECTION_ON_BREAK: "正在休息，下一场开始后才能作答和交卷。",
     EXAM_SECTION_INVALID: "这一场已经结束或还没开始。",
     EXAM_NOT_REGISTERED: "你不在这场考试的考生名单里，请联系考官。",
+    EXAM_ONLINE_LOCKED: "考试暂未开放，目前仅限考官使用。",
     fallback: "操作失败，请检查网络后重试。",
   } as Record<string, string>,
   mySessions: {
@@ -229,6 +230,7 @@ const EN: ExamCopy = {
     EXAM_SECTION_ON_BREAK: "You are on the break. Answer and submit once the next part starts.",
     EXAM_SECTION_INVALID: "This part has already ended or has not started yet.",
     EXAM_NOT_REGISTERED: "You are not on this exam's roster. Contact the examiner.",
+    EXAM_ONLINE_LOCKED: "Exams are not open yet; only examiners can use them for now.",
     fallback: "Something went wrong. Check your connection and retry.",
   },
   mySessions: {
@@ -350,6 +352,7 @@ const FR: ExamCopy = {
       "Vous êtes en pause. Répondez et rendez la copie une fois la partie suivante commencée.",
     EXAM_SECTION_INVALID: "Cette partie est déjà terminée ou n'a pas encore commencé.",
     EXAM_NOT_REGISTERED: "Vous n'êtes pas sur la liste de cet examen. Contactez l'examinateur.",
+    EXAM_ONLINE_LOCKED: "Les examens ne sont pas encore ouverts ; seuls les examinateurs peuvent les utiliser pour l'instant.",
     fallback: "Une erreur est survenue. Vérifiez la connexion et réessayez.",
   },
   mySessions: {
