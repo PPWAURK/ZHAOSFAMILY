@@ -1377,6 +1377,18 @@ model ExamGenerationRequest {
   @@map("exam_generation_requests")
 }
 
+/// Single row (id = 1): who may take online exams. Users holding an exam
+/// permission (examiners) always may.
+model ExamAccessSetting {
+  id              Int      @id
+  isRestricted    Boolean  @default(false) @map("is_restricted")
+  allowedRoleIds  Json     @map("allowed_role_ids")
+  updatedByUserId Int?     @map("updated_by_user_id")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("exam_access_settings")
+}
+
 model ExamTemplate {
   id               Int      @id @default(autoincrement())
   titleZh          String   @map("title_zh") @db.VarChar(200)

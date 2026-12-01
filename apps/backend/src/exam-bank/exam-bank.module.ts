@@ -3,6 +3,8 @@ import { AuthModule } from '../auth/auth.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { MediaModule } from '../media/media.module';
 import { PrismaModule } from '../prisma/prisma.module';
+import { ExamAccessController } from './access/exam-access.controller';
+import { ExamAccessSettingsService } from './access/exam-access-settings.service';
 import { ExamAttemptExpiryService } from './attempts/exam-attempt-expiry.service';
 import { ExamAttemptGraderService } from './attempts/exam-attempt-grader.service';
 import { ExamAttemptProgressService } from './attempts/exam-attempt-progress.service';
@@ -52,9 +54,11 @@ import { ExamWorkerService } from './worker/exam-worker.service';
     ExamResultsController,
     ExamsController,
     ExamSessionsController,
+    ExamAccessController,
   ],
   providers: [
     ExamBankConfigService,
+    ExamAccessSettingsService,
     VoyageClient,
     ClaudeBatchClient,
     KnowledgeMaterialsService,
