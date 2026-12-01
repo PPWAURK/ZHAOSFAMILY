@@ -7,6 +7,7 @@ import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
+import panel from "./AccessSettingsPanel.module.css";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { fetchExamAccess, updateExamAccess } from "../services/examAccessApi";
 import { toggleRole } from "../utils/accessRoles";
@@ -44,37 +45,63 @@ export default function AccessSettingsPanel({ copy, lang }: Props) {
   if (access.isLoading && !access.data) return <p className={styles.muted}>{copy.loading}</p>;
   if (access.error || !access.data) return <p className={styles.error}>{copy.loadError}</p>;
 
+  const isLocked = isRestricted;
+
   return (
-    <section>
-      <h2 className={styles.sectionTitle}>{copy.access.title}</h2>
-      <p className={styles.muted}>{copy.access.hint}</p>
-      <p className={styles.notice}>{copy.access.status(access.data.isRestricted)}</p>
-      <label className={styles.checkboxRow}>
-        <input
-          type="checkbox"
-          checked={isRestricted}
-          onChange={(e) => setIsRestricted(e.target.checked)}
-        />
-        {copy.access.restrict}
-      </label>
-      {isRestricted ? (
+    <section className={panel.panel}>
+      <div className={panel.header}>
+        <div>
+          <h2 className={panel.title}>{copy.access.title}</h2>
+          <p className={panel.hint}>{copy.access.hint}</p>
+        </div>
+        <label className={panel.switch}>
+          <input
+            type="checkbox"
+            className={panel.switchInput}
+            checked={isRestricted}
+            onChange={(e) => setIsRestricted(e.target.checked)}
+          />
+          <span className={panel.track} aria-hidden="true" />
+          {copy.access.restrict}
+        </label>
+      </div>
+      <span className={`${panel.status} ${access.data.isRestricted ? panel.statusLocked : ""}`}>
+        {copy.access.status(access.data.isRestricted)}
+      </span>
+      {isLocked ? (
         <>
-          <h3 className={styles.sectionTitle}>{copy.access.rolesTitle}</h3>
-          {access.data.roles.map((role) => (
-            <label key={role.id} className={styles.checkboxRow}>
-              <input
-                type="checkbox"
-                checked={roleIds.includes(role.id)}
-                onChange={() => setRoleIds((current) => toggleRole(current, role.id))}
-              />
-              {role.name} · {copy.access.roleUsers(role.userCount)}
-              {role.description ? ` · ${role.description}` : ""}
-            </label>
-          ))}
-          <p className={styles.muted}>{copy.access.examinersNote}</p>
+          <h3 className={panel.rolesTitle}>{copy.access.rolesTitle}</h3>
+          <div className={panel.grid}>
+            {access.data.roles.map((role) => {
+              const info = copy.access.roleInfo[role.name];
+              const isOn = roleIds.includes(role.id);
+              return (
+                <label
+                  key={role.id}
+                  className={`${panel.role} ${isOn ? panel.roleOn : ""} ${role.userCount === 0 ? panel.roleEmpty : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isOn}
+                    onChange={() => setRoleIds((current) => toggleRole(current, role.id))}
+                  />
+                  <span className={panel.roleBody}>
+                    <span className={panel.roleName}>{info?.label ?? role.name}</span>
+                    <span className={panel.roleMeta}>
+                      {copy.access.roleUsers(role.userCount)}
+                      {info?.description ?? role.description
+                        ? ` · ${info?.description ?? role.description}`
+                        : ""}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <p className={panel.note}>{copy.access.examinersNote}</p>
         </>
       ) : null}
-      <div className={styles.actions}>
+      <div className={panel.footer}>
         <button
           type="button"
           className={styles.buttonPrimary}

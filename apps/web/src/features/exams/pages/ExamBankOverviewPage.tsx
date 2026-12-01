@@ -7,7 +7,9 @@ import type { ExamCategory, ExamQuestionStats, ExamQuestionStatus } from "@zhao/
 import { useAuth } from "@/features/auth/context/AuthContext";
 
 import AccessSettingsPanel from "../components/AccessSettingsPanel";
+import CategoryBars from "../components/CategoryBars";
 import ExamBankLayout from "../components/ExamBankLayout";
+import PoolSummary from "../components/PoolSummary";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
@@ -16,6 +18,12 @@ import { fetchExamCategories, fetchExamQuestionStats } from "../services/examQue
 import { hasExamPermission } from "../utils/examAccess";
 
 const STATUSES: ExamQuestionStatus[] = ["DRAFT", "APPROVED", "REJECTED", "ARCHIVED"];
+const STATUS_TONES: Record<ExamQuestionStatus, string> = {
+  DRAFT: "toneWait",
+  APPROVED: "toneOk",
+  REJECTED: "toneBad",
+  ARCHIVED: "toneMute",
+};
 
 function OverviewContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLanguage }) {
   const stats = useAsyncData<[ExamQuestionStats, ExamCategory[]]>(
@@ -27,50 +35,43 @@ function OverviewContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLangu
 
   const [summary, categories] = stats.data;
   const approved = summary.byStatus.APPROVED ?? 0;
-  const categoryName = (id: number | null) => {
-    const category = categories.find((c) => c.id === id);
-    return category ? `${category.nameZh} / ${category.nameFr}` : copy.overview.uncategorized;
-  };
 
   return (
     <>
-      <div className={styles.metrics}>
-        <div className={styles.metric}>
-          <span>{copy.overview.approvedPool}</span>
-          <strong>{approved}</strong>
-        </div>
-        {(["single", "multiple", "boolean"] as const).map((type) => (
-          <div key={type} className={styles.metric}>
-            <span>{copy.types[type]}</span>
-            <strong>{summary.approvedByType[type] ?? 0}</strong>
-          </div>
-        ))}
-      </div>
-
-      <h2 className={styles.sectionTitle}>{copy.overview.byStatus}</h2>
-      <div className={styles.metrics}>
-        {STATUSES.map((status) => (
-          <div key={status} className={styles.metric}>
-            <span>{copy.questionStatuses[status]}</span>
-            <strong>{summary.byStatus[status] ?? 0}</strong>
-          </div>
-        ))}
-      </div>
+      <PoolSummary
+        poolLabel={copy.overview.approvedPool}
+        poolTotal={approved}
+        types={(["single", "multiple", "boolean"] as const).map((type) => ({
+          key: type,
+          label: copy.types[type],
+          count: summary.approvedByType[type] ?? 0,
+        }))}
+        statusTitle={copy.overview.byStatus}
+        statuses={STATUSES.map((status) => ({
+          key: status,
+          label: copy.questionStatuses[status],
+          count: summary.byStatus[status] ?? 0,
+          tone: STATUS_TONES[status],
+        }))}
+      />
 
       <h2 className={styles.sectionTitle}>{copy.overview.byCategory}</h2>
       {summary.approvedByCategory.length === 0 ? (
         <p className={styles.muted}>{copy.empty}</p>
       ) : (
-        <table className={styles.table}>
-          <tbody>
-            {summary.approvedByCategory.map((row) => (
-              <tr key={row.categoryId ?? "none"}>
-                <th scope="row">{categoryName(row.categoryId)}</th>
-                <td>{row.count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <CategoryBars
+          rows={[...summary.approvedByCategory]
+            .sort((x, y) => y.count - x.count)
+            .map((row) => {
+              const category = categories.find((c) => c.id === row.categoryId);
+              return {
+                key: row.categoryId ?? "none",
+                nameZh: category ? category.nameZh : copy.overview.uncategorized,
+                nameFr: category ? category.nameFr : null,
+                count: row.count,
+              };
+            })}
+        />
       )}
 
       <AccessSettingsPanel copy={copy} lang={lang} />

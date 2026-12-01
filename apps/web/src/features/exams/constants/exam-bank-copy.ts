@@ -46,6 +46,17 @@ const ZH = {
     examinersNote: "拥有题库、场次或成绩权限的考官始终可以考试。",
     status: (isRestricted: boolean): string => (isRestricted ? "当前:已限制" : "当前:对所有人开放"),
     saved: "已保存",
+    roleInfo: {
+      "super-admin": { label: "超级管理员", description: "系统全部管理权限" },
+      "store-manager": { label: "店长", description: "门店基础权限" },
+      "training-admin": { label: "培训管理员", description: "管理培训资料" },
+      "training-viewer": { label: "培训学员", description: "查看和学习培训资料" },
+      "marketing-admin": { label: "市场部", description: "填写 ABC 市场评分" },
+      "operations-admin": { label: "运营部", description: "填写 ABC 稽核评分、上传报告" },
+      "inspection-admin": { label: "巡检", description: "记录 ABC 巡检等级与报告" },
+      "store-manager-partner": { label: "店长伙伴", description: "门店运营只读权限" },
+      "examiner": { label: "考官", description: "开场次、凭口令带考并实时跟进" },
+    } as Record<string, { label: string; description: string }>,
   },
   overview: {
     subtitle: "知识库材料 → AI 生成草稿 → 人工审核 → 进入抽题池 → 按试卷模板随机组卷。",
@@ -83,6 +94,9 @@ const ZH = {
     noText: "未能提取文字(可能是扫描版 PDF),请先做 OCR 再上传。",
     failed: "处理失败,可重新处理。",
     chunkTitle: "切片预览",
+    dropMain: "点击选择文件，或拖到这里",
+    dropSub: "PDF / DOCX / TXT，可多选",
+    total: "全部材料",
   },
   generation: {
     subtitle:
@@ -200,6 +214,7 @@ const ZH = {
     minutes: (n: number) => `${n} 分钟`,
     sectionCount: (n: number) => `${n} 场`,
     stats: "题目正确率",
+    editorGroups: { basics: "基本信息", rules: "考试规则", draw: "抽题范围", options: "其他选项" },
   },
   results: {
     subtitle: "查看所有员工的考试成绩,可按试卷、门店、日期筛选并导出 CSV。",
@@ -292,6 +307,17 @@ const EN: ExamBankCopy = {
     status: (isRestricted: boolean): string =>
       isRestricted ? "Now: restricted" : "Now: open to everyone",
     saved: "Saved",
+    roleInfo: {
+      "super-admin": { label: "Super admin", description: "Full system administration" },
+      "store-manager": { label: "Store manager", description: "Store baseline access" },
+      "training-admin": { label: "Training admin", description: "Manages training materials" },
+      "training-viewer": { label: "Trainee", description: "Views and plays training materials" },
+      "marketing-admin": { label: "Marketing", description: "Fills ABC marketing scores" },
+      "operations-admin": { label: "Operations", description: "Fills ABC audit scores, uploads reports" },
+      "inspection-admin": { label: "Inspection", description: "Records ABC inspection grades" },
+      "store-manager-partner": { label: "Store partner", description: "Read-only store operations" },
+      "examiner": { label: "Examiner", description: "Opens sessions with a join code" },
+    } as Record<string, { label: string; description: string }>,
   },
   overview: {
     subtitle: "Knowledge base → AI drafts → human review → draw pool → randomly built exams.",
@@ -330,6 +356,9 @@ const EN: ExamBankCopy = {
     noText: "No text could be extracted (probably a scanned PDF). Run OCR first.",
     failed: "Processing failed. You can reprocess it.",
     chunkTitle: "Chunk preview",
+    dropMain: "Click to choose files, or drop them here",
+    dropSub: "PDF / DOCX / TXT, several at once",
+    total: "All materials",
   },
   generation: {
     ...ZH.generation,
@@ -453,6 +482,7 @@ const EN: ExamBankCopy = {
     minutes: (n) => `${n} min`,
     sectionCount: (n) => `${n} parts`,
     stats: "Question correct rates",
+    editorGroups: { basics: "Basics", rules: "Exam rules", draw: "Question draw", options: "Options" },
   },
   results: {
     ...ZH.results,
@@ -550,6 +580,17 @@ const FR: ExamBankCopy = {
     status: (isRestricted: boolean): string =>
       isRestricted ? "Actuellement : restreint" : "Actuellement : ouvert à tous",
     saved: "Enregistré",
+    roleInfo: {
+      "super-admin": { label: "Super admin", description: "Administration complète du système" },
+      "store-manager": { label: "Responsable de magasin", description: "Accès de base au magasin" },
+      "training-admin": { label: "Admin formation", description: "Gère les supports de formation" },
+      "training-viewer": { label: "Apprenant", description: "Consulte les supports de formation" },
+      "marketing-admin": { label: "Marketing", description: "Saisit les scores ABC marketing" },
+      "operations-admin": { label: "Opérations", description: "Saisit les audits ABC, dépose les rapports" },
+      "inspection-admin": { label: "Inspection", description: "Enregistre les notes d'inspection ABC" },
+      "store-manager-partner": { label: "Partenaire magasin", description: "Opérations magasin en lecture seule" },
+      "examiner": { label: "Examinateur", description: "Ouvre des sessions avec un code" },
+    } as Record<string, { label: string; description: string }>,
   },
   overview: {
     subtitle:
@@ -589,6 +630,9 @@ const FR: ExamBankCopy = {
     noText: "Aucun texte extrait (PDF scanné ?). Faites d'abord un OCR.",
     failed: "Échec du traitement. Vous pouvez relancer.",
     chunkTitle: "Aperçu des extraits",
+    dropMain: "Cliquez pour choisir des fichiers, ou déposez-les ici",
+    dropSub: "PDF / DOCX / TXT, plusieurs à la fois",
+    total: "Tous les supports",
   },
   generation: {
     ...EN.generation,
@@ -712,6 +756,12 @@ const FR: ExamBankCopy = {
     minutes: (n) => `${n} min`,
     sectionCount: (n) => `${n} parties`,
     stats: "Taux de réussite par question",
+    editorGroups: {
+      basics: "Informations",
+      rules: "Règles",
+      draw: "Tirage des questions",
+      options: "Options",
+    },
   },
   results: {
     ...EN.results,

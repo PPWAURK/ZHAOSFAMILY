@@ -1,0 +1,167 @@
+.panel {
+  margin-top: 40px;
+  padding: 24px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-family: var(--zh-serif);
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.hint {
+  margin: 0;
+  max-width: 560px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-60);
+}
+
+.switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  font: 13px var(--ui-sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.switchInput {
+  position: absolute;
+  opacity: 0;
+}
+
+.track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--ink-40);
+  transition: background 0.15s;
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.switchInput:checked + .track {
+  background: var(--red);
+}
+
+.switchInput:checked + .track::after {
+  transform: translateX(18px);
+}
+
+.switchInput:focus-visible + .track {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.status {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 3px 10px;
+  font: 12px var(--ui-sans);
+  background: var(--ink-05);
+  color: var(--ink-60);
+}
+
+.statusLocked {
+  background: var(--red-soft);
+  color: var(--red-deep);
+}
+
+.rolesTitle {
+  margin: 24px 0 12px;
+  font: 600 13px var(--ui-sans);
+  color: var(--ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.role {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--ink-20);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.role:hover {
+  border-color: var(--ink-40);
+}
+
+.roleOn {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.roleOn:hover {
+  border-color: var(--red);
+}
+
+.role input {
+  margin-top: 3px;
+  accent-color: var(--red);
+}
+
+.roleBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roleName {
+  font: 600 14px var(--ui-sans);
+  color: var(--ink);
+}
+
+.roleMeta {
+  font: 12px var(--ui-sans);
+  color: var(--ink-60);
+}
+
+.roleEmpty {
+  opacity: 0.7;
+}
+
+.note {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--ink-60);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink-20);
+}
