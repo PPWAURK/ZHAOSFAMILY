@@ -117,6 +117,10 @@ const PERMISSIONS = [
     description: 'Record manual inventory stock movements',
   },
   {
+    key: 'inventory.bureau.manage',
+    description: 'Manage office inventory: overview, purchases, monthly withdrawals',
+  },
+  {
     key: 'screen_security.audit',
     description:
       'View screen security audit log (screenshot and recording events)',

@@ -32,6 +32,8 @@ export type InventoryRecordType = 'in' | 'out' | 'store_order';
 export type InventoryRecordItem = {
   id: string;
   type: InventoryRecordType;
+  /** Movement source (manual, monthly, purchase, opening, adjustment) or order. */
+  source: string;
   date: string;
   supplierId: number;
   productId: string;

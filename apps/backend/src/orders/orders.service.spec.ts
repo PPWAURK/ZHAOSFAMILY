@@ -8,6 +8,7 @@ type ProductFixture = {
   id: bigint;
   supplierId: number;
   isInStock: boolean;
+  isActive: boolean;
   category: string;
   nameCn: string;
   designationFr: string;
@@ -94,6 +95,7 @@ function createProduct(
     id: BigInt(11),
     supplierId: 1,
     isInStock: true,
+    isActive: true,
     category: 'dry',
     nameCn: '面条',
     designationFr: 'Nouilles',
@@ -487,6 +489,70 @@ describe('OrdersService', () => {
         { protocol: 'http', get: () => 'localhost:3002' },
       ),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('books Emballage orders with store and order date without blocking on stock', async () => {
+    const movementCreateMany = createAsyncMock();
+    prismaService.product.findMany
+      // selected products, then the supplier catalog for the document
+      .mockResolvedValueOnce([createProduct({ supplierId: 6 })])
+      .mockResolvedValueOnce([
+        createProduct({ supplierId: 6 }),
+        createProduct({ id: BigInt(12), supplierId: 6, isActive: false }),
+      ]);
+    prismaService.supplier.findUnique.mockResolvedValue({
+      id: 6,
+      name: 'Emballage',
+      includeAllProductsInOrder: true,
+    });
+    prismaService.restaurant.findUnique.mockResolvedValue({
+      id: 3,
+      name: 'ZHAO Opera',
+      address: '1 rue test',
+    });
+    prismaService.inventoryMovement.groupBy.mockResolvedValue([]);
+    prismaService.$transaction.mockImplementation((callback) =>
+      callback({
+        purchaseOrder: {
+          create: createAsyncMock().mockResolvedValue({
+            id: 42,
+            createdAt: new Date('2026-04-29T10:00:00.000Z'),
+          }),
+          delete: createAsyncMock(),
+          update: createAsyncMock(),
+        },
+        purchaseOrderItem: {
+          createMany: createAsyncMock(),
+          deleteMany: createAsyncMock(),
+        },
+        inventoryMovement: { createMany: movementCreateMany },
+      }),
+    );
+
+    await service.createOrder(
+      ORDER_ACTOR,
+      {
+        deliveryDate: '2026-04-30',
+        items: [{ productId: 11, quantity: 2, specificationSlot: 1 }],
+      },
+      { protocol: 'http', get: () => 'localhost:3002' },
+    );
+
+    expect(movementCreateMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          delta: -2,
+          source: 'order',
+          sourceId: '42',
+          restaurantId: 3,
+          occurredAt: new Date('2026-04-29T10:00:00.000Z'),
+        }),
+      ],
+    });
+    // The hidden office-only product stays out of the order document.
+    const pdfArg = ordersDocumentService.generateCommandePdf.mock
+      .calls[0][0] as { items: unknown[] };
+    expect(pdfArg.items).toHaveLength(1);
   });
 
   it('rejects order creation below the assistant level', async () => {

@@ -324,6 +324,10 @@ model InventoryMovement {
   occurredAt   DateTime @default(now()) @map("occurred_at") @db.Timestamp(0)
   // Optional destination store for manual outbound movements.
   restaurantId Int?     @map("restaurant_id")
+  // Purchase batch total (source = purchase).
+  totalPriceHt Decimal? @map("total_price_ht") @db.Decimal(10, 2)
+  // Idempotency key for upserted rows (monthly cells, imports).
+  dedupeKey    String?  @unique @map("dedupe_key") @db.VarChar(100)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
 
   product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -333,6 +337,7 @@ model InventoryMovement {
   @@index([createdAt])
   @@index([occurredAt])
   @@index([restaurantId])
+  @@index([source, occurredAt])
   @@map("inventory_movements")
 }
 

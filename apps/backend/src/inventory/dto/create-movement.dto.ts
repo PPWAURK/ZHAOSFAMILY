@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -25,15 +26,10 @@ export class CreateMovementDto {
   @MaxLength(255)
   reason?: string;
 
+  /** Clients may only record manual movements; other sources are server-generated. */
   @IsOptional()
-  @IsString()
-  @MaxLength(50)
-  source?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  sourceId?: string;
+  @IsIn(['manual'], { message: 'SOURCE_INVALID' })
+  source?: 'manual';
 
   /** Business date YYYY-MM-DD (Paris); defaults to now. */
   @IsOptional()
