@@ -10,9 +10,7 @@
     "splash": {
       "backgroundColor": "#6F0D10"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "bundleIdentifier": "com.zhao.family",
       "googleServicesFile": "./GoogleService-Info.plist",
@@ -29,9 +27,7 @@
         "foregroundImage": "./assets/play-store/adaptive-foreground-1024-christmas.png",
         "backgroundColor": "#164832"
       },
-      "permissions": [
-        "android.permission.POST_NOTIFICATIONS"
-      ],
+      "permissions": ["android.permission.POST_NOTIFICATIONS"],
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",

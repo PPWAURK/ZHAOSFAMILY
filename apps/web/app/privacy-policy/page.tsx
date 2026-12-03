@@ -39,8 +39,8 @@ export default function PrivacyPolicyPage(): JSX.Element {
         <header className={styles.header}>
           <h1 id="privacy-policy-title">Politique de confidentialité</h1>
           <p>
-            Cette politique décrit le traitement des données dans l'application interne ZHAO
-            Family, utilisée par les employés et responsables de boutique.
+            Cette politique décrit le traitement des données dans l'application interne ZHAO Family,
+            utilisée par les employés et responsables de boutique.
           </p>
         </header>
 
@@ -76,8 +76,8 @@ export default function PrivacyPolicyPage(): JSX.Element {
         <section className={styles.section} aria-labelledby="sharing-title">
           <h2 id="sharing-title">Partage et sécurité</h2>
           <p>
-            Les données sont utilisées pour fournir les services internes ZHAO Family. Elles ne
-            sont pas vendues. Des prestataires techniques peuvent les traiter uniquement pour
+            Les données sont utilisées pour fournir les services internes ZHAO Family. Elles ne sont
+            pas vendues. Des prestataires techniques peuvent les traiter uniquement pour
             l'hébergement, l'envoi de notifications, le support ou la sécurité du service.
           </p>
           <p>
@@ -94,8 +94,8 @@ export default function PrivacyPolicyPage(): JSX.Element {
             ))}
           </ul>
           <p>
-            La suppression de compte se fait directement depuis la page « Profil » de
-            l'application, avec confirmation par mot de passe. La page dédiée explique ce parcours.
+            La suppression de compte se fait directement depuis la page « Profil » de l'application,
+            avec confirmation par mot de passe. La page dédiée explique ce parcours.
           </p>
           <a className={styles.mailButton} href="/delete-account">
             Ouvrir la page de suppression

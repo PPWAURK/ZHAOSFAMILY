@@ -36,8 +36,7 @@ function buildDefaultTrainingPositionTree(positions) {
   return roots;
 }
 
-export const DEFAULT_TRAINING_POSITION_TREE =
-  buildDefaultTrainingPositionTree(TRAINING_POSITIONS);
+export const DEFAULT_TRAINING_POSITION_TREE = buildDefaultTrainingPositionTree(TRAINING_POSITIONS);
 
 const JOB_ROLE_POSITION_CODE_BY_ROLE = new Map([
   ["front-host", "FRONT_HOST"],

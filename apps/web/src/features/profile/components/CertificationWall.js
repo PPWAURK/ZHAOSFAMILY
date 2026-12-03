@@ -21,22 +21,32 @@ function BadgeImage({ badge, className }) {
   if (failed) {
     return (
       <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="2" y="2" width="60" height="60" rx="8" fill="none" stroke="#c11616" strokeWidth="2" />
-        <text x="32" y="40" textAnchor="middle" fill="#c11616" fontSize="22" fontFamily="serif" fontWeight="700">
+        <rect
+          x="2"
+          y="2"
+          width="60"
+          height="60"
+          rx="8"
+          fill="none"
+          stroke="#c11616"
+          strokeWidth="2"
+        />
+        <text
+          x="32"
+          y="40"
+          textAnchor="middle"
+          fill="#c11616"
+          fontSize="22"
+          fontFamily="serif"
+          fontWeight="700"
+        >
           {badgeInitial(badge, "zh")}
         </text>
       </svg>
     );
   }
 
-  return (
-    <img
-      src={src}
-      alt=""
-      className={className}
-      onError={() => setFailed(true)}
-    />
-  );
+  return <img src={src} alt="" className={className} onError={() => setFailed(true)} />;
 }
 
 export default function CertificationWall({ lang, labels }) {
@@ -110,9 +120,7 @@ export default function CertificationWall({ lang, labels }) {
             <div key={badge.code} className={styles.certCard}>
               <BadgeImage badge={badge} className={styles.certImage} />
               <div className={styles.certInfo}>
-                <strong className={styles.certName}>
-                  {getBadgeName(badge, lang)}
-                </strong>
+                <strong className={styles.certName}>{getBadgeName(badge, lang)}</strong>
                 <span className={styles.certMeta}>
                   {badge.level ? `${labels.level} ${badge.level}` : null}
                   {badge.level && badge.earnedAt ? " · " : null}
@@ -134,18 +142,14 @@ export default function CertificationWall({ lang, labels }) {
               <div key={badge.code} className={styles.certCard}>
                 <BadgeImage badge={badge} className={styles.certImage} />
                 <div className={styles.certInfo}>
-                  <strong className={styles.certName}>
-                    {getBadgeName(badge, lang)}
-                  </strong>
+                  <strong className={styles.certName}>{getBadgeName(badge, lang)}</strong>
                   <div className={styles.certProgressTrack}>
                     <div
                       className={styles.certProgressFill}
                       style={{ width: `${badge.completionRate}%` }}
                     />
                   </div>
-                  <span className={styles.certMeta}>
-                    {badge.completionRate}%
-                  </span>
+                  <span className={styles.certMeta}>{badge.completionRate}%</span>
                 </div>
               </div>
             ))}

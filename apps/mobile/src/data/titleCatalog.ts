@@ -1,9 +1,4 @@
-import type {
-  TitleCatalogItem,
-  TitleCategory,
-  TitleIconType,
-  TitleRarity,
-} from "@/types/title";
+import type { TitleCatalogItem, TitleCategory, TitleIconType, TitleRarity } from "@/types/title";
 
 type TitleSeed = readonly [
   slug: string,

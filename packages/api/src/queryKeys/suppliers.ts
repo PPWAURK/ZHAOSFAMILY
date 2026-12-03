@@ -3,4 +3,3 @@ export const suppliersQueryKeys = {
   lists: () => ["suppliers", "list"] as const,
   detail: (id: number | string) => ["suppliers", "detail", String(id)] as const,
 };
-

@@ -20,7 +20,8 @@ export function DashboardRefreshProvider({
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextState) => {
-      const wasInactive = appStateRef.current === "background" || appStateRef.current === "inactive";
+      const wasInactive =
+        appStateRef.current === "background" || appStateRef.current === "inactive";
 
       appStateRef.current = nextState;
 

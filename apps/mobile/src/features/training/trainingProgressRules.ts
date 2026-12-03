@@ -38,8 +38,7 @@ function clampPct(value: number): number {
 
 export function assessViewerStats(stats: ViewerStats): CompletionAssessment {
   if (stats.kind === "video") {
-    const watched =
-      stats.ended || stats.watchedPct >= VIDEO_COMPLETION_WATCHED_PCT;
+    const watched = stats.ended || stats.watchedPct >= VIDEO_COMPLETION_WATCHED_PCT;
 
     return {
       canMarkComplete: watched,
@@ -58,8 +57,7 @@ export function assessViewerStats(stats: ViewerStats): CompletionAssessment {
       // time gate only applies to silent auto-completion.
       canMarkComplete: reachedLastPage,
       shouldAutoComplete: reachedLastPage && readLongEnough,
-      progressPct:
-        stats.numPages > 0 ? clampPct((stats.maxPage / stats.numPages) * 100) : 0,
+      progressPct: stats.numPages > 0 ? clampPct((stats.maxPage / stats.numPages) * 100) : 0,
     };
   }
 
@@ -85,9 +83,7 @@ export function applyMaterialProgress(
   materialId: number,
   progress: TrainingMaterialProgress,
 ): TrainingPlan {
-  const applyToList = (
-    materials: TrainingPlanMaterial[],
-  ): TrainingPlanMaterial[] =>
+  const applyToList = (materials: TrainingPlanMaterial[]): TrainingPlanMaterial[] =>
     materials.map((material) =>
       material.id === materialId
         ? { ...material, progress: { ...progress, materialId } }
@@ -107,10 +103,7 @@ export function applyMaterialProgress(
     summary: {
       requiredTotal: required.length,
       requiredCompleted,
-      completionPercent: calculateCompletionPercent(
-        required.length,
-        requiredCompleted,
-      ),
+      completionPercent: calculateCompletionPercent(required.length, requiredCompleted),
     },
   };
 }

@@ -68,9 +68,7 @@ export default function OrderRow({
       <span className={styles.rowItems}>
         {order.itemsCount} {copy.itemsUnit}
       </span>
-      <span className={styles.rowTotal}>
-        {formatMoney(order.total, copy.currencySymbol)}
-      </span>
+      <span className={styles.rowTotal}>{formatMoney(order.total, copy.currencySymbol)}</span>
       <span className={styles.rowStatusCell}>
         <span className={`${styles.statusChip} ${statusClass}`}>
           <span className={styles.statusDot} aria-hidden="true" />

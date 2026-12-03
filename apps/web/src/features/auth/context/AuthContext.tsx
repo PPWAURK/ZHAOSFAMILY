@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   apiClient,
   getRefreshToken,
@@ -126,15 +119,8 @@ type AuthContextValue = {
   updateMe: (input: UpdateMeInput) => Promise<AuthUser>;
   changePassword: (currentPassword: string, nextPassword: string) => Promise<void>;
   deleteAccount: (password: string) => Promise<void>;
-  acceptInvitation: (
-    token: string,
-    name: string,
-    password: string,
-  ) => Promise<AuthUser>;
-  forgotPassword: (
-    email: string,
-    language?: "zh" | "en" | "fr",
-  ) => Promise<{ resetUrl?: string }>;
+  acceptInvitation: (token: string, name: string, password: string) => Promise<AuthUser>;
+  forgotPassword: (email: string, language?: "zh" | "en" | "fr") => Promise<{ resetUrl?: string }>;
   resetPassword: (token: string, password: string) => Promise<void>;
 };
 
@@ -170,11 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadMe]);
 
   const login = useCallback(
-    async (
-      email: string,
-      password: string,
-      options: { rememberDevice?: boolean } = {},
-    ) => {
+    async (email: string, password: string, options: { rememberDevice?: boolean } = {}) => {
       const data = await apiClient.post<AuthSessionResponse>("/auth/login", {
         email,
         password,
@@ -190,18 +172,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const register = useCallback(
-    async (input: RegisterInput) => {
-      const data = await apiClient.post<RegisterResponse>("/auth/register", input);
+  const register = useCallback(async (input: RegisterInput) => {
+    const data = await apiClient.post<RegisterResponse>("/auth/register", input);
 
-      setAccessToken(null);
-      setRefreshToken(null);
-      clearStoredSessionTokens();
-      setUser(null);
-      return data;
-    },
-    [],
-  );
+    setAccessToken(null);
+    setRefreshToken(null);
+    clearStoredSessionTokens();
+    setUser(null);
+    return data;
+  }, []);
 
   const logout = useCallback(async () => {
     try {
@@ -222,15 +201,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return updatedUser;
   }, []);
 
-  const changePassword = useCallback(
-    async (currentPassword: string, nextPassword: string) => {
-      await apiClient.patch<void>("/auth/me/password", {
-        currentPassword,
-        nextPassword,
-      });
-    },
-    [],
-  );
+  const changePassword = useCallback(async (currentPassword: string, nextPassword: string) => {
+    await apiClient.patch<void>("/auth/me/password", {
+      currentPassword,
+      nextPassword,
+    });
+  }, []);
 
   const deleteAccount = useCallback(async (password: string) => {
     await apiClient.delete<{ message: "ACCOUNT_DELETED" }>("/auth/me", {
@@ -242,11 +218,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  const acceptInvitation = useCallback(async (
-    token: string,
-    name: string,
-    password: string,
-  ) => {
+  const acceptInvitation = useCallback(async (token: string, name: string, password: string) => {
     const data = await apiClient.post<AuthSessionResponse>("/auth/accept-invitation", {
       token,
       name,

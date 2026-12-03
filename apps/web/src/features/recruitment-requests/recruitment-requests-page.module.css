@@ -276,7 +276,9 @@
 .tableHeader,
 .row {
   display: grid;
-  grid-template-columns: 100px minmax(120px, 1fr) minmax(120px, 1fr) 80px 150px minmax(180px, 1.4fr) 120px;
+  grid-template-columns:
+    100px minmax(120px, 1fr) minmax(120px, 1fr) 80px 150px minmax(180px, 1.4fr)
+    120px;
   gap: 16px;
   min-width: 960px;
 }

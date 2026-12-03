@@ -142,9 +142,7 @@ export default function StoreRequestPanel({ lang }) {
 
   function toggleSelectAll() {
     setSelectedIds((current) =>
-      current.length === sortedRequests.length
-        ? []
-        : sortedRequests.map((r) => r.id),
+      current.length === sortedRequests.length ? [] : sortedRequests.map((r) => r.id),
     );
   }
 
@@ -160,13 +158,9 @@ export default function StoreRequestPanel({ lang }) {
     try {
       setIsBatchDeleting(true);
       const { deletedCount } = await batchDeleteRecruitmentRequests(selectedIds);
-      setRequests((current) =>
-        current.filter((item) => !selectedIds.includes(item.id)),
-      );
+      setRequests((current) => current.filter((item) => !selectedIds.includes(item.id)));
       setSelectedIds([]);
-      toast.success(
-        send.deleteSelectedSuccess.replace("{count}", String(deletedCount)),
-      );
+      toast.success(send.deleteSelectedSuccess.replace("{count}", String(deletedCount)));
     } catch (error) {
       toast.error(resolveErrorMessage(error, send.deleteSelectedError));
     } finally {
@@ -180,9 +174,7 @@ export default function StoreRequestPanel({ lang }) {
     try {
       setDeletingId(requestId);
       await deleteRecruitmentRequest(request.id);
-      setRequests((current) =>
-        current.filter((item) => item.id !== request.id),
-      );
+      setRequests((current) => current.filter((item) => item.id !== request.id));
       toast.success(send.deleteSuccess);
     } catch (error) {
       toast.error(resolveErrorMessage(error, send.deleteError));
@@ -228,9 +220,7 @@ export default function StoreRequestPanel({ lang }) {
             <select
               className={styles.filterSelect}
               value={form.contractType}
-              onChange={(event) =>
-                patchForm("contractType", event.target.value)
-              }
+              onChange={(event) => patchForm("contractType", event.target.value)}
             >
               {RECRUITMENT_CONTRACT_TYPES.map((contractType) => (
                 <option key={contractType} value={contractType}>
@@ -249,9 +239,7 @@ export default function StoreRequestPanel({ lang }) {
               step="1"
               inputMode="numeric"
               value={form.headcount}
-              onChange={(event) =>
-                patchForm("headcount", event.target.value.replace(/[^\d]/g, ""))
-              }
+              onChange={(event) => patchForm("headcount", event.target.value.replace(/[^\d]/g, ""))}
             />
           </label>
         </div>
@@ -283,9 +271,7 @@ export default function StoreRequestPanel({ lang }) {
       </h2>
 
       {isLoading ? <p className={styles.empty}>{t.loading}</p> : null}
-      {!isLoading && loadError ? (
-        <p className={styles.inlineError}>{loadError}</p>
-      ) : null}
+      {!isLoading && loadError ? <p className={styles.inlineError}>{loadError}</p> : null}
 
       {!isLoading && !loadError && sortedRequests.length === 0 ? (
         <p className={styles.empty}>{send.empty}</p>
@@ -300,10 +286,7 @@ export default function StoreRequestPanel({ lang }) {
                 type="checkbox"
                 className={styles.sendCheckbox}
                 aria-label={send.selectAll}
-                checked={
-                  selectedIds.length > 0 &&
-                  selectedIds.length === sortedRequests.length
-                }
+                checked={selectedIds.length > 0 && selectedIds.length === sortedRequests.length}
                 onChange={toggleSelectAll}
               />
             </label>
@@ -345,9 +328,7 @@ export default function StoreRequestPanel({ lang }) {
               return (
                 <article
                   key={request.id}
-                  className={`${styles.sendCard} ${
-                    isSelected ? styles.sendCardSelected : ""
-                  }`}
+                  className={`${styles.sendCard} ${isSelected ? styles.sendCardSelected : ""}`}
                 >
                   <label className={styles.sendCardCheck}>
                     <input
@@ -361,19 +342,16 @@ export default function StoreRequestPanel({ lang }) {
 
                   <div className={styles.sendCardBody}>
                     <span className={styles.sendCardTitle}>
-                      {t.positions[request.position]} ·{" "}
-                      {t.contracts[request.contractType]}
+                      {t.positions[request.position]} · {t.contracts[request.contractType]}
                     </span>
                     <span className={styles.sendCardMeta}>
-                      {request.headcount} {t.peopleUnit} ·{" "}
-                      {formatDate(request.createdAt)} · #{request.id}
+                      {request.headcount} {t.peopleUnit} · {formatDate(request.createdAt)} · #
+                      {request.id}
                     </span>
                     <span className={styles.sendCardMeta}>
                       {t.columns.status}: {t.statuses[request.status]}
                     </span>
-                    {request.notes ? (
-                      <p className={styles.sendCardNotes}>{request.notes}</p>
-                    ) : null}
+                    {request.notes ? <p className={styles.sendCardNotes}>{request.notes}</p> : null}
                     {request.handledNotes ? (
                       <p className={styles.sendCardNotes}>
                         {send.handledNotesLabel}: {request.handledNotes}

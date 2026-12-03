@@ -4,10 +4,7 @@ export type VideoFeedWindow = {
   previousIndex: number | null;
 };
 
-export function getVideoFeedWindow(
-  activeIndex: number,
-  videoCount: number,
-): VideoFeedWindow {
+export function getVideoFeedWindow(activeIndex: number, videoCount: number): VideoFeedWindow {
   const currentIndex = Math.max(0, Math.min(activeIndex, videoCount - 1));
 
   return {
@@ -17,16 +14,10 @@ export function getVideoFeedWindow(
   };
 }
 
-export function getVideoFeedRetainedIndexes(
-  activeIndex: number,
-  videoCount: number,
-): number[] {
+export function getVideoFeedRetainedIndexes(activeIndex: number, videoCount: number): number[] {
   if (videoCount === 0) return [];
 
-  const { currentIndex, nextIndex, previousIndex } = getVideoFeedWindow(
-    activeIndex,
-    videoCount,
-  );
+  const { currentIndex, nextIndex, previousIndex } = getVideoFeedWindow(activeIndex, videoCount);
 
   return [previousIndex, currentIndex, nextIndex].filter(
     (index): index is number => index !== null,
@@ -39,8 +30,5 @@ export function shouldAcceptPreparedVideoSource(
   preparingVersions: ReadonlyMap<number, number>,
   preloadMaterialIds: ReadonlySet<number>,
 ): boolean {
-  return (
-    preparingVersions.get(materialId) === requestVersion &&
-    preloadMaterialIds.has(materialId)
-  );
+  return preparingVersions.get(materialId) === requestVersion && preloadMaterialIds.has(materialId);
 }

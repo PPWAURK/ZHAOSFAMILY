@@ -4,11 +4,7 @@ import MatrixCell from "@/features/inventory/components/MatrixCell";
 import ProductName from "@/features/inventory/components/ProductName";
 import type { InventoryCopy } from "@/features/inventory/constants/inventory-copy";
 import type { CellStatus } from "@/features/inventory/hooks/useCellAutosave";
-import type {
-  OfficeProduct,
-  OfficeStore,
-  WithdrawalCell,
-} from "@/features/inventory/types/bureau";
+import type { OfficeProduct, OfficeStore, WithdrawalCell } from "@/features/inventory/types/bureau";
 import { cellKey, sumCells } from "@/features/inventory/utils/withdrawalMatrix";
 import colors from "@/features/inventory/inventory-colors.module.css";
 import styles from "@/features/inventory/inventory-tabs.module.css";
@@ -88,7 +84,9 @@ export default function WithdrawalMatrix({
                 {sumCells(index, (c) => inMonth(c) && c.restaurantId === store.id)}
               </td>
             ))}
-            <td className={`${styles.num} ${styles.totalCell} ${colors.grandTotal}`}>{grandTotal}</td>
+            <td className={`${styles.num} ${styles.totalCell} ${colors.grandTotal}`}>
+              {grandTotal}
+            </td>
           </tr>
         </tfoot>
       </table>

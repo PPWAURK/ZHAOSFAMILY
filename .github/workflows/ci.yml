@@ -41,6 +41,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Formatting gate: a single root Prettier config governs the whole repo
+      # (see prettier.config.mjs / .prettierignore). Fix locally with `pnpm format`.
+      - name: Format check
+        run: pnpm format:check
+
       # Prisma client is imported by backend code, so it must exist before
       # typecheck / build / test even though unit tests mock the DB.
       - name: Generate Prisma client
@@ -60,7 +65,3 @@ jobs:
 
       - name: Mobile tests
         run: pnpm --filter @zhao/mobile test
-
-      # NOTE: `pnpm format:check` is not a gate yet — the repo is not fully
-      # Prettier-clean (188 files, incl. non-build "ZHAO 2/" assets).
-      # Enable once the codebase has been formatted in a dedicated pass.

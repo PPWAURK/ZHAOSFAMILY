@@ -101,14 +101,16 @@ export default function OrderHistoryPage() {
   }, [orderRows]);
 
   const filtered = useMemo(() => {
-    return orderRows.filter((order) => {
-      if (storeFilter !== "all" && order.storeId !== storeFilter) return false;
-      if (statusFilter !== "all" && order.status !== statusFilter) return false;
-      return true;
-    }).sort((a, b) => {
-      if (a.date === b.date) return a.id < b.id ? 1 : -1;
-      return a.date < b.date ? 1 : -1;
-    });
+    return orderRows
+      .filter((order) => {
+        if (storeFilter !== "all" && order.storeId !== storeFilter) return false;
+        if (statusFilter !== "all" && order.status !== statusFilter) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (a.date === b.date) return a.id < b.id ? 1 : -1;
+        return a.date < b.date ? 1 : -1;
+      });
   }, [orderRows, storeFilter, statusFilter]);
 
   useEffect(() => {
@@ -247,9 +249,7 @@ export default function OrderHistoryPage() {
   function handleEditOrder(order) {
     if (!order?.id || order.canEdit === false) return;
 
-    window.location.href = `/dashboard/orders/new?editOrderId=${encodeURIComponent(
-      order.id,
-    )}`;
+    window.location.href = `/dashboard/orders/new?editOrderId=${encodeURIComponent(order.id)}`;
   }
 
   function handleCloseReturn() {
@@ -481,7 +481,6 @@ export default function OrderHistoryPage() {
           </div>
         ) : null}
 
-
         <p className={styles.listHeading}>
           <span>{t.returnsHeading}</span>
           <span className={styles.listHeadingCount}>
@@ -559,10 +558,7 @@ export default function OrderHistoryPage() {
                   {returnDraft.items
                     .filter((item) => item.remainingQuantity > 0)
                     .map((item) => (
-                      <label
-                        key={item.purchaseOrderItemId}
-                        className={styles.returnItem}
-                      >
+                      <label key={item.purchaseOrderItemId} className={styles.returnItem}>
                         <span>
                           <strong>{item.nameZh || item.nameFr}</strong>
                           <em>
@@ -576,16 +572,11 @@ export default function OrderHistoryPage() {
                           type="number"
                           min="0"
                           max={item.remainingQuantity}
-                          value={
-                            returnQuantities[item.purchaseOrderItemId] || ""
-                          }
+                          value={returnQuantities[item.purchaseOrderItemId] || ""}
                           placeholder="0"
                           onChange={(event) => {
                             const raw = Number(event.target.value) || 0;
-                            const quantity = Math.min(
-                              Math.max(raw, 0),
-                              item.remainingQuantity,
-                            );
+                            const quantity = Math.min(Math.max(raw, 0), item.remainingQuantity);
                             setReturnQuantities((prev) => ({
                               ...prev,
                               [item.purchaseOrderItemId]: quantity,
@@ -596,9 +587,7 @@ export default function OrderHistoryPage() {
                       </label>
                     ))}
                 </div>
-                {returnError ? (
-                  <p className={styles.returnError}>{returnError}</p>
-                ) : null}
+                {returnError ? <p className={styles.returnError}>{returnError}</p> : null}
                 <button
                   type="button"
                   className={`${styles.btn} ${styles.btnPrimary}`}

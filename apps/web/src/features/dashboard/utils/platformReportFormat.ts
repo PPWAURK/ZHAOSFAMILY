@@ -5,6 +5,7 @@ export function formatReportRate(rate: number | null): string {
 }
 
 export function formatReportDate(value: string, lang: ReportLanguage): string {
-  return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "Europe/Paris" })
-    .format(new Date(value));
+  return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "Europe/Paris" }).format(
+    new Date(value),
+  );
 }

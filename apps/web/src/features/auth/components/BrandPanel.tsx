@@ -66,11 +66,7 @@ export default function BrandPanel({ liaoSwing }: BrandPanelProps) {
       </div>
 
       <div className={styles.brandCenter}>
-        <img
-          className={styles.brandLogo}
-          src="/ZHAO-元素element/logo/2-01.png"
-          alt="ZHAO"
-        />
+        <img className={styles.brandLogo} src="/ZHAO-元素element/logo/2-01.png" alt="ZHAO" />
 
         <div className={styles.brandSince}>
           <div className={styles.sinceDash} />

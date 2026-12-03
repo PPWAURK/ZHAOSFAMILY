@@ -1,6 +1,9 @@
 import ReactTestRenderer from "react-test-renderer";
 import TrainingPositionsPage from "@/features/training/pages/TrainingPositionsPage";
-import { fetchManagedTrainingPositions, updateTrainingPosition } from "@/features/training/services/trainingMediaApi";
+import {
+  fetchManagedTrainingPositions,
+  updateTrainingPosition,
+} from "@/features/training/services/trainingMediaApi";
 
 jest.mock("@/features/auth/context/AuthContext", () => ({
   useAuth: () => ({

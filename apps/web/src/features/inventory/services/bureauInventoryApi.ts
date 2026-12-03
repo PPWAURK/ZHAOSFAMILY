@@ -19,13 +19,8 @@ export function fetchOverview(supplierId: number, year: number): Promise<Overvie
   return apiClient.get<OverviewResult>(`${BASE}/overview?${yearQuery(supplierId, year)}`);
 }
 
-export function fetchWithdrawals(
-  supplierId: number,
-  year: number,
-): Promise<WithdrawalsResult> {
-  return apiClient.get<WithdrawalsResult>(
-    `${BASE}/withdrawals?${yearQuery(supplierId, year)}`,
-  );
+export function fetchWithdrawals(supplierId: number, year: number): Promise<WithdrawalsResult> {
+  return apiClient.get<WithdrawalsResult>(`${BASE}/withdrawals?${yearQuery(supplierId, year)}`);
 }
 
 export function saveWithdrawalCells(

@@ -53,18 +53,14 @@ describe("store manager invitation roles", () => {
       expect.arrayContaining(["FRONT_MANAGER", "FRONT_HOST"]),
     );
     expect(options.map((option) => option.value)).not.toEqual(
-      expect.arrayContaining([
-        "FRONT_OF_HOUSE",
-        "SHIFT_LEAD",
-        "STORE_MANAGER_PARTNER",
-      ]),
+      expect.arrayContaining(["FRONT_OF_HOUSE", "SHIFT_LEAD", "STORE_MANAGER_PARTNER"]),
     );
   });
 
   it("declares the invitation menu entry for store managers only", () => {
-    const invitationItem = DASHBOARD_MORE_NAV_GROUPS.flatMap(
-      (group) => group.items,
-    ).find((item) => item.id === "invite-partner");
+    const invitationItem = DASHBOARD_MORE_NAV_GROUPS.flatMap((group) => group.items).find(
+      (item) => item.id === "invite-partner",
+    );
 
     expect(invitationItem?.visibleForJobRoles).toEqual(["store-manager"]);
   });

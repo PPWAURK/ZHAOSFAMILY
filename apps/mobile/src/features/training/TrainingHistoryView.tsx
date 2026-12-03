@@ -2,10 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ZhaoLoadingIndicator } from "@/components/ZhaoLoadingIndicator";
 import { useDashboardRefreshVersion } from "@/features/dashboard/DashboardRefreshContext";
-import {
-  fetchTrainingMyRecords,
-  fetchTrainingPositions,
-} from "@/features/training/trainingApi";
+import { fetchTrainingMyRecords, fetchTrainingPositions } from "@/features/training/trainingApi";
 import type { TRAINING_COPY } from "@/features/training/trainingCopy";
 import {
   buildTrainingPositionLabels,

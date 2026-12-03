@@ -39,9 +39,7 @@ export default function StoreCard({
       >
         <div className={styles.cardTop}>
           <span className={styles.cardIndex}>
-            <span className={styles.cardIndexNum}>
-              {String(index + 1).padStart(2, "0")}
-            </span>
+            <span className={styles.cardIndexNum}>{String(index + 1).padStart(2, "0")}</span>
           </span>
 
           <span
@@ -90,11 +88,7 @@ export default function StoreCard({
           </Link>
           {canManageStoreRecords ? (
             <>
-              <button
-                type="button"
-                className={styles.cardAction}
-                onClick={() => onEdit(store)}
-              >
+              <button type="button" className={styles.cardAction} onClick={() => onEdit(store)}>
                 {labels.edit}
               </button>
               <button

@@ -9,10 +9,7 @@ import type { TrainingMyBadges } from "@/features/training/trainingTypes";
 
 const COLORS = authControlStyles.colors;
 
-function getBadgeName(
-  badge: TrainingMyBadges["badges"][number],
-  language: string,
-): string {
+function getBadgeName(badge: TrainingMyBadges["badges"][number], language: string): string {
   return badge.name[language as keyof typeof badge.name] || badge.name.zh || badge.code;
 }
 

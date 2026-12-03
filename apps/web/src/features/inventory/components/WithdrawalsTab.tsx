@@ -126,7 +126,9 @@ export default function WithdrawalsTab({ copy, lang, supplierId, year }: Props) 
             </button>
           ))}
         </div>
-        <span className={styles.status} role="status">{message}</span>
+        <span className={styles.status} role="status">
+          {message}
+        </span>
         <button
           type="button"
           className={styles.secondaryButton}

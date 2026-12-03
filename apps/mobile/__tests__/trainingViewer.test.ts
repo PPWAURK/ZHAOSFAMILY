@@ -1,7 +1,4 @@
-import {
-  buildPdfViewerHtml,
-  buildVideoPlayerHtml,
-} from "@/features/training/trainingViewer";
+import { buildPdfViewerHtml, buildVideoPlayerHtml } from "@/features/training/trainingViewer";
 
 describe("PDF training viewer", () => {
   it("renders a non-interactive watermark above every PDF page", () => {

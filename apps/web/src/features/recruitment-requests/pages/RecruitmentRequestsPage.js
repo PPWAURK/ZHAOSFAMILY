@@ -16,9 +16,7 @@ import styles from "@/features/recruitment-requests/recruitment-requests-page.mo
 
 export default function RecruitmentRequestsPage() {
   const { user } = useAuth();
-  const canManage = (user?.permissions || []).includes(
-    "recruitment.request.manage",
-  );
+  const canManage = (user?.permissions || []).includes("recruitment.request.manage");
   const [lang, setLang] = usePreferredLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const t = RECRUITMENT_REQUEST_COPY[lang];
@@ -73,11 +71,7 @@ export default function RecruitmentRequestsPage() {
 
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} lang={lang} />
 
-      {canManage ? (
-        <HeadquartersDesk lang={lang} />
-      ) : (
-        <StoreRequestPanel lang={lang} />
-      )}
+      {canManage ? <HeadquartersDesk lang={lang} /> : <StoreRequestPanel lang={lang} />}
 
       <footer className={styles.footer}>Since 2011 · ZHAO's Family</footer>
     </main>

@@ -20,9 +20,7 @@ export type MobileOnboardingTargets = Record<
   MobileOnboardingTargetBounds | null
 >;
 
-export function shouldShowMobileOnboarding(
-  completedAt: string | null | undefined,
-): boolean {
+export function shouldShowMobileOnboarding(completedAt: string | null | undefined): boolean {
   return !completedAt;
 }
 

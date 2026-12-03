@@ -16,4 +16,7 @@ export type {
   TrainingBadgeSummaryLabels,
 } from "@/features/training/components/badges/TrainingBadgeProgressSummary";
 export type { TrainingBadgeSvgProps } from "@/features/training/components/badges/TrainingBadgeSvg";
-export type { TrainingBadgeWallLabels, TrainingBadgeWallProps } from "@/features/training/components/badges/TrainingBadgeWall";
+export type {
+  TrainingBadgeWallLabels,
+  TrainingBadgeWallProps,
+} from "@/features/training/components/badges/TrainingBadgeWall";

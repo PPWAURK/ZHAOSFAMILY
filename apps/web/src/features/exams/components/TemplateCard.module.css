@@ -13,7 +13,9 @@
   border-top: 3px solid var(--ink-20);
   background: var(--paper);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: box-shadow 0.15s, border-color 0.15s;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
 }
 
 .card:hover {

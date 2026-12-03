@@ -14,23 +14,37 @@ function buildCsv(rows: CsvValue[][]): string {
 
 export function buildStoreUsageCsv(month: string, stores: StoreUsage[]): string {
   const modules = [
-    ...new Set(
-      stores.flatMap((store) => store.moduleUsage.map((item) => item.moduleName)),
-    ),
+    ...new Set(stores.flatMap((store) => store.moduleUsage.map((item) => item.moduleName))),
   ].sort((left, right) => left.localeCompare(right));
-  const rows: CsvValue[][] = [[
-    "month", "store_code", "establishment", "approved_users_current",
-    "active_users", "activity_rate_percent", "module_opens",
-    "news_recipients", "news_confirmed_reads", "news_read_rate_percent",
-    ...modules.map((moduleName) => `module_opens:${moduleName}`),
-  ]];
+  const rows: CsvValue[][] = [
+    [
+      "month",
+      "store_code",
+      "establishment",
+      "approved_users_current",
+      "active_users",
+      "activity_rate_percent",
+      "module_opens",
+      "news_recipients",
+      "news_confirmed_reads",
+      "news_read_rate_percent",
+      ...modules.map((moduleName) => `module_opens:${moduleName}`),
+    ],
+  ];
 
   for (const store of stores) {
     const opensByModule = new Map(store.moduleUsage.map((item) => [item.moduleName, item.opens]));
     rows.push([
-      month, store.storeCode, store.restaurantName, store.approvedUsers,
-      store.activeUsers, store.activityRate, store.moduleOpens,
-      store.expectedReads, store.confirmedReads, store.readRate,
+      month,
+      store.storeCode,
+      store.restaurantName,
+      store.approvedUsers,
+      store.activeUsers,
+      store.activityRate,
+      store.moduleOpens,
+      store.expectedReads,
+      store.confirmedReads,
+      store.readRate,
       ...modules.map((moduleName) => opensByModule.get(moduleName) ?? 0),
     ]);
   }
@@ -39,15 +53,33 @@ export function buildStoreUsageCsv(month: string, stores: StoreUsage[]): string 
 }
 
 export function buildNewsReadsCsv(month: string, rows: NewsStoreRead[]): string {
-  const csvRows: CsvValue[][] = [[
-    "month", "store_code", "establishment", "news_id", "news_title",
-    "category", "published_at", "recipients", "confirmed_reads", "read_rate_percent",
-  ]];
+  const csvRows: CsvValue[][] = [
+    [
+      "month",
+      "store_code",
+      "establishment",
+      "news_id",
+      "news_title",
+      "category",
+      "published_at",
+      "recipients",
+      "confirmed_reads",
+      "read_rate_percent",
+    ],
+  ];
 
   for (const row of rows) {
     csvRows.push([
-      month, row.storeCode, row.restaurantName, row.postId, row.title,
-      row.category, row.publishedAt, row.expectedReads, row.confirmedReads, row.readRate,
+      month,
+      row.storeCode,
+      row.restaurantName,
+      row.postId,
+      row.title,
+      row.category,
+      row.publishedAt,
+      row.expectedReads,
+      row.confirmedReads,
+      row.readRate,
     ]);
   }
 

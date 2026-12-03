@@ -1,8 +1,4 @@
-import {
-  apiClient,
-  API_URL,
-  getAccessToken,
-} from "@/shared/api/api-client";
+import { apiClient, API_URL, getAccessToken } from "@/shared/api/api-client";
 import type {
   AiQuizConfigView,
   TrainingQuizAdminView,
@@ -16,9 +12,7 @@ export async function fetchAiQuizConfig(): Promise<AiQuizConfigView> {
   return apiClient.get<AiQuizConfigView>("/training/ai-config");
 }
 
-export async function updateAiQuizConfig(
-  input: UpdateAiConfigInput,
-): Promise<AiQuizConfigView> {
+export async function updateAiQuizConfig(input: UpdateAiConfigInput): Promise<AiQuizConfigView> {
   return apiClient.put<AiQuizConfigView>("/training/ai-config", input);
 }
 
@@ -81,9 +75,7 @@ export function generateTrainingQuizDraftSSE(
         buffer = parts.pop() || "";
 
         for (const part of parts) {
-          const dataLine = part
-            .split("\n")
-            .find((line) => line.startsWith("data: "));
+          const dataLine = part.split("\n").find((line) => line.startsWith("data: "));
           if (!dataLine) continue;
 
           const raw = dataLine.slice(6);
@@ -100,9 +92,7 @@ export function generateTrainingQuizDraftSSE(
               callbacks.onComplete?.(JSON.parse(raw) as SSECompleteEvent);
             } else if (eventType === "error") {
               const payload = JSON.parse(raw) as { code?: string };
-              callbacks.onError?.(
-                new Error(payload.code || "TRAINING_QUIZ_AI_REQUEST_FAILED"),
-              );
+              callbacks.onError?.(new Error(payload.code || "TRAINING_QUIZ_AI_REQUEST_FAILED"));
             }
           } catch {
             console.warn("[SSE] malformed event payload", raw.slice(0, 100));
@@ -123,9 +113,7 @@ export function generateTrainingQuizDraftSSE(
 export async function fetchTrainingQuizAdmin(
   materialId: number,
 ): Promise<TrainingQuizAdminView | null> {
-  return apiClient.get<TrainingQuizAdminView | null>(
-    materialPath(materialId, "/manage"),
-  );
+  return apiClient.get<TrainingQuizAdminView | null>(materialPath(materialId, "/manage"));
 }
 
 export async function upsertTrainingQuiz(
@@ -135,9 +123,7 @@ export async function upsertTrainingQuiz(
   return apiClient.put<TrainingQuizAdminView>(materialPath(materialId), input);
 }
 
-export async function deleteTrainingQuiz(
-  materialId: number,
-): Promise<{ message: string }> {
+export async function deleteTrainingQuiz(materialId: number): Promise<{ message: string }> {
   return apiClient.delete<{ message: string }>(materialPath(materialId));
 }
 
@@ -145,10 +131,7 @@ export async function addTrainingQuizQuestion(
   materialId: number,
   input: TrainingQuizQuestionInput,
 ): Promise<TrainingQuizAdminView> {
-  return apiClient.post<TrainingQuizAdminView>(
-    materialPath(materialId, "/questions"),
-    input,
-  );
+  return apiClient.post<TrainingQuizAdminView>(materialPath(materialId, "/questions"), input);
 }
 
 export async function updateTrainingQuizQuestion(
@@ -172,7 +155,5 @@ export async function deleteTrainingQuizQuestion(
 export async function generateTrainingQuizDraft(
   materialId: number,
 ): Promise<TrainingQuizDraftQuestion[]> {
-  return apiClient.post<TrainingQuizDraftQuestion[]>(
-    materialPath(materialId, "/generate"),
-  );
+  return apiClient.post<TrainingQuizDraftQuestion[]>(materialPath(materialId, "/generate"));
 }

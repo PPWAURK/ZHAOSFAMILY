@@ -529,7 +529,8 @@ export const TRAINING_COPY: Record<AuthLanguage, TrainingCopy> = {
     markCompleteConfirmMessage: "Ce support sera enregistré comme terminé.",
     markCompleteConfirmCancel: "Annuler",
     markCompleteConfirmOk: "Confirmer",
-    progressSyncFailed: "La progression n’a pas été synchronisée. Un nouvel essai sera fait à la fermeture.",
+    progressSyncFailed:
+      "La progression n’a pas été synchronisée. Un nouvel essai sera fait à la fermeture.",
     trackingVideo: "Visionné {watched} %. Terminé automatiquement à {required} %.",
     trackingPdf: "Lu {maxPage}/{numPages} pages · {readSeconds}/{requiredSeconds} s.",
     trackingImage: "Consulté {seconds} s. Terminé après {required} s.",

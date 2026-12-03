@@ -3,7 +3,6 @@ import { File, type Directory } from "expo-file-system";
 
 import { PDFJS_LIB_FILE_NAME, PDFJS_WORKER_FILE_NAME } from "@/features/training/trainingViewer";
 
-
 // pdf.js 3.11.174 (Apache-2.0), bundled so the PDF viewer works offline.
 const PDFJS_BUNDLED_FILES = [
   {

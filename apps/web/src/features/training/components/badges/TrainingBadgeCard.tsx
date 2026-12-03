@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  EmployeeTrainingBadge,
-  TrainingBadgeDefinition,
-} from "@/types/trainingBadge";
+import type { EmployeeTrainingBadge, TrainingBadgeDefinition } from "@/types/trainingBadge";
 import { TrainingBadgeSvg } from "@/features/training/components/badges/TrainingBadgeSvg";
 import styles from "@/features/training/components/badges/training-badges.module.css";
 
@@ -26,8 +23,7 @@ export function TrainingBadgeCard({
   statusLabel,
   onClick,
 }: TrainingBadgeCardProps) {
-  const scoreText =
-    typeof employeeBadge.score === "number" ? `${employeeBadge.score}` : undefined;
+  const scoreText = typeof employeeBadge.score === "number" ? `${employeeBadge.score}` : undefined;
   const progressText = `${employeeBadge.progress}/${employeeBadge.maxProgress}`;
 
   return (

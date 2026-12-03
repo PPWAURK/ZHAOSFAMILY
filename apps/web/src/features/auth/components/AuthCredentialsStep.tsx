@@ -20,10 +20,7 @@ type AuthCredentialsStepProps = {
   values: AuthCredentialsValues;
   showPw: boolean;
   onTogglePassword: () => void;
-  onChangeValue: (
-    key: keyof AuthCredentialsValues,
-    value: string | boolean,
-  ) => void;
+  onChangeValue: (key: keyof AuthCredentialsValues, value: string | boolean) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onToggleMode: () => void;
   onForgotPassword?: () => void;
@@ -133,11 +130,7 @@ export default function AuthCredentialsStep({
               required
             />
           </div>
-          <button
-            type="button"
-            className={styles.fieldAux}
-            onClick={onTogglePassword}
-          >
+          <button type="button" className={styles.fieldAux} onClick={onTogglePassword}>
             {showPw ? t.hide : t.show}
           </button>
         </div>
@@ -197,14 +190,8 @@ export default function AuthCredentialsStep({
       {submitError ? <p className={styles.formError}>{submitError}</p> : null}
 
       <div className={styles.switch}>
-        <span className={styles.switchHint}>
-          {isLogin ? t.newHere : t.alreadyFamily}
-        </span>
-        <button
-          type="button"
-          className={styles.switchLink}
-          onClick={onToggleMode}
-        >
+        <span className={styles.switchHint}>{isLogin ? t.newHere : t.alreadyFamily}</span>
+        <button type="button" className={styles.switchLink} onClick={onToggleMode}>
           {isLogin ? t.join : t.switchBack}
         </button>
       </div>

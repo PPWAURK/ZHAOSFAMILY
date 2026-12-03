@@ -25,9 +25,7 @@ export type CaseImageUpload = {
   type: string;
 };
 
-export function fetchPublicCaseShares(): Promise<
-  PaginatedResponse<CaseShareItem>
-> {
+export function fetchPublicCaseShares(): Promise<PaginatedResponse<CaseShareItem>> {
   return caseSharesApi.listPublic();
 }
 
@@ -35,15 +33,11 @@ export function fetchMyCaseShares(): Promise<PaginatedResponse<CaseShareItem>> {
   return caseSharesApi.listMine();
 }
 
-export function fetchCaseShareAuthorProfile(
-  authorId: number,
-): Promise<CaseShareAuthorProfile> {
+export function fetchCaseShareAuthorProfile(authorId: number): Promise<CaseShareAuthorProfile> {
   return caseSharesApi.getAuthorProfile(authorId);
 }
 
-export function createCaseShare(
-  input: CreateCaseShareRequest,
-): Promise<CaseShareItem> {
+export function createCaseShare(input: CreateCaseShareRequest): Promise<CaseShareItem> {
   return caseSharesApi.create(input);
 }
 
@@ -59,25 +53,18 @@ export function unlikeCaseShare(id: number): Promise<CaseShareItem> {
   return caseSharesApi.unlike(id);
 }
 
-export async function fetchCaseComments(
-  id: number,
-): Promise<CaseShareCommentItem[]> {
+export async function fetchCaseComments(id: number): Promise<CaseShareCommentItem[]> {
   const result = await caseSharesApi.listComments(id);
 
   return Array.isArray(result?.items) ? result.items : [];
 }
 
-export function createCaseComment(
-  id: number,
-  content: string,
-): Promise<CaseShareCommentItem> {
+export function createCaseComment(id: number, content: string): Promise<CaseShareCommentItem> {
   return caseSharesApi.createComment(id, { content });
 }
 
 // 先把图片传到对象存储（folder=case-shares），再用返回的 objectKey 发布案例。
-export function uploadCaseImage(
-  file: CaseImageUpload,
-): Promise<UploadedCaseImage> {
+export function uploadCaseImage(file: CaseImageUpload): Promise<UploadedCaseImage> {
   const formData = new FormData();
   formData.append("folder", "case-shares");
   formData.append("file", file as unknown as Blob);

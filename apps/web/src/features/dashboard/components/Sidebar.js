@@ -31,11 +31,7 @@ function resolveUserCard(user, labels) {
   const composedName = [lastName, firstName].filter(Boolean).join(" ").trim();
   const fullName = composedName || user?.name?.trim() || labels.noName;
 
-  const store =
-    user?.store?.name ||
-    user?.storeName ||
-    user?.establishment ||
-    labels.noStore;
+  const store = user?.store?.name || user?.storeName || user?.establishment || labels.noStore;
 
   // role / position / jobRole pointent tous vers la même colonne `job_role`,
   // qui peut contenir plusieurs postes séparés par des virgules. On dé-duplique
@@ -153,11 +149,7 @@ export default function Sidebar({ open, onClose, lang }) {
                 <span className={styles.sidebarBrandBold}>ZHAO</span>
                 &nbsp;/&nbsp;FAMILY
               </span>
-              <button
-                type="button"
-                className={styles.sidebarClose}
-                onClick={onClose}
-              >
+              <button type="button" className={styles.sidebarClose} onClick={onClose}>
                 {menuLabels.close} ×
               </button>
             </div>
@@ -173,9 +165,7 @@ export default function Sidebar({ open, onClose, lang }) {
                   {userCard.avatar ? (
                     <img src={userCard.avatar} alt={userCard.fullName} />
                   ) : (
-                    <span className={styles.userCardInitials}>
-                      {userCard.initials || "Z"}
-                    </span>
+                    <span className={styles.userCardInitials}>{userCard.initials || "Z"}</span>
                   )}
                 </div>
 
@@ -209,11 +199,7 @@ export default function Sidebar({ open, onClose, lang }) {
                   <ul className={styles.navList}>
                     {group.items.map((item, index) => (
                       <li key={item.id}>
-                        <Link
-                          href={item.href}
-                          className={styles.navItem}
-                          onClick={onClose}
-                        >
+                        <Link href={item.href} className={styles.navItem} onClick={onClose}>
                           <span className={styles.navItemIndex}>
                             {String(index + 1).padStart(2, "0")}
                           </span>

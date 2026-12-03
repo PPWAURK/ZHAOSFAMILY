@@ -23,13 +23,9 @@ function buildFolder<T extends FolderCourse>(
   positionId: string,
   items: readonly T[],
 ): TrainingFolderGroup<T> {
-  const courses = [...items].sort(
-    (left, right) => Number(right.req) - Number(left.req),
-  );
+  const courses = [...items].sort((left, right) => Number(right.req) - Number(left.req));
   const required = courses.filter((course) => course.req);
-  const completedRequiredCount = required.filter(
-    (course) => course.status === "completed",
-  ).length;
+  const completedRequiredCount = required.filter((course) => course.status === "completed").length;
 
   return {
     positionId,
@@ -37,10 +33,7 @@ function buildFolder<T extends FolderCourse>(
     totalCount: courses.length,
     requiredCount: required.length,
     completedRequiredCount,
-    pct:
-      required.length === 0
-        ? 0
-        : Math.round((completedRequiredCount / required.length) * 100),
+    pct: required.length === 0 ? 0 : Math.round((completedRequiredCount / required.length) * 100),
   };
 }
 
@@ -61,8 +54,7 @@ export function groupByPosition<T extends FolderCourse>(
   return [...buckets.entries()]
     .map(([positionId, items]) => buildFolder(positionId, items))
     .sort((left, right) => {
-      const pendingDiff =
-        Number(hasPendingRequired(right)) - Number(hasPendingRequired(left));
+      const pendingDiff = Number(hasPendingRequired(right)) - Number(hasPendingRequired(left));
       return pendingDiff || left.positionId.localeCompare(right.positionId);
     });
 }

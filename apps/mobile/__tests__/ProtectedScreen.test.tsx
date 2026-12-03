@@ -7,9 +7,7 @@ test("starts screen protection when enabled", async () => {
   const preventScreenCapture = jest
     .spyOn(ScreenCapture, "preventScreenCaptureAsync")
     .mockResolvedValue(undefined);
-  jest
-    .spyOn(ScreenCapture, "enableAppSwitcherProtectionAsync")
-    .mockResolvedValue(undefined);
+  jest.spyOn(ScreenCapture, "enableAppSwitcherProtectionAsync").mockResolvedValue(undefined);
 
   let renderer: ReactTestRenderer.ReactTestRenderer | null = null;
   await ReactTestRenderer.act(async () => {
@@ -21,9 +19,7 @@ test("starts screen protection when enabled", async () => {
     await Promise.resolve();
   });
 
-  expect(preventScreenCapture).toHaveBeenCalledWith(
-    "zhao-protected-screen-content",
-  );
+  expect(preventScreenCapture).toHaveBeenCalledWith("zhao-protected-screen-content");
   ReactTestRenderer.act(() => renderer?.unmount());
   jest.restoreAllMocks();
 });

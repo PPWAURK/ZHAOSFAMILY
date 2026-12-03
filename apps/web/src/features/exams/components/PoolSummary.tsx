@@ -13,7 +13,10 @@ type Props = {
 
 /** Overview header: the approved pool split by type, plus a card per review status. */
 export default function PoolSummary({ poolLabel, poolTotal, types, statuses, statusTitle }: Props) {
-  const typeSum = Math.max(1, types.reduce((sum, t) => sum + t.count, 0));
+  const typeSum = Math.max(
+    1,
+    types.reduce((sum, t) => sum + t.count, 0),
+  );
   return (
     <div className={styles.wrap}>
       <section className={styles.hero}>

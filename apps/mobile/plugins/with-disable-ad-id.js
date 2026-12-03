@@ -1,7 +1,6 @@
 const { withAndroidManifest } = require("@expo/config-plugins");
 
-const AD_ID_COLLECTION_META_DATA =
-  "google_analytics_adid_collection_enabled";
+const AD_ID_COLLECTION_META_DATA = "google_analytics_adid_collection_enabled";
 const ADVERTISING_PERMISSIONS = [
   "com.google.android.gms.permission.AD_ID",
   "android.permission.ACCESS_ADSERVICES_AD_ID",
@@ -10,14 +9,13 @@ const ADVERTISING_PERMISSIONS = [
 
 function removeAdvertisingPermissions(androidManifest) {
   androidManifest.$ = androidManifest.$ ?? {};
-  androidManifest.$["xmlns:tools"] ??=
-    "http://schemas.android.com/tools";
+  androidManifest.$["xmlns:tools"] ??= "http://schemas.android.com/tools";
 
   const permissions = androidManifest["uses-permission"] ?? [];
 
   for (const permissionName of ADVERTISING_PERMISSIONS) {
     const existingPermission = permissions.find(
-      permission => permission.$?.["android:name"] === permissionName,
+      (permission) => permission.$?.["android:name"] === permissionName,
     );
 
     if (existingPermission) {
@@ -37,7 +35,7 @@ function removeAdvertisingPermissions(androidManifest) {
 }
 
 function withDisableAdId(config) {
-  return withAndroidManifest(config, config => {
+  return withAndroidManifest(config, (config) => {
     const androidManifest = config.modResults.manifest;
     const application = androidManifest.application?.[0];
 
@@ -49,7 +47,7 @@ function withDisableAdId(config) {
 
     const metaData = application["meta-data"] ?? [];
     const existingMetaData = metaData.find(
-      item => item.$?.["android:name"] === AD_ID_COLLECTION_META_DATA,
+      (item) => item.$?.["android:name"] === AD_ID_COLLECTION_META_DATA,
     );
 
     if (existingMetaData) {

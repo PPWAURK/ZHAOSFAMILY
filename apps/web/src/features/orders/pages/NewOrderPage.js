@@ -189,12 +189,10 @@ export default function NewOrderPage() {
       // variant ids are `${productId}:${key}`
       for (const [variantId, qty] of Object.entries(quantities)) {
         if (variantId.startsWith(`${product.id}:`)) {
-          const variant = getOrderProductVariants(product).find(
-            (item) => item.id === variantId,
-          );
+          const variant = getOrderProductVariants(product).find((item) => item.id === variantId);
           const quantity = Number(qty) || 0;
           totalQty += variant
-            ? convertOrderQuantityToCases(quantity, variant.caseSize)?.orderedQuantity ?? quantity
+            ? (convertOrderQuantityToCases(quantity, variant.caseSize)?.orderedQuantity ?? quantity)
             : quantity;
         }
       }

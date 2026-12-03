@@ -69,8 +69,7 @@ function scaleStyleObject(style: Record<string, unknown>): Record<string, unknow
   const next: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(style)) {
-    next[key] =
-      typeof value === "number" && SCALABLE_KEYS.has(key) ? scaleValue(value) : value;
+    next[key] = typeof value === "number" && SCALABLE_KEYS.has(key) ? scaleValue(value) : value;
   }
 
   return next;

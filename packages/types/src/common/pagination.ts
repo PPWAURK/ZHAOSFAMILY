@@ -4,4 +4,3 @@ export type PaginatedResponse<TItem> = {
   pageSize: number;
   total: number;
 };
-

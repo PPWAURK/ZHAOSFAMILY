@@ -31,18 +31,18 @@ describe("selectCriticalImageUrls", () => {
   });
 
   it("ignores empty and non-remote image sources", () => {
-    expect(selectCriticalImageUrls([null, "", "/assets/store.jpg", "file:///tmp/store.jpg"])).toEqual(
-      [],
-    );
+    expect(
+      selectCriticalImageUrls([null, "", "/assets/store.jpg", "file:///tmp/store.jpg"]),
+    ).toEqual([]);
   });
 });
 
 describe("prepareStoresPage", () => {
   it("only preloads the current user's store data and critical store images", async () => {
     const prefetch = jest.spyOn(Image, "prefetch").mockResolvedValue(true);
-    const ensureQueryData = jest.fn().mockResolvedValue([
-      { photoUri: "https://cdn.example.com/store.jpg" },
-    ]);
+    const ensureQueryData = jest
+      .fn()
+      .mockResolvedValue([{ photoUri: "https://cdn.example.com/store.jpg" }]);
 
     try {
       await prepareStoresPage({ ensureQueryData } as never, 42);

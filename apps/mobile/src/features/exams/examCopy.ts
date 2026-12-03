@@ -352,7 +352,8 @@ const FR: ExamCopy = {
       "Vous êtes en pause. Répondez et rendez la copie une fois la partie suivante commencée.",
     EXAM_SECTION_INVALID: "Cette partie est déjà terminée ou n'a pas encore commencé.",
     EXAM_NOT_REGISTERED: "Vous n'êtes pas sur la liste de cet examen. Contactez l'examinateur.",
-    EXAM_ONLINE_LOCKED: "Les examens ne sont pas encore ouverts ; seuls les examinateurs peuvent les utiliser pour l'instant.",
+    EXAM_ONLINE_LOCKED:
+      "Les examens ne sont pas encore ouverts ; seuls les examinateurs peuvent les utiliser pour l'instant.",
     fallback: "Une erreur est survenue. Vérifiez la connexion et réessayez.",
   },
   mySessions: {

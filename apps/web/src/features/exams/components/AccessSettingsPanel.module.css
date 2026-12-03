@@ -109,7 +109,9 @@
   padding: 12px;
   border: 1px solid var(--ink-20);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .role:hover {

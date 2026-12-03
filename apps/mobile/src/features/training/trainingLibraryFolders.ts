@@ -14,10 +14,7 @@ export function groupLibraryByPosition(
   const buckets = new Map<string, TrainingPlanMaterial[]>();
 
   for (const material of materials) {
-    buckets.set(material.positionId, [
-      ...(buckets.get(material.positionId) ?? []),
-      material,
-    ]);
+    buckets.set(material.positionId, [...(buckets.get(material.positionId) ?? []), material]);
   }
 
   return [...buckets.entries()]
@@ -26,17 +23,12 @@ export function groupLibraryByPosition(
       label: items[0]?.positionLabel || positionId,
       materials: items,
       totalCount: items.length,
-      completedCount: items.filter(
-        (item) => item.progress.status === "completed",
-      ).length,
+      completedCount: items.filter((item) => item.progress.status === "completed").length,
     }))
     .sort((left, right) => {
       const leftPending = left.completedCount < left.totalCount;
       const rightPending = right.completedCount < right.totalCount;
 
-      return (
-        Number(rightPending) - Number(leftPending) ||
-        left.label.localeCompare(right.label)
-      );
+      return Number(rightPending) - Number(leftPending) || left.label.localeCompare(right.label);
     });
 }

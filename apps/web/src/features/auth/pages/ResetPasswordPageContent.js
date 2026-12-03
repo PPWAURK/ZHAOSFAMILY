@@ -102,9 +102,7 @@ function ResetPasswordForm() {
 
           <form className={styles.form} onSubmit={handleSubmit}>
             <div className={styles.field}>
-              <span className={styles.fieldLabel}>
-                NEW PASSWORD · 新密码
-              </span>
+              <span className={styles.fieldLabel}>NEW PASSWORD · 新密码</span>
               <div className={styles.fieldRow}>
                 <input
                   className={`${styles.fieldInput} ${styles.fieldInputMono}`}
@@ -128,9 +126,7 @@ function ResetPasswordForm() {
             </div>
 
             <div className={styles.field}>
-              <span className={styles.fieldLabel}>
-                CONFIRM PASSWORD · 确认密码
-              </span>
+              <span className={styles.fieldLabel}>CONFIRM PASSWORD · 确认密码</span>
               <input
                 className={`${styles.fieldInput} ${styles.fieldInputMono}`}
                 type={showPassword ? "text" : "password"}
@@ -167,9 +163,7 @@ function ResetPasswordForm() {
             </span>
           </div>
           <div className={`${styles.bottomBlock} ${styles.bottomBlockRight}`}>
-            <span className={styles.bottomLink}>
-              ZHAO Plateforme · Accès sécurisé
-            </span>
+            <span className={styles.bottomLink}>ZHAO Plateforme · Accès sécurisé</span>
           </div>
         </div>
       </section>

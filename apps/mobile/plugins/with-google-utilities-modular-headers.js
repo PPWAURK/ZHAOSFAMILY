@@ -1,10 +1,10 @@
-const { withPodfile } = require('@expo/config-plugins');
+const { withPodfile } = require("@expo/config-plugins");
 const {
   mergeContents,
   removeGeneratedContents,
-} = require('@expo/config-plugins/build/utils/generateCode');
+} = require("@expo/config-plugins/build/utils/generateCode");
 
-const TAG = 'zhao-family-google-utilities-modular-headers';
+const TAG = "zhao-family-google-utilities-modular-headers";
 const ANCHOR = /target ['"][^'"]+['"] do/;
 const POD_DECLARATION = "pod 'GoogleUtilities', :modular_headers => true";
 
@@ -19,15 +19,13 @@ function setGoogleUtilitiesModularHeaders(src, enabled = true) {
     tag: TAG,
     anchor: ANCHOR,
     offset: 1,
-    comment: '#',
+    comment: "#",
   }).contents;
 }
 
 function withGoogleUtilitiesModularHeaders(config) {
-  return withPodfile(config, config => {
-    config.modResults.contents = setGoogleUtilitiesModularHeaders(
-      config.modResults.contents,
-    );
+  return withPodfile(config, (config) => {
+    config.modResults.contents = setGoogleUtilitiesModularHeaders(config.modResults.contents);
 
     return config;
   });

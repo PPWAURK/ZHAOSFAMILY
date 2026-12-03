@@ -107,15 +107,14 @@ export default function StepReview({
         <div className={styles.reviewItems}>
           {items.map((item) => {
             const orderedQuantity =
-              convertOrderQuantityToCases(item.qty, item.variant.caseSize)?.orderedQuantity ?? item.qty;
+              convertOrderQuantityToCases(item.qty, item.variant.caseSize)?.orderedQuantity ??
+              item.qty;
             const subtotal = Number.isFinite(item.variant.price)
               ? orderedQuantity * item.variant.price
               : null;
             const productName = getOrderProductName(item, lang);
-            const variantLabel = item.variant.specification || getLocalizedOrderUnit(
-              getOrderProductUnit(item),
-              lang,
-            );
+            const variantLabel =
+              item.variant.specification || getLocalizedOrderUnit(getOrderProductUnit(item), lang);
 
             return (
               <div key={item.variant.id} className={styles.reviewItem}>

@@ -41,9 +41,7 @@ export default function StoreSelectionStep({
         <span className={styles.storeCount}>{isLoadingStores ? "…" : stores.length}</span>
       </div>
 
-      {isLoadingStores ? (
-        <div className={styles.storeStatePanel}>{t.storeLoading}</div>
-      ) : null}
+      {isLoadingStores ? <div className={styles.storeStatePanel}>{t.storeLoading}</div> : null}
 
       {!isLoadingStores && storesError ? (
         <div className={styles.storeStatePanel} role="alert">

@@ -25,8 +25,7 @@
   padding: 16px;
   margin-bottom: 28px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0)),
-    var(--red-soft);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0)), var(--red-soft);
   border: 1px solid var(--red-soft-2);
   border-radius: 8px;
 }
@@ -284,7 +283,9 @@
   text-transform: uppercase;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .tab:last-child {

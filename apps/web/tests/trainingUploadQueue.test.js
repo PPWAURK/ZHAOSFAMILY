@@ -52,9 +52,7 @@ describe("trainingUploadQueue", () => {
     const without = createQueuedFile(makeFile("b.pdf"), "b");
     const done = { ...createQueuedFile(makeFile("c.pdf"), "c"), status: "uploaded" };
 
-    expect(
-      getItemsMissingPositions([withPosition, without, done]).map((i) => i.id),
-    ).toEqual(["b"]);
+    expect(getItemsMissingPositions([withPosition, without, done]).map((i) => i.id)).toEqual(["b"]);
   });
 
   test("applies positions to every material that is not uploaded", () => {

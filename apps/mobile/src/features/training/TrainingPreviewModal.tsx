@@ -80,10 +80,7 @@ export function TrainingPreviewModal({
   const shouldShowImagePreview = canShowPreview && isImageMaterial(material);
   const shouldShowWebPreview = canShowPreview && !shouldShowImagePreview;
 
-  const progressPct = Math.min(
-    100,
-    Math.max(0, material?.progress.progressPct ?? 0),
-  );
+  const progressPct = Math.min(100, Math.max(0, material?.progress.progressPct ?? 0));
 
   useEffect(() => {
     setStats(null);
@@ -104,8 +101,7 @@ export function TrainingPreviewModal({
     enabled: usesDwellTracking && !isCompleted,
     seconds: IMAGE_MIN_VIEW_SECONDS,
     resetKey: materialId,
-    onReached: () =>
-      setStats({ kind: "image", viewedSeconds: IMAGE_MIN_VIEW_SECONDS }),
+    onReached: () => setStats({ kind: "image", viewedSeconds: IMAGE_MIN_VIEW_SECONDS }),
   });
 
   async function completeMaterial(): Promise<void> {
@@ -159,20 +155,14 @@ export function TrainingPreviewModal({
       return;
     }
 
-    if (
-      assessment.progressPct >=
-      lastSyncedPctRef.current + PROGRESS_SYNC_STEP_PCT
-    ) {
+    if (assessment.progressPct >= lastSyncedPctRef.current + PROGRESS_SYNC_STEP_PCT) {
       const syncedPct = assessment.progressPct;
       void syncProgress(materialId, {
         status: "in_progress",
         progressPct: syncedPct,
       }).then((progress) => {
         if (progress) {
-          lastSyncedPctRef.current = Math.max(
-            lastSyncedPctRef.current,
-            syncedPct,
-          );
+          lastSyncedPctRef.current = Math.max(lastSyncedPctRef.current, syncedPct);
           setHasSyncFailed(false);
         } else {
           setHasSyncFailed(true);
@@ -195,11 +185,7 @@ export function TrainingPreviewModal({
   }
 
   function handleClose(): void {
-    if (
-      materialId !== null &&
-      !isCompleted &&
-      latestPctRef.current > lastSyncedPctRef.current
-    ) {
+    if (materialId !== null && !isCompleted && latestPctRef.current > lastSyncedPctRef.current) {
       void syncProgress(materialId, {
         status: "in_progress",
         progressPct: latestPctRef.current,
@@ -216,15 +202,10 @@ export function TrainingPreviewModal({
       return (
         <View style={styles.viewerFooter}>
           <View style={styles.viewerCompletedBadge}>
-            <Text style={styles.viewerCompletedText}>
-              ✓ {copy.statuses.completed}
-            </Text>
+            <Text style={styles.viewerCompletedText}>✓ {copy.statuses.completed}</Text>
           </View>
           {hasQuiz ? (
-            <Pressable
-              style={styles.markCompleteButton}
-              onPress={() => onStartQuiz(material)}
-            >
+            <Pressable style={styles.markCompleteButton} onPress={() => onStartQuiz(material)}>
               <Text style={styles.markCompleteButtonText}>{copy.reviewQuiz}</Text>
             </Pressable>
           ) : null}
@@ -235,10 +216,7 @@ export function TrainingPreviewModal({
     if (hasQuiz) {
       return (
         <View style={styles.viewerFooter}>
-          <Pressable
-            style={styles.markCompleteButton}
-            onPress={() => onStartQuiz(material)}
-          >
+          <Pressable style={styles.markCompleteButton} onPress={() => onStartQuiz(material)}>
             <Text style={styles.markCompleteButtonText}>{copy.startQuiz}</Text>
           </Pressable>
           <Text style={styles.viewerFooterHint}>
@@ -254,15 +232,11 @@ export function TrainingPreviewModal({
           disabled={!assessment?.canMarkComplete || isMarking}
           style={[
             styles.markCompleteButton,
-            !assessment?.canMarkComplete || isMarking
-              ? styles.markCompleteButtonDisabled
-              : null,
+            !assessment?.canMarkComplete || isMarking ? styles.markCompleteButtonDisabled : null,
           ]}
           onPress={handleMarkCompletePress}
         >
-          <Text style={styles.markCompleteButtonText}>
-            {copy.markComplete}
-          </Text>
+          <Text style={styles.markCompleteButtonText}>{copy.markComplete}</Text>
         </Pressable>
         {hasSyncFailed ? (
           <Text style={styles.syncFailedText}>{copy.progressSyncFailed}</Text>
@@ -275,34 +249,23 @@ export function TrainingPreviewModal({
     if (!isConfirmingComplete) return null;
 
     return (
-      <Pressable
-        style={styles.viewerConfirmBackdrop}
-        onPress={handleCancelComplete}
-      >
+      <Pressable style={styles.viewerConfirmBackdrop} onPress={handleCancelComplete}>
         <Pressable style={styles.viewerConfirmCard} onPress={() => {}}>
-          <Text style={styles.viewerConfirmTitle}>
-            {copy.markCompleteConfirmTitle}
-          </Text>
-          <Text style={styles.viewerConfirmMessage}>
-            {copy.markCompleteConfirmMessage}
-          </Text>
+          <Text style={styles.viewerConfirmTitle}>{copy.markCompleteConfirmTitle}</Text>
+          <Text style={styles.viewerConfirmMessage}>{copy.markCompleteConfirmMessage}</Text>
 
           <View style={styles.viewerConfirmActions}>
             <Pressable
               style={[styles.viewerConfirmButton, styles.viewerConfirmCancelButton]}
               onPress={handleCancelComplete}
             >
-              <Text style={styles.viewerConfirmCancelText}>
-                {copy.markCompleteConfirmCancel}
-              </Text>
+              <Text style={styles.viewerConfirmCancelText}>{copy.markCompleteConfirmCancel}</Text>
             </Pressable>
             <Pressable
               style={[styles.viewerConfirmButton, styles.viewerConfirmOkButton]}
               onPress={handleConfirmComplete}
             >
-              <Text style={styles.viewerConfirmOkText}>
-                {copy.markCompleteConfirmOk}
-              </Text>
+              <Text style={styles.viewerConfirmOkText}>{copy.markCompleteConfirmOk}</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -355,11 +318,7 @@ export function TrainingPreviewModal({
 
         <View style={styles.viewerBody}>
           {shouldShowImagePreview ? (
-            <Image
-              resizeMode="contain"
-              source={{ uri: fileUri }}
-              style={styles.previewImage}
-            />
+            <Image resizeMode="contain" source={{ uri: fileUri }} style={styles.previewImage} />
           ) : null}
           {shouldShowWebPreview ? (
             <WebView
@@ -384,10 +343,7 @@ export function TrainingPreviewModal({
           ) : null}
           {isLoading ? (
             <View style={styles.viewerLoadingOverlay}>
-              <ZhaoLoadingIndicator
-                label={copy.previewLoading}
-                variant="overlay"
-              />
+              <ZhaoLoadingIndicator label={copy.previewLoading} variant="overlay" />
             </View>
           ) : null}
           {errorMessage ? (

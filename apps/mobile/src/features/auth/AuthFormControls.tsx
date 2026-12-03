@@ -1,12 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  type TextInputProps,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
 import { scaleStyles } from "@/lib/responsive";
 import { ZhaoLoadingIndicator } from "@/components/ZhaoLoadingIndicator";
 import type { AuthCopy, AuthLanguage } from "@/features/auth/authCopy";
@@ -59,12 +52,7 @@ type TopIndexProps = {
   language: AuthLanguage;
   onChangeLanguage: (language: AuthLanguage) => void;
 };
-export function TopIndex({
-  activeStage,
-  copy,
-  language,
-  onChangeLanguage,
-}: TopIndexProps) {
+export function TopIndex({ activeStage, copy, language, onChangeLanguage }: TopIndexProps) {
   return (
     <View style={styles.top}>
       <View style={styles.topIndex}>
@@ -192,12 +180,7 @@ export function MetaRow({
       <CheckboxRow checked={rememberDevice} label={rememberLabel} onToggle={onToggleRemember} />
 
       <Pressable disabled={isSubmittingForgotPassword} onPress={onForgotPassword}>
-        <Text
-          style={[
-            styles.forgot,
-            isSubmittingForgotPassword ? styles.forgotDisabled : null,
-          ]}
-        >
+        <Text style={[styles.forgot, isSubmittingForgotPassword ? styles.forgotDisabled : null]}>
           {forgotLabel}
         </Text>
       </Pressable>
@@ -270,231 +253,233 @@ export const authControlStyles = {
   colors: COLORS,
 };
 
-const styles = StyleSheet.create(scaleStyles({
-  checkBox: {
-    borderColor: COLORS.ink,
-    borderWidth: 1,
-    height: 14,
-    justifyContent: "center",
-    width: 14,
-  },
-  checkBoxActive: {
-    backgroundColor: COLORS.red,
-    borderColor: COLORS.red,
-  },
-  checkBoxInner: {
-    backgroundColor: COLORS.paper,
-    bottom: 3,
-    left: 3,
-    position: "absolute",
-    right: 3,
-    top: 3,
-  },
-  checkLabel: {
-    color: COLORS.ink60,
-    fontFamily: "monospace",
-    fontSize: 11,
-    letterSpacing: 0.6,
-  },
-  checkRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 10,
-    minHeight: 34,
-  },
-  feedback: {
-    color: COLORS.red,
-    fontFamily: "monospace",
-    fontSize: 11,
-    letterSpacing: 0.6,
-    lineHeight: 17,
-    marginTop: 14,
-  },
-  feedbackSuccess: {
-    color: COLORS.success,
-  },
-  field: {
-    borderBottomColor: COLORS.ink,
-    borderBottomWidth: 1,
-    paddingBottom: 12,
-    paddingTop: 22,
-  },
-  fieldCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  fieldInput: {
-    color: COLORS.ink,
-    fontFamily: "serif",
-    fontSize: 22,
-    fontWeight: "400",
-    minHeight: 38,
-    paddingHorizontal: 0,
-    paddingVertical: 2,
-  },
-  fieldInputMono: {
-    fontFamily: "monospace",
-    letterSpacing: 2,
-  },
-  fieldLabel: {
-    marginBottom: 4,
-  },
-  fieldRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 18,
-  },
-  fieldTop: {
-    borderTopColor: COLORS.ink,
-    borderTopWidth: 1,
-  },
-  forgot: {
-    borderBottomColor: COLORS.ink,
-    borderBottomWidth: 1,
-    color: COLORS.ink,
-    fontFamily: "monospace",
-    fontSize: 11,
-    letterSpacing: 0.6,
-    paddingBottom: 1,
-  },
-  forgotDisabled: {
-    borderBottomColor: COLORS.ink20,
-    color: COLORS.ink40,
-  },
-  kicker: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 28,
-  },
-  kickerDot: {
-    backgroundColor: COLORS.red,
-    height: 6,
-    width: 6,
-  },
-  languageActive: {
-    color: COLORS.red,
-  },
-  languageItem: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 10,
-  },
-  languageRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 10,
-  },
-  languageSep: {
-    color: COLORS.ink20,
-    fontFamily: "monospace",
-    fontSize: 11,
-  },
-  languageText: {
-    color: COLORS.ink40,
-    fontFamily: "monospace",
-    fontSize: 11,
-    letterSpacing: 0.8,
-  },
-  lede: {
-    color: COLORS.ink60,
-    fontFamily: "serif",
-    fontSize: 15,
-    lineHeight: 23,
-    marginBottom: 24,
-    maxWidth: 420,
-  },
-  meta: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 20,
-  },
-  primaryArrow: {
-    color: COLORS.paper,
-    fontFamily: "monospace",
-    fontSize: 22,
-  },
-  primaryButton: {
-    alignItems: "center",
-    backgroundColor: COLORS.red,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 40,
-    minHeight: 68,
-    paddingHorizontal: 28,
-  },
-  primaryButtonDisabled: {
-    backgroundColor: "rgba(193, 22, 22, 0.36)",
-  },
-  primaryButtonText: {
-    color: COLORS.paper,
-    fontFamily: "serif",
-    fontSize: 18,
-    fontWeight: "500",
-    letterSpacing: 0.6,
-  },
-  switchAction: {
-    borderBottomColor: COLORS.ink,
-    borderBottomWidth: 1,
-    color: COLORS.ink,
-    fontFamily: "monospace",
-    fontSize: 12,
-    letterSpacing: 0.6,
-    paddingBottom: 1,
-  },
-  switchHint: {
-    color: COLORS.ink40,
-    fontFamily: "monospace",
-    fontSize: 12,
-    letterSpacing: 0.6,
-  },
-  switchLine: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 28,
-  },
-  title: {
-    color: COLORS.ink,
-    fontFamily: "serif",
-    fontSize: 48,
-    fontWeight: "400",
-    lineHeight: 50,
-    marginBottom: 16,
-  },
-  titleEm: {
-    color: COLORS.red,
-    fontFamily: "serif",
-    fontStyle: "italic",
-    fontWeight: "400",
-  },
-  titleZh: {
-    fontFamily: "serif",
-    fontWeight: "500",
-  },
-  top: {
-    alignItems: "flex-start",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  topIndex: {
-    gap: 8,
-  },
-  topIndexBold: {
-    color: COLORS.ink,
-  },
-  topIndexText: {
-    color: COLORS.ink40,
-    fontFamily: "monospace",
-    fontSize: 11,
-    fontWeight: "500",
-    letterSpacing: 0.8,
-  },
-  trackingText: {
-    fontFamily: "monospace",
-    fontWeight: "500",
-    letterSpacing: 1.8,
-    textTransform: "uppercase",
-  },
-}));
+const styles = StyleSheet.create(
+  scaleStyles({
+    checkBox: {
+      borderColor: COLORS.ink,
+      borderWidth: 1,
+      height: 14,
+      justifyContent: "center",
+      width: 14,
+    },
+    checkBoxActive: {
+      backgroundColor: COLORS.red,
+      borderColor: COLORS.red,
+    },
+    checkBoxInner: {
+      backgroundColor: COLORS.paper,
+      bottom: 3,
+      left: 3,
+      position: "absolute",
+      right: 3,
+      top: 3,
+    },
+    checkLabel: {
+      color: COLORS.ink60,
+      fontFamily: "monospace",
+      fontSize: 11,
+      letterSpacing: 0.6,
+    },
+    checkRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 10,
+      minHeight: 34,
+    },
+    feedback: {
+      color: COLORS.red,
+      fontFamily: "monospace",
+      fontSize: 11,
+      letterSpacing: 0.6,
+      lineHeight: 17,
+      marginTop: 14,
+    },
+    feedbackSuccess: {
+      color: COLORS.success,
+    },
+    field: {
+      borderBottomColor: COLORS.ink,
+      borderBottomWidth: 1,
+      paddingBottom: 12,
+      paddingTop: 22,
+    },
+    fieldCol: {
+      flex: 1,
+      minWidth: 0,
+    },
+    fieldInput: {
+      color: COLORS.ink,
+      fontFamily: "serif",
+      fontSize: 22,
+      fontWeight: "400",
+      minHeight: 38,
+      paddingHorizontal: 0,
+      paddingVertical: 2,
+    },
+    fieldInputMono: {
+      fontFamily: "monospace",
+      letterSpacing: 2,
+    },
+    fieldLabel: {
+      marginBottom: 4,
+    },
+    fieldRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 18,
+    },
+    fieldTop: {
+      borderTopColor: COLORS.ink,
+      borderTopWidth: 1,
+    },
+    forgot: {
+      borderBottomColor: COLORS.ink,
+      borderBottomWidth: 1,
+      color: COLORS.ink,
+      fontFamily: "monospace",
+      fontSize: 11,
+      letterSpacing: 0.6,
+      paddingBottom: 1,
+    },
+    forgotDisabled: {
+      borderBottomColor: COLORS.ink20,
+      color: COLORS.ink40,
+    },
+    kicker: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 10,
+      marginBottom: 28,
+    },
+    kickerDot: {
+      backgroundColor: COLORS.red,
+      height: 6,
+      width: 6,
+    },
+    languageActive: {
+      color: COLORS.red,
+    },
+    languageItem: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 10,
+    },
+    languageRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 10,
+    },
+    languageSep: {
+      color: COLORS.ink20,
+      fontFamily: "monospace",
+      fontSize: 11,
+    },
+    languageText: {
+      color: COLORS.ink40,
+      fontFamily: "monospace",
+      fontSize: 11,
+      letterSpacing: 0.8,
+    },
+    lede: {
+      color: COLORS.ink60,
+      fontFamily: "serif",
+      fontSize: 15,
+      lineHeight: 23,
+      marginBottom: 24,
+      maxWidth: 420,
+    },
+    meta: {
+      alignItems: "center",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: 20,
+    },
+    primaryArrow: {
+      color: COLORS.paper,
+      fontFamily: "monospace",
+      fontSize: 22,
+    },
+    primaryButton: {
+      alignItems: "center",
+      backgroundColor: COLORS.red,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: 40,
+      minHeight: 68,
+      paddingHorizontal: 28,
+    },
+    primaryButtonDisabled: {
+      backgroundColor: "rgba(193, 22, 22, 0.36)",
+    },
+    primaryButtonText: {
+      color: COLORS.paper,
+      fontFamily: "serif",
+      fontSize: 18,
+      fontWeight: "500",
+      letterSpacing: 0.6,
+    },
+    switchAction: {
+      borderBottomColor: COLORS.ink,
+      borderBottomWidth: 1,
+      color: COLORS.ink,
+      fontFamily: "monospace",
+      fontSize: 12,
+      letterSpacing: 0.6,
+      paddingBottom: 1,
+    },
+    switchHint: {
+      color: COLORS.ink40,
+      fontFamily: "monospace",
+      fontSize: 12,
+      letterSpacing: 0.6,
+    },
+    switchLine: {
+      alignItems: "center",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: 28,
+    },
+    title: {
+      color: COLORS.ink,
+      fontFamily: "serif",
+      fontSize: 48,
+      fontWeight: "400",
+      lineHeight: 50,
+      marginBottom: 16,
+    },
+    titleEm: {
+      color: COLORS.red,
+      fontFamily: "serif",
+      fontStyle: "italic",
+      fontWeight: "400",
+    },
+    titleZh: {
+      fontFamily: "serif",
+      fontWeight: "500",
+    },
+    top: {
+      alignItems: "flex-start",
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+    topIndex: {
+      gap: 8,
+    },
+    topIndexBold: {
+      color: COLORS.ink,
+    },
+    topIndexText: {
+      color: COLORS.ink40,
+      fontFamily: "monospace",
+      fontSize: 11,
+      fontWeight: "500",
+      letterSpacing: 0.8,
+    },
+    trackingText: {
+      fontFamily: "monospace",
+      fontWeight: "500",
+      letterSpacing: 1.8,
+      textTransform: "uppercase",
+    },
+  }),
+);

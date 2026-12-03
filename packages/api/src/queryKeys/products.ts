@@ -7,4 +7,3 @@ export const productsQueryKeys = {
     ["products", "supplier", String(supplierId)] as const,
   detail: (id: number | string) => ["products", "detail", String(id)] as const,
 };
-

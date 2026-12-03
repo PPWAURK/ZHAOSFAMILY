@@ -189,7 +189,8 @@ export const ORDER_HISTORY_COPY = {
     openingPdf: "Chargement...",
     pdfPreviewTitle: "Apercu PDF",
     closePdfPreview: "Fermer l'apercu",
-    pdfPreviewFallback: "Ce navigateur ne peut pas afficher le PDF ici. Telechargez-le pour le consulter.",
+    pdfPreviewFallback:
+      "Ce navigateur ne peut pas afficher le PDF ici. Telechargez-le pour le consulter.",
     pdfOpenError: "Impossible d'ouvrir le PDF. Reconnectez-vous puis reessayez.",
     editOrder: "Modifier",
     returnedOrderLocked: "Cette commande a des retours et ne peut pas être modifiée.",
@@ -198,12 +199,12 @@ export const ORDER_HISTORY_COPY = {
     returnOrder: "Retour",
     deleteOrder: "Supprimer",
     deletingOrder: "Suppression...",
-    confirmDeleteOrder:
-      "Supprimer la commande « {number} » ? Cette action est irreversible.",
+    confirmDeleteOrder: "Supprimer la commande « {number} » ? Cette action est irreversible.",
     deleteOrderError: "Impossible de supprimer la commande. Veuillez reessayer.",
     deleteOrderSuccess: "Commande supprimée",
     loading: "Chargement des commandes...",
-    loadError: "Impossible de charger les commandes. Verifiez l'API orders ou la connexion base de donnees.",
+    loadError:
+      "Impossible de charger les commandes. Verifiez l'API orders ou la connexion base de donnees.",
     returnTitle: "Creer un retour",
     returnReason: "Motif du retour",
     returnNotes: "Notes",
@@ -231,14 +232,7 @@ export const ORDER_HISTORY_COPY = {
   },
 };
 
-export const ORDER_STATUSES = [
-  "pending",
-  "recorded",
-  "delivered",
-  "shipped",
-  "draft",
-  "cancelled",
-];
+export const ORDER_STATUSES = ["pending", "recorded", "delivered", "shipped", "draft", "cancelled"];
 
 export const MOCK_ORDER_HISTORY = [
   {

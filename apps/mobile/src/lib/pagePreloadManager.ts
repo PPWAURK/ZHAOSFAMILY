@@ -12,9 +12,7 @@ import {
   fetchPublishedGradeBoard,
   fetchPublishedGradeCycles,
 } from "@/features/dashboard/abcGradeBoardApi";
-import {
-  fetchManageableStores,
-} from "@/features/stores/storeApi";
+import { fetchManageableStores } from "@/features/stores/storeApi";
 import { fetchLocalizedTrainingPlan } from "@/features/training/trainingQueries";
 
 const MAX_CRITICAL_IMAGE_COUNT = 3;

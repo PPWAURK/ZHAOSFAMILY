@@ -225,9 +225,7 @@ export function createAuthActions({
       syncAccessToken(null);
       syncRefreshToken(null);
       authStore.clearSession();
-      authStore.setError(
-        resolveAuthErrorMessage(error, "Failed to read saved session"),
-      );
+      authStore.setError(resolveAuthErrorMessage(error, "Failed to read saved session"));
       return;
     }
 
@@ -250,10 +248,7 @@ export function createAuthActions({
 
   async function revalidateSession(): Promise<void> {
     const authStore = store.getState();
-    if (
-      authStore.status !== "offline" ||
-      (!authStore.accessToken && !authStore.refreshToken)
-    ) {
+    if (authStore.status !== "offline" || (!authStore.accessToken && !authStore.refreshToken)) {
       return;
     }
 
@@ -367,9 +362,7 @@ export function createAuthActions({
         onUserSnapshotStorageError,
         onTokenStorageClearError,
       );
-      authStore.setError(
-        resolveAuthErrorMessage(error, "Failed to accept invitation"),
-      );
+      authStore.setError(resolveAuthErrorMessage(error, "Failed to accept invitation"));
       throw error;
     }
   }

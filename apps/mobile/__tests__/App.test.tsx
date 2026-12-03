@@ -2,10 +2,10 @@
  * @format
  */
 
-import ReactTestRenderer from 'react-test-renderer';
-import App from '../App';
+import ReactTestRenderer from "react-test-renderer";
+import App from "../App";
 
-test('renders correctly', async () => {
+test("renders correctly", async () => {
   const rendererRef: { current?: ReactTestRenderer.ReactTestRenderer } = {};
   await ReactTestRenderer.act(async () => {
     rendererRef.current = ReactTestRenderer.create(<App />);

@@ -36,7 +36,9 @@
   color: var(--ink);
   font: 13px var(--ui-sans);
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
 }
 
 .chip:hover {

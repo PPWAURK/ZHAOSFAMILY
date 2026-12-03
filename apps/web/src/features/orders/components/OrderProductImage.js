@@ -18,9 +18,7 @@ export default function OrderProductImage({ image, alt, fallbackLabel }) {
 
   return (
     <span
-      className={`${styles.productImageFrame} ${
-        isLoaded ? styles.productImageFrameLoaded : ""
-      }`}
+      className={`${styles.productImageFrame} ${isLoaded ? styles.productImageFrameLoaded : ""}`}
     >
       {!isLoaded ? <span className={styles.productImageSkeleton} /> : null}
       <img

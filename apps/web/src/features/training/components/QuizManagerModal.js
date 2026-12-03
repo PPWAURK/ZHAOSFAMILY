@@ -128,9 +128,7 @@ function draftToQuestionInput(draft) {
     explanation: draft.explanation ? pickPrimary(draft.explanation) : null,
     translations: {
       prompt: draft.prompt || {},
-      options: Object.fromEntries(
-        draft.options.map((option) => [option.key, option.label || {}]),
-      ),
+      options: Object.fromEntries(draft.options.map((option) => [option.key, option.label || {}])),
       explanation: draft.explanation || null,
     },
   };
@@ -161,8 +159,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
       setSettings({
         passingScore: nextView.passingScore,
         questionCount: nextView.questionCount,
-        maxAttempts:
-          nextView.maxAttempts === null ? "" : String(nextView.maxAttempts),
+        maxAttempts: nextView.maxAttempts === null ? "" : String(nextView.maxAttempts),
       });
     }
   }, []);
@@ -204,8 +201,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
       upsertTrainingQuiz(materialId, {
         passingScore: Number(settings.passingScore),
         questionCount: Number(settings.questionCount),
-        maxAttempts:
-          settings.maxAttempts === "" ? null : Number(settings.maxAttempts),
+        maxAttempts: settings.maxAttempts === "" ? null : Number(settings.maxAttempts),
       }),
     );
   }
@@ -343,8 +339,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
 
   const questions = view?.questions ?? [];
   const effectiveCount =
-    settings.questionCount > 0 &&
-    settings.questionCount < questions.length
+    settings.questionCount > 0 && settings.questionCount < questions.length
       ? Number(settings.questionCount)
       : questions.length;
 
@@ -419,8 +414,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
                 </label>
               </div>
               <p className={styles.hint}>
-                题库共 {questions.length} 题，员工每次答题随机抽{" "}
-                <b>{effectiveCount}</b> 题。
+                题库共 {questions.length} 题，员工每次答题随机抽 <b>{effectiveCount}</b> 题。
               </p>
               <div className={styles.settingsActions}>
                 <button
@@ -496,9 +490,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
                     {aiDrafts.map((draft, index) => (
                       <li key={index} className={styles.questionItem}>
                         <div className={styles.questionMain}>
-                          <span className={styles.typeTag}>
-                            {QUESTION_TYPE_LABELS[draft.type]}
-                          </span>
+                          <span className={styles.typeTag}>{QUESTION_TYPE_LABELS[draft.type]}</span>
                           <LocalizedLines
                             localized={draft.prompt}
                             textClassName={styles.questionPrompt}
@@ -534,11 +526,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
                           >
                             采用
                           </button>
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => editDraft(index)}
-                          >
+                          <button type="button" disabled={isBusy} onClick={() => editDraft(index)}>
                             编辑后采用
                           </button>
                           <button
@@ -546,9 +534,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
                             className={styles.linkDanger}
                             disabled={isBusy}
                             onClick={() =>
-                              setAiDrafts((prev) =>
-                                prev.filter((_, i) => i !== index),
-                              )
+                              setAiDrafts((prev) => prev.filter((_, i) => i !== index))
                             }
                           >
                             忽略
@@ -570,9 +556,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
                         <span className={styles.typeTag}>
                           {QUESTION_TYPE_LABELS[question.type]}
                         </span>
-                        <span className={styles.questionPrompt}>
-                          {question.prompt}
-                        </span>
+                        <span className={styles.questionPrompt}>{question.prompt}</span>
                       </div>
                       <ul className={styles.optionList}>
                         {question.options.map((option) => (
@@ -675,10 +659,7 @@ function QuestionEditor({ form, isEditing, isBusy, onChange, onCancel, onSave })
   function addOption() {
     onChange((prev) => ({
       ...prev,
-      options: [
-        ...prev.options,
-        { key: optionKeyForIndex(prev.options.length), label: "" },
-      ],
+      options: [...prev.options, { key: optionKeyForIndex(prev.options.length), label: "" }],
     }));
   }
 
@@ -717,9 +698,7 @@ function QuestionEditor({ form, isEditing, isBusy, onChange, onCancel, onSave })
         <textarea
           rows={2}
           value={form.prompt}
-          onChange={(event) =>
-            onChange((prev) => ({ ...prev, prompt: event.target.value }))
-          }
+          onChange={(event) => onChange((prev) => ({ ...prev, prompt: event.target.value }))}
         />
       </label>
 
@@ -767,19 +746,12 @@ function QuestionEditor({ form, isEditing, isBusy, onChange, onCancel, onSave })
         <textarea
           rows={2}
           value={form.explanation}
-          onChange={(event) =>
-            onChange((prev) => ({ ...prev, explanation: event.target.value }))
-          }
+          onChange={(event) => onChange((prev) => ({ ...prev, explanation: event.target.value }))}
         />
       </label>
 
       <div className={styles.editorActions}>
-        <button
-          type="button"
-          className={styles.primaryButton}
-          disabled={isBusy}
-          onClick={onSave}
-        >
+        <button type="button" className={styles.primaryButton} disabled={isBusy} onClick={onSave}>
           {isEditing ? "保存修改" : "添加到题库"}
         </button>
         <button type="button" className={styles.secondaryButton} onClick={onCancel}>

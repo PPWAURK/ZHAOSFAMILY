@@ -5,11 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { uploadProductImage } from "@/features/suppliers/services/suppliersApi";
 import styles from "@/features/suppliers/suppliers-page.module.css";
 
-const PRODUCT_IMAGE_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
+const PRODUCT_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function toInputValue(product) {
   return {
@@ -20,7 +16,8 @@ function toInputValue(product) {
     unit: product.unit || "",
     price: product.price === null || product.price === undefined ? "" : String(product.price),
     specification: product.specification || "",
-    caseSize: product.caseSize === null || product.caseSize === undefined ? "" : String(product.caseSize),
+    caseSize:
+      product.caseSize === null || product.caseSize === undefined ? "" : String(product.caseSize),
     image: product.image || "",
   };
 }
@@ -148,10 +145,7 @@ export default function ProductEditRow({
       return;
     }
     const caseSizeValue = draft.caseSize === "" ? null : Number(draft.caseSize);
-    if (
-      caseSizeValue !== null &&
-      (!Number.isInteger(caseSizeValue) || caseSizeValue < 1)
-    ) {
+    if (caseSizeValue !== null && (!Number.isInteger(caseSizeValue) || caseSizeValue < 1)) {
       setError(copy.validation.caseSizeInvalid);
       return;
     }

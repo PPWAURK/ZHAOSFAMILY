@@ -64,11 +64,7 @@ export const HEADQUARTER_JOB_ROLES = ["holding", "regional-manager"] as const;
 // （holding → 全部，regional-manager → 负责门店，store-manager → 本店）；
 // 其余岗位访问 /permissions/restaurants/manageable 会拿到 INSUFFICIENT_PERMISSIONS，
 // 因此不应看到入口。
-export const STORE_MANAGEMENT_JOB_ROLES = [
-  "holding",
-  "regional-manager",
-  "store-manager",
-] as const;
+export const STORE_MANAGEMENT_JOB_ROLES = ["holding", "regional-manager", "store-manager"] as const;
 
 // 一个账号可同时挂多个岗位，存为逗号分隔字符串（如 "front-host,front-cashier"）。
 export function resolveJobRoles(viewer: NavViewer): string[] {

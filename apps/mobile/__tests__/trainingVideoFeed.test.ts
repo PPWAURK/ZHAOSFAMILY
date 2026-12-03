@@ -27,32 +27,15 @@ describe("training video feed window", () => {
   });
 
   it("keeps an in-flight preload when that video becomes active", () => {
-    expect(
-      shouldAcceptPreparedVideoSource(
-        2,
-        4,
-        new Map([[2, 4]]),
-        new Set([1, 2, 3]),
-      ),
-    ).toBe(true);
+    expect(shouldAcceptPreparedVideoSource(2, 4, new Map([[2, 4]]), new Set([1, 2, 3]))).toBe(true);
   });
 
   it("rejects superseded or out-of-window preload results", () => {
-    expect(
-      shouldAcceptPreparedVideoSource(
-        2,
-        4,
-        new Map([[2, 5]]),
-        new Set([1, 2, 3]),
-      ),
-    ).toBe(false);
-    expect(
-      shouldAcceptPreparedVideoSource(
-        2,
-        4,
-        new Map([[2, 4]]),
-        new Set([3, 4, 5]),
-      ),
-    ).toBe(false);
+    expect(shouldAcceptPreparedVideoSource(2, 4, new Map([[2, 5]]), new Set([1, 2, 3]))).toBe(
+      false,
+    );
+    expect(shouldAcceptPreparedVideoSource(2, 4, new Map([[2, 4]]), new Set([3, 4, 5]))).toBe(
+      false,
+    );
   });
 });

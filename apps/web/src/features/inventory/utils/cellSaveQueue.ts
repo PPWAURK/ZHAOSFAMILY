@@ -1,8 +1,5 @@
 import { saveWithdrawalCells } from "@/features/inventory/services/bureauInventoryApi";
-import type {
-  SavedCellsResult,
-  WithdrawalCellInput,
-} from "@/features/inventory/types/bureau";
+import type { SavedCellsResult, WithdrawalCellInput } from "@/features/inventory/types/bureau";
 import { cellKey } from "@/features/inventory/utils/withdrawalMatrix";
 
 export type CellStatus = "pending" | "saving" | "saved" | "error";
@@ -86,7 +83,10 @@ function createCellSaveQueue(supplierId: number): CellSaveQueue {
       batch.forEach((input, i) => {
         if (pending.get(keys[i]) === input) pending.delete(keys[i]);
       });
-      setStatus(keys.filter((k) => !pending.has(k)), "saved");
+      setStatus(
+        keys.filter((k) => !pending.has(k)),
+        "saved",
+      );
       listener?.onSaved(result);
       return true;
     } catch (error: unknown) {

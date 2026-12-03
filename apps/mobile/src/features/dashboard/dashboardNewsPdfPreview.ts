@@ -16,7 +16,10 @@ export async function createDashboardNewsPdfViewer(
   attachment: DashboardNewsAttachment,
   userId: number | string,
 ): Promise<DashboardNewsPdfViewer> {
-  const { directoryUri, fileUri } = await downloadDashboardNewsAttachmentToCache(attachment, userId);
+  const { directoryUri, fileUri } = await downloadDashboardNewsAttachmentToCache(
+    attachment,
+    userId,
+  );
   const pdfDirectory = new Directory(directoryUri);
   const viewerFile = new File(pdfDirectory, "pdf-viewer.html");
 

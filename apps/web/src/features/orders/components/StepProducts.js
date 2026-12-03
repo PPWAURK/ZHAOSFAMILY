@@ -144,9 +144,9 @@ export default function StepProducts({
           return variantSum;
         }
 
-            const orderedQuantity =
-              convertOrderQuantityToCases(qty, variant.caseSize)?.orderedQuantity ?? qty;
-            return variantSum + orderedQuantity * variant.price;
+        const orderedQuantity =
+          convertOrderQuantityToCases(qty, variant.caseSize)?.orderedQuantity ?? qty;
+        return variantSum + orderedQuantity * variant.price;
       }, 0),
     0,
   );
@@ -425,10 +425,7 @@ export default function StepProducts({
                 <span className={`${styles.productUnit} ${styles.productCellStack}`}>
                   {variants.map((variant) => (
                     <span key={variant.id} className={styles.productCellValue}>
-                      {getLocalizedOrderUnit(
-                        variant.unit || getOrderProductUnit(product),
-                        lang,
-                      )}
+                      {getLocalizedOrderUnit(variant.unit || getOrderProductUnit(product), lang)}
                     </span>
                   ))}
                 </span>
@@ -457,10 +454,7 @@ export default function StepProducts({
                       <span className={styles.productQuantityLabel}>{copy.quantity}</span>
                       {renderQuantityStepper(productName, variant, stock, isOutOfStock)}
                       <span className={styles.productMobileUnit}>
-                        {getLocalizedOrderUnit(
-                          variant.unit || getOrderProductUnit(product),
-                          lang,
-                        )}
+                        {getLocalizedOrderUnit(variant.unit || getOrderProductUnit(product), lang)}
                       </span>
                     </span>
                   ))}

@@ -38,8 +38,7 @@ export const SUPPLIERS_COPY = {
 
     namePlaceholder: "如：Metro 法国",
     orderNoticePlaceholder: "填写下单须知，例如截单时间、起送金额、配送说明等。",
-    orderNoticeFrPlaceholder:
-      "填写法语下单须知；法语用户下单时优先显示此内容。",
+    orderNoticeFrPlaceholder: "填写法语下单须知；法语用户下单时优先显示此内容。",
 
     save: "保存",
     cancel: "取消",
@@ -173,8 +172,7 @@ export const SUPPLIERS_COPY = {
     namePlaceholder: "e.g., Metro France",
     orderNoticePlaceholder:
       "Add an order notice, e.g. cut-off time, minimum order, delivery notes.",
-    orderNoticeFrPlaceholder:
-      "Add the French notice. It is shown first to French-language users.",
+    orderNoticeFrPlaceholder: "Add the French notice. It is shown first to French-language users.",
 
     save: "Save",
     cancel: "Cancel",

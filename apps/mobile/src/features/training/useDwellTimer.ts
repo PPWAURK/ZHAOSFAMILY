@@ -12,12 +12,7 @@ interface DwellTimerOptions {
  * replaces a per-second state update, so the host component re-renders once
  * instead of every second.
  */
-export function useDwellTimer({
-  enabled,
-  seconds,
-  resetKey,
-  onReached,
-}: DwellTimerOptions): void {
+export function useDwellTimer({ enabled, seconds, resetKey, onReached }: DwellTimerOptions): void {
   const onReachedRef = useRef(onReached);
   onReachedRef.current = onReached;
 

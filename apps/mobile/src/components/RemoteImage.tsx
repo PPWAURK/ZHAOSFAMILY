@@ -4,10 +4,7 @@ import { Image, type ImageProps, type ImageSource } from "expo-image";
 import { useStore } from "zustand";
 import { Skeleton } from "@/components/Skeleton";
 import { mobileAuthStore } from "@/lib/api";
-import {
-  APP_IMAGE_LOAD_PRIORITIES,
-  type AppImageLoadPriority,
-} from "@/lib/imagePriority";
+import { APP_IMAGE_LOAD_PRIORITIES, type AppImageLoadPriority } from "@/lib/imagePriority";
 import { buildUserMediaCacheKey } from "@/lib/mediaCache";
 
 type AppImageProps = Omit<ImageProps, "priority" | "source" | "style"> & {

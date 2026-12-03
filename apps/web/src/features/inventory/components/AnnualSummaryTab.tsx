@@ -66,7 +66,9 @@ export default function AnnualSummaryTab({ copy, supplierId, year }: Props) {
                     {at(product.id, store.id) || ""}
                   </td>
                 ))}
-                <td className={`${styles.num} ${styles.totalCell} ${colors.total}`}>{rowTotal(product.id)}</td>
+                <td className={`${styles.num} ${styles.totalCell} ${colors.total}`}>
+                  {rowTotal(product.id)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -80,7 +82,9 @@ export default function AnnualSummaryTab({ copy, supplierId, year }: Props) {
                   {colTotal(store.id)}
                 </td>
               ))}
-              <td className={`${styles.num} ${styles.totalCell} ${colors.grandTotal}`}>{grandTotal}</td>
+              <td className={`${styles.num} ${styles.totalCell} ${colors.grandTotal}`}>
+                {grandTotal}
+              </td>
             </tr>
           </tfoot>
         </table>

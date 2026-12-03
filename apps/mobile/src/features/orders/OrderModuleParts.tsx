@@ -1,29 +1,17 @@
 import { memo } from "react";
-import {
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import type { ImageSource } from "expo-image";
 import { convertOrderQuantityToCases } from "@zhao/utils";
 import { ZhaoLoadingIndicator } from "@/components/ZhaoLoadingIndicator";
 import { AppImage } from "@/components/RemoteImage";
 import { TrackingText, authControlStyles } from "@/features/auth/AuthFormControls";
 import type { AuthLanguage } from "@/features/auth/authCopy";
-import {
-  getOrderProductName,
-  getOrderProductVariants,
-} from "@/features/orders/orderApi";
+import { getOrderProductName, getOrderProductVariants } from "@/features/orders/orderApi";
 import type { OrderCopy } from "@/features/orders/orderCopy";
 import { orderStyles as styles } from "@/features/orders/orderStyles";
 import { isTablet } from "@/lib/responsive";
 import type { SelectedOrderLine } from "@/features/orders/orderFlow";
-import type {
-  OrderProduct,
-  OrderStockMap,
-  QuantityMap,
-} from "@/features/orders/orderTypes";
+import type { OrderProduct, OrderStockMap, QuantityMap } from "@/features/orders/orderTypes";
 import { MOBILE_API_URL } from "@/lib/env";
 import type { AppImageLoadPriority } from "@/lib/imagePriority";
 
@@ -31,9 +19,7 @@ const API_ORIGIN = resolveApiOrigin();
 
 // On tablets show 3 products per row (47% → 31%) instead of 2; the list switches
 // to flex-start so an incomplete last row stays left-aligned.
-const productCardTabletStyle = isTablet
-  ? ({ width: "31%", minWidth: "31%" } as const)
-  : null;
+const productCardTabletStyle = isTablet ? ({ width: "31%", minWidth: "31%" } as const) : null;
 
 const MAX_QUANTITY = 9999;
 
@@ -67,10 +53,7 @@ function formatOrderQuantity(
   }`;
 }
 
-function getLocalizedUnit(
-  unit: string | null | undefined,
-  language: AuthLanguage,
-): string {
+function getLocalizedUnit(unit: string | null | undefined, language: AuthLanguage): string {
   const unitParts = String(unit || "")
     .split("/")
     .map((part) => part.trim())
@@ -193,8 +176,7 @@ function ProductQuantityRowBase({
   const productName = getOrderProductName(product, language);
   const imageSource = buildProductImageSource(product.image);
   const variants = getOrderProductVariants(product);
-  const isInStock =
-    product.isInStock !== false && (!showStock || (stockMap[product.id] ?? 0) > 0);
+  const isInStock = product.isInStock !== false && (!showStock || (stockMap[product.id] ?? 0) > 0);
   const shouldShowStockStatus = showStock || product.isInStock === false;
   const hasSingleVariant = variants.length === 1;
   const primaryVariant = variants[0];
@@ -233,9 +215,7 @@ function ProductQuantityRowBase({
               <Text
                 style={[
                   styles.stockStatusText,
-                  isInStock
-                    ? styles.stockStatusTextInStock
-                    : styles.stockStatusTextOutOfStock,
+                  isInStock ? styles.stockStatusTextInStock : styles.stockStatusTextOutOfStock,
                 ]}
               >
                 {isInStock ? inStockLabel : outOfStockLabel}
@@ -334,7 +314,8 @@ export function SelectedLinesList({
         <View key={line.variant.id} style={styles.selectedLine}>
           <Text style={styles.selectedName}>{getOrderProductName(line.product, language)}</Text>
           <Text style={styles.selectedMeta}>
-            {line.variant.specification || line.product.reference || "-"} · {getDeliveryMessage(
+            {line.variant.specification || line.product.reference || "-"} ·{" "}
+            {getDeliveryMessage(
               line.quantity,
               line.variant.caseSize,
               line.variant.unit || line.product.unit,

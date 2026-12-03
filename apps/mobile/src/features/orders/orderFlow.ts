@@ -1,9 +1,6 @@
 import type { AuthLanguage } from "@/features/auth/authCopy";
 import { convertOrderQuantityToCases } from "@zhao/utils";
-import {
-  getOrderProductName,
-  getOrderProductVariants,
-} from "@/features/orders/orderApi";
+import { getOrderProductName, getOrderProductVariants } from "@/features/orders/orderApi";
 import type {
   OrderProduct,
   OrderProductVariant,
@@ -83,10 +80,7 @@ export function getSelectedLines(
         product,
         variant,
         quantity: Number(quantities[variant.id]) || 0,
-        orderedQuantity: getOrderedQuantity(
-          Number(quantities[variant.id]) || 0,
-          variant.caseSize,
-        ),
+        orderedQuantity: getOrderedQuantity(Number(quantities[variant.id]) || 0, variant.caseSize),
       }))
       .filter((line) => line.quantity > 0),
   );

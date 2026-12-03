@@ -7,9 +7,7 @@ import type {
   TrainingPositionGate,
 } from "@/features/training/trainingTypes";
 
-function isEffectivelyCompleted(
-  material: TrainingPlanMaterial,
-): boolean {
+function isEffectivelyCompleted(material: TrainingPlanMaterial): boolean {
   if (material.progress.status !== "completed") return false;
 
   if (!material.hasQuiz) return true;

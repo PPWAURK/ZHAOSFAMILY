@@ -506,7 +506,9 @@ function StorePicker({
               >
                 <View style={styles.storeImageFrame}>
                   <AppImage
-                    fallback={<Image source={zhaoLogo} style={styles.storeImage} resizeMode="cover" />}
+                    fallback={
+                      <Image source={zhaoLogo} style={styles.storeImage} resizeMode="cover" />
+                    }
                     source={imageSource}
                     style={styles.storeImage}
                     onError={() => markRestaurantImageFailed(restaurant.id)}

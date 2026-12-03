@@ -65,7 +65,9 @@ export default function PurchasesTab({ copy, supplierId, year }: Props) {
             ))}
           </select>
         </label>
-        <span className={styles.status} role="status">{message}</span>
+        <span className={styles.status} role="status">
+          {message}
+        </span>
       </div>
       {purchases.isLoading ? (
         <div className={styles.empty}>{copy.loading}</div>
@@ -92,7 +94,9 @@ export default function PurchasesTab({ copy, supplierId, year }: Props) {
               {(purchases.data ?? []).map((item) => (
                 <tr key={item.id}>
                   <td className={styles.date}>{toParisDate(item.date)}</td>
-                  <td>{[item.productNameCn, unitById.get(item.productId)].filter(Boolean).join(" ")}</td>
+                  <td>
+                    {[item.productNameCn, unitById.get(item.productId)].filter(Boolean).join(" ")}
+                  </td>
                   <td className={`${styles.num} ${colors.incoming}`}>{item.quantity}</td>
                   <td className={styles.num}>{item.totalPriceHt ?? ""}</td>
                   <td className={styles.num}>{item.unitPriceHt ?? ""}</td>

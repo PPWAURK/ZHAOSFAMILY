@@ -124,7 +124,10 @@ export function MandatoryNewsModal({
   const handleScroll = useCallback((event: ScrollEvent): void => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
 
-    if (contentOffset.y + layoutMeasurement.height >= contentSize.height - END_REACHED_THRESHOLD_PX) {
+    if (
+      contentOffset.y + layoutMeasurement.height >=
+      contentSize.height - END_REACHED_THRESHOLD_PX
+    ) {
       setHasReachedEnd(true);
     }
   }, []);

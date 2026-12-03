@@ -45,9 +45,7 @@ export async function uploadTrainingMedia(
 }
 
 export async function fetchTrainingCourse(id: string): Promise<TrainingCourse> {
-  return apiClient.get<TrainingCourse>(
-    `/training/courses/${encodeURIComponent(id)}`,
-  );
+  return apiClient.get<TrainingCourse>(`/training/courses/${encodeURIComponent(id)}`);
 }
 
 export async function createTrainingMaterial(
@@ -88,19 +86,14 @@ export async function fetchTrainingMaterials(
 }
 
 export async function fetchTrainingMaterial(id: string): Promise<TrainingMaterial> {
-  return apiClient.get<TrainingMaterial>(
-    `/training/materials/${encodeURIComponent(id)}`,
-  );
+  return apiClient.get<TrainingMaterial>(`/training/materials/${encodeURIComponent(id)}`);
 }
 
 export async function updateTrainingMaterial(
   id: string,
   input: UpdateTrainingMaterialInput,
 ): Promise<TrainingMaterial> {
-  return apiClient.patch<TrainingMaterial>(
-    `/training/materials/${encodeURIComponent(id)}`,
-    input,
-  );
+  return apiClient.patch<TrainingMaterial>(`/training/materials/${encodeURIComponent(id)}`, input);
 }
 
 export async function deleteTrainingMaterial(id: string): Promise<unknown> {
@@ -125,9 +118,7 @@ export async function fetchTrainingMyTitles(): Promise<TrainingMyTitles> {
   return apiClient.get<TrainingMyTitles>("/training/my-titles");
 }
 
-export async function equipTrainingTitle(
-  code: string | null,
-): Promise<TrainingMyTitles> {
+export async function equipTrainingTitle(code: string | null): Promise<TrainingMyTitles> {
   return apiClient.put<TrainingMyTitles>("/training/my-titles/equipped", {
     code,
   });
@@ -145,18 +136,12 @@ export async function fetchTrainingTitles(): Promise<TrainingTitle[]> {
   return Array.isArray(titles) ? titles : [];
 }
 
-export async function createTrainingTitle(
-  input: CreateTrainingTitleInput,
-): Promise<TrainingTitle> {
+export async function createTrainingTitle(input: CreateTrainingTitleInput): Promise<TrainingTitle> {
   return apiClient.post<TrainingTitle>("/training/titles", input);
 }
 
-export async function fetchTrainingTitleRecipients(): Promise<
-  TrainingTitleRecipient[]
-> {
-  const recipients = await apiClient.get<TrainingTitleRecipient[]>(
-    "/training/titles/recipients",
-  );
+export async function fetchTrainingTitleRecipients(): Promise<TrainingTitleRecipient[]> {
+  const recipients = await apiClient.get<TrainingTitleRecipient[]>("/training/titles/recipients");
 
   return Array.isArray(recipients) ? recipients : [];
 }
@@ -166,9 +151,7 @@ export async function assignTrainingTitle(
   userId: number | string,
 ): Promise<TrainingTitle> {
   return apiClient.post<TrainingTitle>(
-    `/training/titles/${encodeURIComponent(code)}/users/${encodeURIComponent(
-      String(userId),
-    )}`,
+    `/training/titles/${encodeURIComponent(code)}/users/${encodeURIComponent(String(userId))}`,
     {},
   );
 }
@@ -178,9 +161,7 @@ export async function revokeTrainingTitle(
   userId: number | string,
 ): Promise<{ message: string }> {
   return apiClient.delete<{ message: string }>(
-    `/training/titles/${encodeURIComponent(code)}/users/${encodeURIComponent(
-      String(userId),
-    )}`,
+    `/training/titles/${encodeURIComponent(code)}/users/${encodeURIComponent(String(userId))}`,
   );
 }
 
@@ -188,20 +169,21 @@ export async function updateTrainingBadgeRequirements(
   code: string,
   materialIds: number[],
 ): Promise<TrainingBadge> {
-  return apiClient.put<TrainingBadge>(
-    `/training/badges/${encodeURIComponent(code)}/requirements`,
-    { materialIds },
-  );
+  return apiClient.put<TrainingBadge>(`/training/badges/${encodeURIComponent(code)}/requirements`, {
+    materialIds,
+  });
 }
 
 export async function fetchTrainingStoreProgress(): Promise<TrainingStoreProgress> {
   return apiClient.get<TrainingStoreProgress>("/training/store-progress");
 }
 
-export async function fetchTrainingMonthlyReport(options: {
-  month?: string;
-  restaurantId?: number | string;
-} = {}): Promise<TrainingMonthlyReport> {
+export async function fetchTrainingMonthlyReport(
+  options: {
+    month?: string;
+    restaurantId?: number | string;
+  } = {},
+): Promise<TrainingMonthlyReport> {
   const params = new URLSearchParams();
 
   if (options.month) params.set("month", options.month);
@@ -233,9 +215,7 @@ export async function fetchTrainingPositions(): Promise<TrainingPosition[]> {
 }
 
 export async function fetchManagedTrainingPositions(): Promise<TrainingPosition[]> {
-  const positions = await apiClient.get<TrainingPosition[]>(
-    "/training/positions/manage",
-  );
+  const positions = await apiClient.get<TrainingPosition[]>("/training/positions/manage");
 
   return Array.isArray(positions) ? positions : [];
 }
@@ -261,9 +241,7 @@ export async function deleteTrainingPosition(code: string): Promise<unknown> {
 }
 
 export async function fetchJobRolePositions(): Promise<TrainingJobRolePosition[]> {
-  const rows = await apiClient.get<TrainingJobRolePosition[]>(
-    "/training/job-role-positions",
-  );
+  const rows = await apiClient.get<TrainingJobRolePosition[]>("/training/job-role-positions");
 
   return Array.isArray(rows) ? rows : [];
 }
@@ -279,9 +257,7 @@ export async function upsertJobRolePosition(
 }
 
 export async function deleteJobRolePosition(jobRole: string): Promise<unknown> {
-  return apiClient.delete(
-    `/training/job-role-positions/${encodeURIComponent(jobRole)}`,
-  );
+  return apiClient.delete(`/training/job-role-positions/${encodeURIComponent(jobRole)}`);
 }
 
 export async function fetchTrainingResolvePreview(

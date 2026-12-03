@@ -84,7 +84,7 @@ export function TrainingBadgeWall({
     [badges, employeeBadgesProp, employeeProgress],
   );
   const selectedEmployeeBadge = selectedBadge
-    ? employeeBadges.find((badge) => badge.badgeId === selectedBadge.id) ?? null
+    ? (employeeBadges.find((badge) => badge.badgeId === selectedBadge.id) ?? null)
     : null;
 
   return (

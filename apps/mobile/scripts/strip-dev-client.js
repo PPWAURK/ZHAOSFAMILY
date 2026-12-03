@@ -7,16 +7,16 @@
  * Only the installed package link is removed; package.json stays untouched so
  * the frozen lockfile check keeps passing.
  */
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const DEV_CLIENT = 'expo-dev-client';
+const DEV_CLIENT = "expo-dev-client";
 
 function shouldStripDevClient(env) {
-  if (env.STRIP_DEV_CLIENT === '1') return true;
+  if (env.STRIP_DEV_CLIENT === "1") return true;
 
   const profile = env.EAS_BUILD_PROFILE;
-  return Boolean(profile) && profile !== 'development';
+  return Boolean(profile) && profile !== "development";
 }
 
 function run() {
@@ -25,9 +25,9 @@ function run() {
     return;
   }
 
-  const projectRoot = path.resolve(__dirname, '..');
+  const projectRoot = path.resolve(__dirname, "..");
 
-  fs.rmSync(path.join(projectRoot, 'node_modules', DEV_CLIENT), {
+  fs.rmSync(path.join(projectRoot, "node_modules", DEV_CLIENT), {
     force: true,
     recursive: true,
   });

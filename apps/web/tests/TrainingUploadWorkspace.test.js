@@ -79,9 +79,7 @@ test("toggling a position button reports the file and position", () => {
 
 test("flags materials without positions once validation is on", () => {
   const { renderer } = renderWorkspace({ showValidation: true });
-  const alerts = renderer.root.findAll(
-    (node) => node.type === "p" && node.props.role === "alert",
-  );
+  const alerts = renderer.root.findAll((node) => node.type === "p" && node.props.role === "alert");
 
   expect(alerts).toHaveLength(2);
 });

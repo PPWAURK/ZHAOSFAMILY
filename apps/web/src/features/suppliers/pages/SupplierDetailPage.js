@@ -494,7 +494,6 @@ export default function SupplierDetailPage({ supplierId }) {
         onConfirm={confirmDeleteProduct}
         onCancel={() => (deleting ? null : setPendingDelete(null))}
       />
-
     </main>
   );
 }

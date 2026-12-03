@@ -22,18 +22,11 @@ describe("dashboard news presentation", () => {
   });
 
   it("restores historical escaped line breaks", () => {
-    expect(stripDashboardNewsFormatting("第一段\\n\\n第二段")).toBe(
-      "第一段\n\n第二段",
-    );
+    expect(stripDashboardNewsFormatting("第一段\\n\\n第二段")).toBe("第一段\n\n第二段");
   });
 
   it("does not repeat a summary that duplicates the body", () => {
-    expect(
-      isDashboardNewsSummaryDistinct(
-        "第一段\n\n第二段",
-        "第一段\\n\\n第二段",
-      ),
-    ).toBe(false);
+    expect(isDashboardNewsSummaryDistinct("第一段\n\n第二段", "第一段\\n\\n第二段")).toBe(false);
     expect(isDashboardNewsSummaryDistinct("一句摘要", "完整正文")).toBe(true);
   });
 

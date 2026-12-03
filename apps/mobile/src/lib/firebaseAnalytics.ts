@@ -19,10 +19,7 @@ type FirebaseAnalyticsModule = {
     parameters: { screen_name: string; screen_class: string },
   ): Promise<void>;
   setUserId(analytics: unknown, userId: string | null): Promise<void>;
-  setUserProperties(
-    analytics: unknown,
-    properties: Record<string, string | null>,
-  ): Promise<void>;
+  setUserProperties(analytics: unknown, properties: Record<string, string | null>): Promise<void>;
 };
 
 let analyticsClientPromise: Promise<FirebaseAnalyticsClient | null> | null = null;
@@ -42,15 +39,11 @@ function getAnalyticsClient(): Promise<FirebaseAnalyticsClient | null> {
         const analytics = firebaseAnalytics.getAnalytics();
 
         return {
-          logEvent: (
-            name: string,
-            parameters?: Record<string, string | number | boolean>,
-          ): void =>
+          logEvent: (name: string, parameters?: Record<string, string | number | boolean>): void =>
             firebaseAnalytics.logEvent(analytics, name, parameters),
           logScreenView: (parameters: { screen_name: string; screen_class: string }) =>
             firebaseAnalytics.logScreenView(analytics, parameters),
-          setUserId: (userId: string | null) =>
-            firebaseAnalytics.setUserId(analytics, userId),
+          setUserId: (userId: string | null) => firebaseAnalytics.setUserId(analytics, userId),
           setUserProperties: (properties: Record<string, string | null>) =>
             firebaseAnalytics.setUserProperties(analytics, properties),
         };

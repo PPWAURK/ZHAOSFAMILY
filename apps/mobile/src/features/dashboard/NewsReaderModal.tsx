@@ -88,10 +88,7 @@ export function NewsReaderModal({
       onRequestClose={onClose}
     >
       <View style={styles.readerModalRoot}>
-        <Pressable
-          style={styles.readerBackdrop}
-          onPress={onClose}
-        />
+        <Pressable style={styles.readerBackdrop} onPress={onClose} />
         <SafeAreaView
           edges={["left", "right"]}
           pointerEvents="box-none"
@@ -103,43 +100,23 @@ export function NewsReaderModal({
               <View style={styles.sheetHandle} />
               <View style={styles.newsMetaRow}>
                 <Text style={styles.newsMetaText}>
-                  {
-                    copy.newsCategories[
-                      resolveNewsDeskCategory(post.category)
-                    ]
-                  }
+                  {copy.newsCategories[resolveNewsDeskCategory(post.category)]}
                 </Text>
-                <Pressable
-                  style={styles.readerCloseButton}
-                  onPress={onClose}
-                >
-                  <Text style={styles.sheetCloseText}>
-                    {copy.newsReaderClose}
-                  </Text>
+                <Pressable style={styles.readerCloseButton} onPress={onClose}>
+                  <Text style={styles.sheetCloseText}>{copy.newsReaderClose}</Text>
                 </Pressable>
               </View>
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                style={styles.readerScroll}
-              >
-                <Text style={styles.readerTitle}>
-                  {stripDashboardNewsFormatting(post.title)}
-                </Text>
-                {isDashboardNewsSummaryDistinct(
-                  post.summary,
-                  post.body,
-                ) ? (
+              <ScrollView showsVerticalScrollIndicator={false} style={styles.readerScroll}>
+                <Text style={styles.readerTitle}>{stripDashboardNewsFormatting(post.title)}</Text>
+                {isDashboardNewsSummaryDistinct(post.summary, post.body) ? (
                   <Text style={styles.readerSummary}>
                     {stripDashboardNewsFormatting(post.summary)}
                   </Text>
                 ) : null}
                 <View style={styles.readerMetaGrid}>
+                  <Text style={styles.newsMetaText}>{formatDashboardNewsDate(post.createdAt)}</Text>
                   <Text style={styles.newsMetaText}>
-                    {formatDashboardNewsDate(post.createdAt)}
-                  </Text>
-                  <Text style={styles.newsMetaText}>
-                    {post.authorName || copy.deletedEmployee} ·{" "}
-                    {post.restaurantName || "-"}
+                    {post.authorName || copy.deletedEmployee} · {post.restaurantName || "-"}
                   </Text>
                 </View>
                 {isLoading ? (
@@ -147,30 +124,17 @@ export function NewsReaderModal({
                     <ZhaoLoadingIndicator label={copy.newsReaderLoading} />
                   </View>
                 ) : null}
-                {error ? (
-                  <Text style={styles.stateText}>{error}</Text>
-                ) : null}
+                {error ? <Text style={styles.stateText}>{error}</Text> : null}
                 {post.attachment?.href ? (
-                  <Pressable
-                    style={styles.attachmentCard}
-                    onPress={() => onOpenAttachment(post)}
-                  >
+                  <Pressable style={styles.attachmentCard} onPress={() => onOpenAttachment(post)}>
                     <View style={styles.attachmentBody}>
-                      <Text style={styles.newsMetaText}>
-                        {copy.newsAttachment}
-                      </Text>
-                      <Text style={styles.attachmentName}>
-                        {post.attachment.name || "-"}
-                      </Text>
+                      <Text style={styles.newsMetaText}>{copy.newsAttachment}</Text>
+                      <Text style={styles.attachmentName}>{post.attachment.name || "-"}</Text>
                       <Text style={styles.stateText}>
-                        {formatAttachmentSize(
-                          post.attachment.sizeBytes,
-                        )}
+                        {formatAttachmentSize(post.attachment.sizeBytes)}
                       </Text>
                     </View>
-                    <Text style={styles.newsReadMore}>
-                      {copy.newsOpenAttachment}
-                    </Text>
+                    <Text style={styles.newsReadMore}>{copy.newsOpenAttachment}</Text>
                   </Pressable>
                 ) : null}
                 <View style={styles.readerBody}>
@@ -190,24 +154,17 @@ export function NewsReaderModal({
                     {post.readConfirmation.confirmedAt ? (
                       <Text style={styles.readConfirmationText}>
                         {copy.newsReadConfirmedAt} ·{" "}
-                        {formatDashboardNewsDate(
-                          post.readConfirmation.confirmedAt,
-                        )}
+                        {formatDashboardNewsDate(post.readConfirmation.confirmedAt)}
                       </Text>
                     ) : (
                       <Pressable
                         accessibilityRole="button"
-                        disabled={
-                          isOffline ||
-                          confirmingPostId === post.id
-                        }
+                        disabled={isOffline || confirmingPostId === post.id}
                         style={[
                           styles.readConfirmationButton,
                           isOffline ? styles.mandatoryNewsConfirmButtonDisabled : null,
                         ]}
-                        onPress={() =>
-                          onConfirm(post.id)
-                        }
+                        onPress={() => onConfirm(post.id)}
                       >
                         <Text style={styles.readConfirmationButtonText}>
                           {copy.newsConfirmRead}
@@ -215,9 +172,7 @@ export function NewsReaderModal({
                       </Pressable>
                     )}
                     {confirmMessage ? (
-                      <Text style={styles.readConfirmationText}>
-                        {confirmMessage}
-                      </Text>
+                      <Text style={styles.readConfirmationText}>{confirmMessage}</Text>
                     ) : null}
                   </View>
                 ) : null}
@@ -241,9 +196,7 @@ export function NewsReaderModal({
                       style={styles.readStatusButton}
                       onPress={() => onLoadReadStatus(post.id)}
                     >
-                      <Text style={styles.readStatusButtonText}>
-                        {copy.newsViewReadDetails}
-                      </Text>
+                      <Text style={styles.readStatusButtonText}>{copy.newsViewReadDetails}</Text>
                     </Pressable>
                     {readStatus.postId === post.id ? (
                       <View style={styles.readStatusDetails}>
@@ -253,12 +206,9 @@ export function NewsReaderModal({
                           </Text>
                         ) : null}
                         {readStatus.error ? (
-                          <Text style={styles.readConfirmationText}>
-                            {readStatus.error}
-                          </Text>
+                          <Text style={styles.readConfirmationText}>{readStatus.error}</Text>
                         ) : null}
-                        {!readStatus.isLoading &&
-                        readStatus.status?.isTracked ? (
+                        {!readStatus.isLoading && readStatus.status?.isTracked ? (
                           <>
                             <View style={styles.readStatusTabs}>
                               {(
@@ -275,18 +225,14 @@ export function NewsReaderModal({
                                   }}
                                   style={[
                                     styles.readStatusTab,
-                                    readStatusTab === key
-                                      ? styles.readStatusTabActive
-                                      : null,
+                                    readStatusTab === key ? styles.readStatusTabActive : null,
                                   ]}
                                   onPress={() => setReadStatusTab(key)}
                                 >
                                   <Text
                                     style={[
                                       styles.readStatusTabText,
-                                      readStatusTab === key
-                                        ? styles.readStatusTabTextActive
-                                        : null,
+                                      readStatusTab === key ? styles.readStatusTabTextActive : null,
                                     ]}
                                   >
                                     {label}
@@ -298,13 +244,8 @@ export function NewsReaderModal({
                               ? readStatus.status.read
                               : readStatus.status.unread
                             ).map((item) => (
-                              <View
-                                key={item.userId}
-                                style={styles.readStatusPerson}
-                              >
-                                <Text style={styles.readStatusPersonName}>
-                                  {item.name || "-"}
-                                </Text>
+                              <View key={item.userId} style={styles.readStatusPerson}>
+                                <Text style={styles.readStatusPersonName}>{item.name || "-"}</Text>
                                 <Text style={styles.readStatusPersonMeta}>
                                   {item.restaurantName || "-"} ·{" "}
                                   {item.confirmedAt

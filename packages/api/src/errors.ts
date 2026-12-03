@@ -31,4 +31,3 @@ export function toApiClientError(error: AxiosError): ApiClientError {
   const payload = error.response?.data ?? null;
   return new ApiClientError(resolveErrorMessage(payload, status), status, payload);
 }
-

@@ -21,7 +21,5 @@ test("sorts module columns by name in the store usage report", () => {
     },
   ]);
 
-  expect(csv.indexOf("module_opens:Dashboard")).toBeLessThan(
-    csv.indexOf("module_opens:Training"),
-  );
+  expect(csv.indexOf("module_opens:Dashboard")).toBeLessThan(csv.indexOf("module_opens:Training"));
 });

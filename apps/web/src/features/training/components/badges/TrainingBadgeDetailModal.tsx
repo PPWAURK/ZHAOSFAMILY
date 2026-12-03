@@ -115,7 +115,12 @@ export function TrainingBadgeDetailModal({
             <h2 className={styles.label}>{label}</h2>
             {description ? <p className={styles.description}>{description}</p> : null}
           </div>
-          <button type="button" className={styles.closeButton} onClick={onClose} aria-label={labels.close}>
+          <button
+            type="button"
+            className={styles.closeButton}
+            onClick={onClose}
+            aria-label={labels.close}
+          >
             ×
           </button>
         </header>

@@ -139,15 +139,11 @@ export default function TrainingMonthlyReportPage() {
                 <p className={styles.metricLabel}>AVERAGE</p>
               </article>
               <article className={styles.metricCard}>
-                <p className={styles.metricValue}>
-                  {report?.summary?.quizPassRate ?? 0}%
-                </p>
+                <p className={styles.metricValue}>{report?.summary?.quizPassRate ?? 0}%</p>
                 <p className={styles.metricLabel}>QUIZ PASS</p>
               </article>
               <article className={styles.metricCard}>
-                <p className={styles.metricValue}>
-                  {report?.summary?.newBadgeCount ?? 0}
-                </p>
+                <p className={styles.metricValue}>{report?.summary?.newBadgeCount ?? 0}</p>
                 <p className={styles.metricLabel}>BADGES</p>
               </article>
             </div>
@@ -183,9 +179,7 @@ export default function TrainingMonthlyReportPage() {
             </div>
 
             {errorMessage ? (
-              <div className={styles.materialEmpty}>
-                培训月报暂时不可用：{errorMessage}
-              </div>
+              <div className={styles.materialEmpty}>培训月报暂时不可用：{errorMessage}</div>
             ) : isLoading ? (
               <div className={styles.materialEmpty}>正在加载培训月报...</div>
             ) : report ? (
@@ -196,8 +190,8 @@ export default function TrainingMonthlyReportPage() {
                   </span>
                   <strong>{report.summary.employeeCount} 人</strong>
                   <span>
-                    {report.summary.completedEmployeeCount} 人完成全部必修 ·
-                    本月发放 {report.summary.newBadgeCount} 枚徽章
+                    {report.summary.completedEmployeeCount} 人完成全部必修 · 本月发放{" "}
+                    {report.summary.newBadgeCount} 枚徽章
                   </span>
                 </div>
 

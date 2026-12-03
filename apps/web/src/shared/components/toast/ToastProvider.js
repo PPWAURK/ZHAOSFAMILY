@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
 import ToastViewport from "@/shared/components/toast/ToastViewport";
 
@@ -32,10 +25,7 @@ export function ToastProvider({ children }) {
       const id = (idRef.current += 1);
       const duration = options.duration ?? DEFAULT_DURATION;
 
-      setToasts((current) => [
-        ...current,
-        { id, message, tone: options.tone ?? "info" },
-      ]);
+      setToasts((current) => [...current, { id, message, tone: options.tone ?? "info" }]);
 
       if (duration > 0) {
         window.setTimeout(() => dismiss(id), duration);

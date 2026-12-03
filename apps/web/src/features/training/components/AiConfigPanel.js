@@ -102,13 +102,9 @@ export default function AiConfigPanel() {
                 <input
                   type="password"
                   autoComplete="off"
-                  placeholder={
-                    config.hasApiKey ? "已设置，输入新值可替换" : "粘贴 API Key"
-                  }
+                  placeholder={config.hasApiKey ? "已设置，输入新值可替换" : "粘贴 API Key"}
                   value={form.apiKey}
-                  onChange={(event) =>
-                    setForm((prev) => ({ ...prev, apiKey: event.target.value }))
-                  }
+                  onChange={(event) => setForm((prev) => ({ ...prev, apiKey: event.target.value }))}
                 />
               </label>
 
@@ -162,9 +158,7 @@ export default function AiConfigPanel() {
                 >
                   {isSaving ? "保存中…" : "保存 AI 设置"}
                 </button>
-                <span className={styles.muted}>
-                  密钥加密存库，仅显示后 4 位，不会回传明文。
-                </span>
+                <span className={styles.muted}>密钥加密存库，仅显示后 4 位，不会回传明文。</span>
               </div>
             </>
           )}

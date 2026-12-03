@@ -118,9 +118,7 @@ export const NewsPdfPreviewModal = forwardRef<NewsPdfPreviewHandle, NewsPdfPrevi
             <View style={styles.header}>
               <View style={styles.attachmentBody}>
                 <Text style={styles.metaText}>{copy.newsPdfPreview}</Text>
-                <Text style={styles.attachmentName}>
-                  {state.post?.attachment?.name || "-"}
-                </Text>
+                <Text style={styles.attachmentName}>{state.post?.attachment?.name || "-"}</Text>
               </View>
               <Pressable style={styles.closeButton} onPress={close}>
                 <Text style={styles.closeText}>{copy.newsReaderClose}</Text>

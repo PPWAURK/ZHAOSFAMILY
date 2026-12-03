@@ -55,7 +55,7 @@ const ZH = {
       "operations-admin": { label: "运营部", description: "填写 ABC 稽核评分、上传报告" },
       "inspection-admin": { label: "巡检", description: "记录 ABC 巡检等级与报告" },
       "store-manager-partner": { label: "店长伙伴", description: "门店运营只读权限" },
-      "examiner": { label: "考官", description: "开场次、凭口令带考并实时跟进" },
+      examiner: { label: "考官", description: "开场次、凭口令带考并实时跟进" },
     } as Record<string, { label: string; description: string }>,
   },
   overview: {
@@ -313,10 +313,16 @@ const EN: ExamBankCopy = {
       "training-admin": { label: "Training admin", description: "Manages training materials" },
       "training-viewer": { label: "Trainee", description: "Views and plays training materials" },
       "marketing-admin": { label: "Marketing", description: "Fills ABC marketing scores" },
-      "operations-admin": { label: "Operations", description: "Fills ABC audit scores, uploads reports" },
+      "operations-admin": {
+        label: "Operations",
+        description: "Fills ABC audit scores, uploads reports",
+      },
       "inspection-admin": { label: "Inspection", description: "Records ABC inspection grades" },
-      "store-manager-partner": { label: "Store partner", description: "Read-only store operations" },
-      "examiner": { label: "Examiner", description: "Opens sessions with a join code" },
+      "store-manager-partner": {
+        label: "Store partner",
+        description: "Read-only store operations",
+      },
+      examiner: { label: "Examiner", description: "Opens sessions with a join code" },
     } as Record<string, { label: string; description: string }>,
   },
   overview: {
@@ -482,7 +488,12 @@ const EN: ExamBankCopy = {
     minutes: (n) => `${n} min`,
     sectionCount: (n) => `${n} parts`,
     stats: "Question correct rates",
-    editorGroups: { basics: "Basics", rules: "Exam rules", draw: "Question draw", options: "Options" },
+    editorGroups: {
+      basics: "Basics",
+      rules: "Exam rules",
+      draw: "Question draw",
+      options: "Options",
+    },
   },
   results: {
     ...ZH.results,
@@ -586,10 +597,19 @@ const FR: ExamBankCopy = {
       "training-admin": { label: "Admin formation", description: "Gère les supports de formation" },
       "training-viewer": { label: "Apprenant", description: "Consulte les supports de formation" },
       "marketing-admin": { label: "Marketing", description: "Saisit les scores ABC marketing" },
-      "operations-admin": { label: "Opérations", description: "Saisit les audits ABC, dépose les rapports" },
-      "inspection-admin": { label: "Inspection", description: "Enregistre les notes d'inspection ABC" },
-      "store-manager-partner": { label: "Partenaire magasin", description: "Opérations magasin en lecture seule" },
-      "examiner": { label: "Examinateur", description: "Ouvre des sessions avec un code" },
+      "operations-admin": {
+        label: "Opérations",
+        description: "Saisit les audits ABC, dépose les rapports",
+      },
+      "inspection-admin": {
+        label: "Inspection",
+        description: "Enregistre les notes d'inspection ABC",
+      },
+      "store-manager-partner": {
+        label: "Partenaire magasin",
+        description: "Opérations magasin en lecture seule",
+      },
+      examiner: { label: "Examinateur", description: "Ouvre des sessions avec un code" },
     } as Record<string, { label: string; description: string }>,
   },
   overview: {

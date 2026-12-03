@@ -1,12 +1,12 @@
-import { mobileApiClient, mobileAuthStore } from '@/lib/api';
-import { useEffect } from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
-import { useStore } from 'zustand';
+import { mobileApiClient, mobileAuthStore } from "@/lib/api";
+import { useEffect } from "react";
+import { AppState, type AppStateStatus } from "react-native";
+import { useStore } from "zustand";
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 
 function isForeground(state: AppStateStatus): boolean {
-  return state === 'active';
+  return state === "active";
 }
 
 /**
@@ -18,7 +18,7 @@ export function useMobilePresence(): void {
   const authStatus = useStore(mobileAuthStore, (state) => state.status);
 
   useEffect(() => {
-    if (authStatus !== 'authenticated') {
+    if (authStatus !== "authenticated") {
       return undefined;
     }
 
@@ -30,7 +30,7 @@ export function useMobilePresence(): void {
         return;
       }
 
-      void mobileApiClient.post('/presence/mobile/heartbeat').catch(() => {
+      void mobileApiClient.post("/presence/mobile/heartbeat").catch(() => {
         // Presence is best-effort. The next interval restores the marker after
         // transient network failures without interrupting the employee's work.
       });
@@ -52,7 +52,7 @@ export function useMobilePresence(): void {
       }
     };
 
-    const subscription = AppState.addEventListener('change', (nextState) => {
+    const subscription = AppState.addEventListener("change", (nextState) => {
       if (isForeground(nextState)) {
         startHeartbeats();
         return;

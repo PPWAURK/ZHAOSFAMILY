@@ -24,4 +24,3 @@ export function createRestaurantsApi(apiClient: ApiClient): RestaurantsApi {
     remove: (id) => apiClient.delete<void>(`/restaurants/${encodeURIComponent(id)}`),
   };
 }
-

@@ -46,9 +46,7 @@ interface Overrides {
   post?: DashboardNewsPost | null;
 }
 
-async function mount(
-  overrides: Overrides = {},
-): Promise<ReactTestRenderer.ReactTestRenderer> {
+async function mount(overrides: Overrides = {}): Promise<ReactTestRenderer.ReactTestRenderer> {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
 
   await ReactTestRenderer.act(async () => {

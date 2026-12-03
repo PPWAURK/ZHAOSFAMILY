@@ -40,8 +40,7 @@ export function createAuthApi(apiClient: ApiClient): AuthApi {
     getMe: () => apiClient.get<AuthUser>("/auth/me"),
     updateMe: (input) => apiClient.patch<AuthUser>("/auth/me", input),
     changePassword: (input) => apiClient.patch<void>("/auth/me/password", input),
-    deleteAccount: (input) =>
-      apiClient.delete<DeleteAccountResponse>("/auth/me", { data: input }),
+    deleteAccount: (input) => apiClient.delete<DeleteAccountResponse>("/auth/me", { data: input }),
     acceptInvitation: (input) =>
       apiClient.post<AuthSessionResponse>("/auth/accept-invitation", input),
     forgotPassword: (input) =>

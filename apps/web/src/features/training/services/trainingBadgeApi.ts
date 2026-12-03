@@ -10,12 +10,8 @@ export async function fetchBadgeSvgFiles(): Promise<string[]> {
   return apiClient.get<string[]>("/training/badges/svg-files");
 }
 
-export async function updateBadgeImage(
-  badgeCode: string,
-  imageFileName: string,
-): Promise<void> {
-  await apiClient.patch(
-    `/training/badges/${encodeURIComponent(badgeCode)}/image`,
-    { imageFileName },
-  );
+export async function updateBadgeImage(badgeCode: string, imageFileName: string): Promise<void> {
+  await apiClient.patch(`/training/badges/${encodeURIComponent(badgeCode)}/image`, {
+    imageFileName,
+  });
 }

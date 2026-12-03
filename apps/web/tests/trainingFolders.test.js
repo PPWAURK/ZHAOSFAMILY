@@ -27,13 +27,8 @@ describe("groupByPosition", () => {
       course({ materialId: 3, positionId: "KITCHEN" }),
     ]);
 
-    expect(folders.map((folder) => folder.positionId).sort()).toEqual([
-      "KITCHEN",
-      "SERVICE",
-    ]);
-    expect(
-      folders.find((folder) => folder.positionId === "KITCHEN").courses,
-    ).toHaveLength(2);
+    expect(folders.map((folder) => folder.positionId).sort()).toEqual(["KITCHEN", "SERVICE"]);
+    expect(folders.find((folder) => folder.positionId === "KITCHEN").courses).toHaveLength(2);
   });
 
   test("puts required courses before optional ones inside a folder", () => {
@@ -82,18 +77,11 @@ describe("groupByPosition", () => {
       course({ materialId: 3, positionId: "B_TODO", req: true }),
     ]);
 
-    expect(folders.map((folder) => folder.positionId)).toEqual([
-      "B_TODO",
-      "C_TODO",
-      "A_DONE",
-    ]);
+    expect(folders.map((folder) => folder.positionId)).toEqual(["B_TODO", "C_TODO", "A_DONE"]);
   });
 
   test("does not mutate the input array", () => {
-    const input = [
-      course({ materialId: 1, req: false }),
-      course({ materialId: 2, req: true }),
-    ];
+    const input = [course({ materialId: 1, req: false }), course({ materialId: 2, req: true })];
     const snapshot = input.map((item) => item.materialId);
 
     groupByPosition(input);

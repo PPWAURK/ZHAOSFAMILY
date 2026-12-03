@@ -25,9 +25,7 @@ type TrainingPositionResponse = {
   children?: TrainingPositionResponse[];
 };
 
-function mapTrainingPosition(
-  position: TrainingPositionResponse,
-): TrainingPositionOption | null {
+function mapTrainingPosition(position: TrainingPositionResponse): TrainingPositionOption | null {
   if (!position.code || !position.name) return null;
 
   return {
@@ -41,9 +39,7 @@ function mapTrainingPosition(
 }
 
 export async function fetchTrainingPositions(): Promise<TrainingPositionOption[]> {
-  const positions = await mobileApiClient.get<TrainingPositionResponse[]>(
-    "/training/positions",
-  );
+  const positions = await mobileApiClient.get<TrainingPositionResponse[]>("/training/positions");
 
   return Array.isArray(positions)
     ? positions
@@ -56,9 +52,7 @@ export async function fetchTrainingMyPlan(): Promise<TrainingPlan> {
   return mobileApiClient.get<TrainingPlan>("/training/my-plan");
 }
 
-export async function fetchTrainingQuiz(
-  materialId: number | string,
-): Promise<TrainingQuiz> {
+export async function fetchTrainingQuiz(materialId: number | string): Promise<TrainingQuiz> {
   return mobileApiClient.get<TrainingQuiz>(
     `/training/materials/${encodeURIComponent(String(materialId))}/quiz`,
   );
@@ -90,9 +84,7 @@ export async function fetchTrainingMyTitles(): Promise<TrainingMyTitles> {
   return mobileApiClient.get<TrainingMyTitles>("/training/my-titles");
 }
 
-export async function equipTrainingTitle(
-  code: string | null,
-): Promise<TrainingMyTitles> {
+export async function equipTrainingTitle(code: string | null): Promise<TrainingMyTitles> {
   return mobileApiClient.put<TrainingMyTitles>("/training/my-titles/equipped", {
     code,
   });

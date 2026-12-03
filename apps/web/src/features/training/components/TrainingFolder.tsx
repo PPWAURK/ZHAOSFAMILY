@@ -51,9 +51,7 @@ export default function TrainingFolder({
   const panelId = `training-folder-${folder.positionId}`;
 
   return (
-    <section
-      className={`${styles.folder} ${isExpanded ? styles.folderOpen : ""}`}
-    >
+    <section className={`${styles.folder} ${isExpanded ? styles.folderOpen : ""}`}>
       <button
         type="button"
         className={styles.folderHead}

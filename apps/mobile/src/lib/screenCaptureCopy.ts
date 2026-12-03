@@ -5,10 +5,7 @@ type ScreenCaptureWarningCopy = {
   title: string;
 };
 
-export const SCREEN_CAPTURE_WARNING_COPY: Record<
-  AuthLanguage,
-  ScreenCaptureWarningCopy
-> = {
+export const SCREEN_CAPTURE_WARNING_COPY: Record<AuthLanguage, ScreenCaptureWarningCopy> = {
   zh: {
     title: "检测到截图行为",
     message:

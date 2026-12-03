@@ -21,9 +21,7 @@ function buildProgress(
   };
 }
 
-function buildNode(
-  overrides: Partial<TrainingPlanMaterial> = {},
-): TrainingMapMaterialNode {
+function buildNode(overrides: Partial<TrainingPlanMaterial> = {}): TrainingMapMaterialNode {
   const material: TrainingPlanMaterial = {
     id: 1,
     positionId: "ALL",

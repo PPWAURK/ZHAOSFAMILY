@@ -48,7 +48,9 @@ async function main() {
       continue;
     }
     if (badge.imageFileName) {
-      console.log(`  Skipping ${code} — already has imageFileName: ${badge.imageFileName}`);
+      console.log(
+        `  Skipping ${code} — already has imageFileName: ${badge.imageFileName}`,
+      );
       continue;
     }
     await prisma.trainingBadge.update({
@@ -62,7 +64,9 @@ async function main() {
     where: { imageFileName: { not: null } },
   });
   const totalCount = await prisma.trainingBadge.count();
-  console.log(`\nDone. ${updatedCount}/${totalCount} badges have imageFileName.`);
+  console.log(
+    `\nDone. ${updatedCount}/${totalCount} badges have imageFileName.`,
+  );
 }
 
 main()

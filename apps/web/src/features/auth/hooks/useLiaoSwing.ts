@@ -69,10 +69,7 @@ export function useLiaoSwing(): LiaoSwingHandlers {
   }
 
   function clampRotation(nextRotation: number): number {
-    return Math.max(
-      -maxHorizontalRotation,
-      Math.min(maxHorizontalRotation, nextRotation),
-    );
+    return Math.max(-maxHorizontalRotation, Math.min(maxHorizontalRotation, nextRotation));
   }
 
   function settleSwing(targetRotation: number): void {
@@ -115,10 +112,7 @@ export function useLiaoSwing(): LiaoSwingHandlers {
 
     const releaseRotation = Math.max(
       -releaseRotationCap,
-      Math.min(
-        releaseRotationCap,
-        pointerState.current.velocity * releaseVelocityFactor,
-      ),
+      Math.min(releaseRotationCap, pointerState.current.velocity * releaseVelocityFactor),
     );
 
     pointerState.current.pointerId = null;
@@ -159,8 +153,7 @@ export function useLiaoSwing(): LiaoSwingHandlers {
     const now = performance.now();
     const elapsed = Math.max(now - pointerState.current.lastTime, 16);
 
-    pointerState.current.velocity =
-      (event.clientX - pointerState.current.lastX) / elapsed;
+    pointerState.current.velocity = (event.clientX - pointerState.current.lastX) / elapsed;
     pointerState.current.lastX = event.clientX;
     pointerState.current.lastTime = now;
     rotation.set(nextRotation);

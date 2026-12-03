@@ -134,9 +134,7 @@ export async function fetchScreenSecurityEvents(
   );
 
   return {
-    items: Array.isArray(data?.items)
-      ? data.items.map(normalizeEvent).filter(isDefined)
-      : [],
+    items: Array.isArray(data?.items) ? data.items.map(normalizeEvent).filter(isDefined) : [],
     page: toPositiveNumber(data?.page, params.page ?? 1),
     pageSize: toPositiveNumber(data?.pageSize, params.pageSize ?? 20),
     total: Math.max(0, Number(data?.total) || 0),

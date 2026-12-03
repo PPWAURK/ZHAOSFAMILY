@@ -23,11 +23,7 @@ jest.mock("@/features/training/components/TrainingLayout", () => {
   return {
     __esModule: true,
     default: ({ children }) =>
-      React.createElement(
-        React.Fragment,
-        null,
-        children({ lang: "zh", styles, t: { page: {} } }),
-      ),
+      React.createElement(React.Fragment, null, children({ lang: "zh", styles, t: { page: {} } })),
   };
 });
 
@@ -129,9 +125,7 @@ test("links each material to its own set of positions in one submission", async 
   expect(createTrainingMaterial).toHaveBeenCalledWith(
     expect.objectContaining({ title: "b", positionIds: ["CASH"] }),
   );
-  expect(
-    workspaceProps.queuedFiles.every((item) => item.status === "uploaded"),
-  ).toBe(true);
+  expect(workspaceProps.queuedFiles.every((item) => item.status === "uploaded")).toBe(true);
 });
 
 test("keeps going after one material fails and retries without re-uploading the file", async () => {

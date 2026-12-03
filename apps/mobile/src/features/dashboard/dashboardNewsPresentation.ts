@@ -1,10 +1,6 @@
 export type NewsDeskCategory = "news" | "congrats" | "issues";
 
-export const NEWS_CATEGORY_FILTERS: NewsDeskCategory[] = [
-  "news",
-  "congrats",
-  "issues",
-];
+export const NEWS_CATEGORY_FILTERS: NewsDeskCategory[] = ["news", "congrats", "issues"];
 
 export function resolveNewsDeskCategory(category: string): NewsDeskCategory {
   if (category === "people") return "congrats";
@@ -25,9 +21,7 @@ export function formatDashboardNewsDate(value: string): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function parseDashboardNewsImage(
-  line: string,
-): { alt: string; src: string } | null {
+export function parseDashboardNewsImage(line: string): { alt: string; src: string } | null {
   const match = line.match(/^!\[([^\]]*)]\((https?:\/\/[^)\s]+)\)$/);
 
   if (!match) return null;
@@ -38,9 +32,7 @@ export function parseDashboardNewsImage(
   };
 }
 
-export function findDashboardNewsBodyImage(
-  body: string,
-): { alt: string; src: string } | null {
+export function findDashboardNewsBodyImage(body: string): { alt: string; src: string } | null {
   for (const line of body.split("\n")) {
     const image = parseDashboardNewsImage(line.trim());
     if (image) return image;
@@ -111,8 +103,5 @@ export function isDashboardNewsSummaryDistinct(summary: string, body: string): b
 
   if (!normalizedSummary || !normalizedBody) return false;
 
-  return (
-    normalizedSummary !== normalizedBody &&
-    !normalizedBody.startsWith(normalizedSummary)
-  );
+  return normalizedSummary !== normalizedBody && !normalizedBody.startsWith(normalizedSummary);
 }
