@@ -1,0 +1,17 @@
+# Not part of the build / not hand-formatted
+ZHAO 2/
+backups/
+tools/
+apps/web/Dashboard.html
+*.sql
+
+# Generated or machine-managed
+pnpm-lock.yaml
+apps/web/AGENTS.md
+apps/mobile/google-services.json
+apps/backend/prisma/migrations/
+.claude/
+.mcp.json
+
+# Docs are hand-written prose (zh/fr/en); not reformatted by Prettier
+*.md
