@@ -143,9 +143,7 @@ export default function TrainingMaterialsPage() {
           setMaterials(nextMaterials.map(toMaterialListItem));
           const nextTabs = mergeMaterialPositionTabs(
             mergeDefaultTrainingPositions(
-              nextPositions.length > 0
-                ? nextPositions
-                : DEFAULT_TRAINING_POSITION_TREE,
+              nextPositions.length > 0 ? nextPositions : DEFAULT_TRAINING_POSITION_TREE,
             ),
             nextMaterials,
           );
@@ -185,8 +183,8 @@ export default function TrainingMaterialsPage() {
   const positionCounts = useMemo(
     () =>
       flatPositions.reduce((accumulator, position) => {
-        accumulator[position.code] = materials.filter(
-          (item) => item.positionIds.includes(position.code),
+        accumulator[position.code] = materials.filter((item) =>
+          item.positionIds.includes(position.code),
         ).length;
         return accumulator;
       }, {}),
@@ -272,9 +270,7 @@ export default function TrainingMaterialsPage() {
     if (isBatchDeleting) return;
 
     const visibleIds = visibleItems.map((item) => item.materialId);
-    const hasSelectedAll = visibleIds.every((id) =>
-      selectedMaterialIds.includes(id),
-    );
+    const hasSelectedAll = visibleIds.every((id) => selectedMaterialIds.includes(id));
 
     setSelectedMaterialIds((currentIds) =>
       hasSelectedAll
@@ -310,9 +306,7 @@ export default function TrainingMaterialsPage() {
       });
       const updatedItem = toMaterialListItem(updatedMaterial);
       setMaterials((prev) =>
-        prev.map((item) =>
-          item.materialId === materialId ? updatedItem : item,
-        ),
+        prev.map((item) => (item.materialId === materialId ? updatedItem : item)),
       );
       cancelEditingMaterial();
     } catch (error) {
@@ -324,8 +318,7 @@ export default function TrainingMaterialsPage() {
 
   async function deleteMaterial(materialId) {
     const shouldDelete = await confirm({
-      message:
-        "确认删除这份培训资料？此操作会同时删除文件和数据库记录，无法撤销。",
+      message: "确认删除这份培训资料？此操作会同时删除文件和数据库记录，无法撤销。",
       tone: "danger",
     });
 
@@ -338,12 +331,8 @@ export default function TrainingMaterialsPage() {
 
     try {
       await deleteTrainingMaterial(materialId);
-      setMaterials((prev) =>
-        prev.filter((item) => item.materialId !== materialId),
-      );
-      setSelectedMaterialIds((currentIds) =>
-        currentIds.filter((id) => id !== materialId),
-      );
+      setMaterials((prev) => prev.filter((item) => item.materialId !== materialId));
+      setSelectedMaterialIds((currentIds) => currentIds.filter((id) => id !== materialId));
       if (editingMaterialId === materialId) {
         cancelEditingMaterial();
       }
@@ -363,8 +352,7 @@ export default function TrainingMaterialsPage() {
 
     const shouldDelete = await confirm({
       title: `删除 ${selectedCount} 份培训资料？`,
-      message:
-        "这会同时删除对应文件和数据库记录，无法撤销。删除失败的资料会保留在列表中。",
+      message: "这会同时删除对应文件和数据库记录，无法撤销。删除失败的资料会保留在列表中。",
       confirmLabel: "删除所选资料",
       tone: "danger",
     });
@@ -393,13 +381,9 @@ export default function TrainingMaterialsPage() {
 
     if (deletedIds.length > 0) {
       setMaterials((currentMaterials) =>
-        currentMaterials.filter(
-          (item) => !deletedIds.includes(item.materialId),
-        ),
+        currentMaterials.filter((item) => !deletedIds.includes(item.materialId)),
       );
-      setSelectedMaterialIds((currentIds) =>
-        currentIds.filter((id) => !deletedIds.includes(id)),
-      );
+      setSelectedMaterialIds((currentIds) => currentIds.filter((id) => !deletedIds.includes(id)));
 
       if (deletedIds.includes(editingMaterialId)) {
         cancelEditingMaterial();
@@ -408,9 +392,7 @@ export default function TrainingMaterialsPage() {
 
     if (failedItems.length > 0) {
       setMaterialsError(
-        `${failedItems.length} 份资料删除失败：${failedItems
-          .map((item) => item.title)
-          .join("、")}`,
+        `${failedItems.length} 份资料删除失败：${failedItems.map((item) => item.title).join("、")}`,
       );
     }
 
@@ -443,9 +425,7 @@ export default function TrainingMaterialsPage() {
                   岗位管理
                 </Link>
               ) : null}
-              {materialsError ? (
-                <p className={styles.materialLoadError}>{materialsError}</p>
-              ) : null}
+              {materialsError ? <p className={styles.materialLoadError}>{materialsError}</p> : null}
             </div>
             <div className={styles.metricGrid}>
               {metrics.map((metric) => (
@@ -467,9 +447,7 @@ export default function TrainingMaterialsPage() {
                 }`}
                 onClick={() => selectPosition(position.code)}
               >
-                <span className={styles.positionTabNum}>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
+                <span className={styles.positionTabNum}>{String(index + 1).padStart(2, "0")}</span>
                 <span className={styles.positionTabName}>
                   {getTrainingPositionLabel(position, "zh")}
                 </span>
@@ -483,9 +461,7 @@ export default function TrainingMaterialsPage() {
 
           {flatPositions.map((position, index) => {
             const filters = positionFilters[position.code] || { type: "all", q: "" };
-            const totalItems = materials.filter((item) =>
-              item.positionIds.includes(position.code),
-            );
+            const totalItems = materials.filter((item) => item.positionIds.includes(position.code));
             const requiredCount = totalItems.filter((item) => item.req).length;
             const hasActiveFilters = filters.type !== "all" || Boolean(filters.q);
             const visibleItems = totalItems
@@ -510,14 +486,15 @@ export default function TrainingMaterialsPage() {
               selectedMaterialIds.includes(item.materialId),
             );
             const isAllVisibleSelected =
-              visibleItems.length > 0 &&
-              selectedVisibleItems.length === visibleItems.length;
+              visibleItems.length > 0 && selectedVisibleItems.length === visibleItems.length;
 
             return (
               <section
                 key={position.code}
                 className={`${styles.positionBlock} ${
-                  activePosition === position.code ? styles.positionBlockActive : styles.positionBlockHidden
+                  activePosition === position.code
+                    ? styles.positionBlockActive
+                    : styles.positionBlockHidden
                 }`}
               >
                 <div className={styles.positionBlockHead}>
@@ -627,9 +604,7 @@ export default function TrainingMaterialsPage() {
                       disabled={selectedVisibleItems.length === 0 || isBatchDeleting}
                       onClick={() => deleteSelectedMaterials(selectedVisibleItems)}
                     >
-                      {isBatchDeleting
-                        ? "删除中..."
-                        : `删除已选（${selectedVisibleItems.length}）`}
+                      {isBatchDeleting ? "删除中..." : `删除已选（${selectedVisibleItems.length}）`}
                     </button>
                   </div>
                 ) : null}
@@ -645,209 +620,204 @@ export default function TrainingMaterialsPage() {
                       const isSelected = selectedMaterialIds.includes(item.materialId);
 
                       return (
-                      <div key={item.id} className={styles.materialRow}>
-                        {canDeleteMaterials ? (
-                          <label className={styles.materialSelection}>
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              disabled={isDeleting || isBatchDeleting}
-                              onChange={() => toggleMaterialSelection(item.materialId)}
-                              aria-label={`选择 ${item.title}`}
-                            />
-                          </label>
-                        ) : (
-                          <div className={styles.materialSelectionPlaceholder} />
-                        )}
-                        <div className={styles.materialIndex}>
-                          {String(itemIndex + 1).padStart(2, "0")}
-                        </div>
-                        <div
-                          className={`${styles.materialTypeIcon} ${
-                            styles[`materialTypeIcon${item.type}`] ||
-                            styles.materialTypeIconOTHER
-                          }`}
-                        >
-                          {item.type.slice(0, 3)}
-                        </div>
-                        <div className={styles.materialTitleWrap}>
-                          {isEditing ? (
-                            <div className={styles.materialRenameForm}>
+                        <div key={item.id} className={styles.materialRow}>
+                          {canDeleteMaterials ? (
+                            <label className={styles.materialSelection}>
                               <input
-                                value={editingForm.title}
-                                onChange={(event) =>
-                                  setEditingForm((prev) => ({
-                                    ...prev,
-                                    title: event.target.value,
-                                  }))
-                                }
-                                aria-label="资料标题"
-                                placeholder="标题"
+                                type="checkbox"
+                                checked={isSelected}
+                                disabled={isDeleting || isBatchDeleting}
+                                onChange={() => toggleMaterialSelection(item.materialId)}
+                                aria-label={`选择 ${item.title}`}
                               />
-                              <fieldset
-                                className={styles.materialEditPositions}
-                                aria-label="岗位（可多选）"
-                              >
-                                {activePositionOptions.map((option) => (
-                                  <label
-                                    key={option.code}
-                                    className={styles.materialEditToggle}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={editingForm.positionIds.includes(
-                                        option.code,
-                                      )}
-                                      onChange={(event) =>
-                                        setEditingForm((prev) => ({
-                                          ...prev,
-                                          positionIds: event.target.checked
-                                            ? [...prev.positionIds, option.code]
-                                            : prev.positionIds.filter(
-                                                (code) => code !== option.code,
-                                              ),
-                                        }))
-                                      }
-                                    />
-                                    {getTrainingPositionLabel(option, "zh")}
-                                  </label>
-                                ))}
-                              </fieldset>
-                              <select
-                                value={editingForm.type}
-                                onChange={(event) =>
-                                  setEditingForm((prev) => ({
-                                    ...prev,
-                                    type: event.target.value,
-                                  }))
-                                }
-                                aria-label="类型"
-                              >
-                                {MATERIAL_FILTER_TYPES.map((type) => (
-                                  <option key={type} value={type}>
-                                    {type}
-                                  </option>
-                                ))}
-                              </select>
-                              <label className={styles.materialEditToggle}>
+                            </label>
+                          ) : (
+                            <div className={styles.materialSelectionPlaceholder} />
+                          )}
+                          <div className={styles.materialIndex}>
+                            {String(itemIndex + 1).padStart(2, "0")}
+                          </div>
+                          <div
+                            className={`${styles.materialTypeIcon} ${
+                              styles[`materialTypeIcon${item.type}`] || styles.materialTypeIconOTHER
+                            }`}
+                          >
+                            {item.type.slice(0, 3)}
+                          </div>
+                          <div className={styles.materialTitleWrap}>
+                            {isEditing ? (
+                              <div className={styles.materialRenameForm}>
                                 <input
-                                  type="checkbox"
-                                  checked={editingForm.isRequired}
+                                  value={editingForm.title}
                                   onChange={(event) =>
                                     setEditingForm((prev) => ({
                                       ...prev,
-                                      isRequired: event.target.checked,
+                                      title: event.target.value,
                                     }))
                                   }
+                                  aria-label="资料标题"
+                                  placeholder="标题"
                                 />
-                                必修
-                              </label>
-                              {item.raw.mimeType?.toLowerCase() === "application/pdf" ? (
+                                <fieldset
+                                  className={styles.materialEditPositions}
+                                  aria-label="岗位（可多选）"
+                                >
+                                  {activePositionOptions.map((option) => (
+                                    <label key={option.code} className={styles.materialEditToggle}>
+                                      <input
+                                        type="checkbox"
+                                        checked={editingForm.positionIds.includes(option.code)}
+                                        onChange={(event) =>
+                                          setEditingForm((prev) => ({
+                                            ...prev,
+                                            positionIds: event.target.checked
+                                              ? [...prev.positionIds, option.code]
+                                              : prev.positionIds.filter(
+                                                  (code) => code !== option.code,
+                                                ),
+                                          }))
+                                        }
+                                      />
+                                      {getTrainingPositionLabel(option, "zh")}
+                                    </label>
+                                  ))}
+                                </fieldset>
+                                <select
+                                  value={editingForm.type}
+                                  onChange={(event) =>
+                                    setEditingForm((prev) => ({
+                                      ...prev,
+                                      type: event.target.value,
+                                    }))
+                                  }
+                                  aria-label="类型"
+                                >
+                                  {MATERIAL_FILTER_TYPES.map((type) => (
+                                    <option key={type} value={type}>
+                                      {type}
+                                    </option>
+                                  ))}
+                                </select>
                                 <label className={styles.materialEditToggle}>
                                   <input
                                     type="checkbox"
-                                    checked={editingForm.isPrintable}
+                                    checked={editingForm.isRequired}
                                     onChange={(event) =>
                                       setEditingForm((prev) => ({
                                         ...prev,
-                                        isPrintable: event.target.checked,
+                                        isRequired: event.target.checked,
                                       }))
                                     }
                                   />
-                                  允许打印
+                                  必修
                                 </label>
-                              ) : null}
-                              <textarea
-                                value={editingForm.description}
-                                onChange={(event) =>
-                                  setEditingForm((prev) => ({
-                                    ...prev,
-                                    description: event.target.value,
-                                  }))
-                                }
-                                aria-label="资料描述"
-                                placeholder="描述"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => saveMaterial(item.materialId)}
-                                disabled={isSaving}
-                              >
-                                {isSaving ? "保存中" : "保存"}
-                              </button>
-                              <button type="button" onClick={cancelEditingMaterial}>
-                                取消
-                              </button>
-                            </div>
-                          ) : (
-                            <b>
-                              {item.title}
-                              {item.req ? <span className={styles.materialReqTag}>REQ</span> : null}
-                              {canDownloadMaterials && item.objectKey ? (
-                                <button
-                                  type="button"
-                                  className={styles.materialRenameButton}
-                                  disabled={downloadingMaterialId === item.materialId}
-                                  onClick={() => downloadMaterial(item)}
-                                >
-                                  {downloadingMaterialId === item.materialId
-                                    ? "下载中"
-                                    : "下载"}
-                                </button>
-                              ) : null}
-                              {canUpdateMaterials ? (
-                                <button
-                                  type="button"
-                                  className={styles.materialRenameButton}
-                                  onClick={() => startEditingMaterial(item)}
-                                >
-                                  编辑
-                                </button>
-                              ) : null}
-                              {canUpdateMaterials ? (
-                                <button
-                                  type="button"
-                                  className={styles.materialRenameButton}
-                                  onClick={() =>
-                                    setQuizMaterial({
-                                      id: item.materialId,
-                                      title: item.title,
-                                    })
+                                {item.raw.mimeType?.toLowerCase() === "application/pdf" ? (
+                                  <label className={styles.materialEditToggle}>
+                                    <input
+                                      type="checkbox"
+                                      checked={editingForm.isPrintable}
+                                      onChange={(event) =>
+                                        setEditingForm((prev) => ({
+                                          ...prev,
+                                          isPrintable: event.target.checked,
+                                        }))
+                                      }
+                                    />
+                                    允许打印
+                                  </label>
+                                ) : null}
+                                <textarea
+                                  value={editingForm.description}
+                                  onChange={(event) =>
+                                    setEditingForm((prev) => ({
+                                      ...prev,
+                                      description: event.target.value,
+                                    }))
                                   }
-                                >
-                                  测验
-                                </button>
-                              ) : null}
-                              {canDeleteMaterials ? (
+                                  aria-label="资料描述"
+                                  placeholder="描述"
+                                />
                                 <button
                                   type="button"
-                                  className={styles.materialDeleteButton}
-                                  onClick={() => deleteMaterial(item.materialId)}
-                                  disabled={isDeleting || isBatchDeleting}
+                                  onClick={() => saveMaterial(item.materialId)}
+                                  disabled={isSaving}
                                 >
-                                  {isDeleting ? "删除中" : "删除"}
+                                  {isSaving ? "保存中" : "保存"}
                                 </button>
-                              ) : null}
-                            </b>
-                          )}
-                          <div className={styles.materialSub}>
-                            {item.positionIds.join(", ")} · {item.type} · {item.raw.mimeType || "FILE"} · {item.sub}
+                                <button type="button" onClick={cancelEditingMaterial}>
+                                  取消
+                                </button>
+                              </div>
+                            ) : (
+                              <b>
+                                {item.title}
+                                {item.req ? (
+                                  <span className={styles.materialReqTag}>REQ</span>
+                                ) : null}
+                                {canDownloadMaterials && item.objectKey ? (
+                                  <button
+                                    type="button"
+                                    className={styles.materialRenameButton}
+                                    disabled={downloadingMaterialId === item.materialId}
+                                    onClick={() => downloadMaterial(item)}
+                                  >
+                                    {downloadingMaterialId === item.materialId ? "下载中" : "下载"}
+                                  </button>
+                                ) : null}
+                                {canUpdateMaterials ? (
+                                  <button
+                                    type="button"
+                                    className={styles.materialRenameButton}
+                                    onClick={() => startEditingMaterial(item)}
+                                  >
+                                    编辑
+                                  </button>
+                                ) : null}
+                                {canUpdateMaterials ? (
+                                  <button
+                                    type="button"
+                                    className={styles.materialRenameButton}
+                                    onClick={() =>
+                                      setQuizMaterial({
+                                        id: item.materialId,
+                                        title: item.title,
+                                      })
+                                    }
+                                  >
+                                    测验
+                                  </button>
+                                ) : null}
+                                {canDeleteMaterials ? (
+                                  <button
+                                    type="button"
+                                    className={styles.materialDeleteButton}
+                                    onClick={() => deleteMaterial(item.materialId)}
+                                    disabled={isDeleting || isBatchDeleting}
+                                  >
+                                    {isDeleting ? "删除中" : "删除"}
+                                  </button>
+                                ) : null}
+                              </b>
+                            )}
+                            <div className={styles.materialSub}>
+                              {item.positionIds.join(", ")} · {item.type} ·{" "}
+                              {item.raw.mimeType || "FILE"} · {item.sub}
+                            </div>
                           </div>
+                          <div className={styles.materialCode}>{item.id}</div>
+                          <div className={styles.materialUpdated}>UPD · {item.upd}</div>
+                          <div className={styles.materialSize}>{item.size}</div>
+                          {item.materialId ? (
+                            <Link
+                              href={`/dashboard/training/materials/player?id=${item.materialId}`}
+                              className={styles.materialArrow}
+                            >
+                              播放
+                            </Link>
+                          ) : (
+                            <div className={styles.materialArrow}>播放</div>
+                          )}
                         </div>
-                        <div className={styles.materialCode}>{item.id}</div>
-                        <div className={styles.materialUpdated}>UPD · {item.upd}</div>
-                        <div className={styles.materialSize}>{item.size}</div>
-                        {item.materialId ? (
-                          <Link
-                            href={`/dashboard/training/materials/player?id=${item.materialId}`}
-                            className={styles.materialArrow}
-                          >
-                            播放
-                          </Link>
-                        ) : (
-                          <div className={styles.materialArrow}>播放</div>
-                        )}
-                      </div>
                       );
                     })
                   ) : (

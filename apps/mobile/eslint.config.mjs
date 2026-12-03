@@ -6,9 +6,9 @@ export default [
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
       globals: {
-        __DEV__: "readonly"
-      }
-    }
+        __DEV__: "readonly",
+      },
+    },
   },
   {
     files: ["plugins/**/*.js", "scripts/**/*.js"],
@@ -18,13 +18,13 @@ export default [
         console: "readonly",
         module: "readonly",
         process: "readonly",
-        require: "readonly"
-      }
+        require: "readonly",
+      },
     },
     rules: {
       "@typescript-eslint/no-require-imports": "off",
-      "no-console": "off"
-    }
+      "no-console": "off",
+    },
   },
   {
     files: ["**/*.test.{js,jsx,ts,tsx}"],
@@ -37,11 +37,11 @@ export default [
         it: "readonly",
         jest: "readonly",
         require: "readonly",
-        test: "readonly"
-      }
+        test: "readonly",
+      },
     },
     rules: {
-      "@typescript-eslint/no-require-imports": "off"
-    }
-  }
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
 ];

@@ -83,7 +83,8 @@ export default function TitleSystemDemoPage() {
         <header className={styles.titleHeader}>
           <h1>员工称号展示框</h1>
           <p>
-            称号用于 Profile、成长中心和晋升路线的身份展示；文字来自外部 i18n，SVG 只负责展示框、纹理和图形。
+            称号用于 Profile、成长中心和晋升路线的身份展示；文字来自外部 i18n，SVG
+            只负责展示框、纹理和图形。
           </p>
         </header>
 

@@ -159,9 +159,7 @@ function toBadgeDefinition(badge) {
     rarity: normalizeRarity(badge.rarity),
     level: badge.level ?? undefined,
     requiredTrainingIds: badge.requirements.map((r) => r.title),
-    requiredAssessmentIds: badge.requirements
-      .filter((r) => r.type === "QUIZ")
-      .map((r) => r.title),
+    requiredAssessmentIds: badge.requirements.filter((r) => r.type === "QUIZ").map((r) => r.title),
     requiredScore: badge.requiredScore,
     requiredCompletionRate: badge.requiredCompletionRate,
     i18nKey: badge.name.zh,
@@ -277,10 +275,7 @@ export default function TrainingCertificationsPage() {
     };
   }, []);
 
-  const badges = useMemo(
-    () => (badgesData?.badges ?? []).map(toBadgeDefinition),
-    [badgesData],
-  );
+  const badges = useMemo(() => (badgesData?.badges ?? []).map(toBadgeDefinition), [badgesData]);
   const employeeBadges = useMemo(
     () => (badgesData?.badges ?? []).map(toEmployeeBadge),
     [badgesData],
@@ -310,19 +305,12 @@ export default function TrainingCertificationsPage() {
     setTargetMessage("");
 
     try {
-      const updated = await updateTrainingBadgeRequirements(
-        selectedBadge.code,
-        draftMaterialIds,
-      );
-      setAdminBadges((current) =>
-        current.map((b) => (b.code === updated.code ? updated : b)),
-      );
+      const updated = await updateTrainingBadgeRequirements(selectedBadge.code, draftMaterialIds);
+      setAdminBadges((current) => current.map((b) => (b.code === updated.code ? updated : b)));
       setBadgesData(await fetchTrainingMyBadges());
       setTargetMessage("绑定目标已保存");
     } catch (error) {
-      setTargetMessage(
-        error instanceof Error ? error.message : "绑定目标保存失败",
-      );
+      setTargetMessage(error instanceof Error ? error.message : "绑定目标保存失败");
     } finally {
       setIsSavingTarget(false);
     }
@@ -373,9 +361,7 @@ export default function TrainingCertificationsPage() {
                   <h2 className={styles.sectionTitle}>
                     <span className={styles.sectionCounter}>A</span>
                     <span>徽章绑定目标</span>
-                    <span className={styles.sectionTitleEn}>
-                      Badge Target Map
-                    </span>
+                    <span className={styles.sectionTitleEn}>Badge Target Map</span>
                   </h2>
                 </div>
                 <p>正在加载徽章绑定目标...</p>
@@ -386,9 +372,7 @@ export default function TrainingCertificationsPage() {
                   <h2 className={styles.sectionTitle}>
                     <span className={styles.sectionCounter}>A</span>
                     <span>徽章绑定目标</span>
-                    <span className={styles.sectionTitleEn}>
-                      Badge Target Map
-                    </span>
+                    <span className={styles.sectionTitleEn}>Badge Target Map</span>
                   </h2>
                 </div>
                 <p>{targetErrorMessage}</p>
@@ -399,9 +383,7 @@ export default function TrainingCertificationsPage() {
                   <h2 className={styles.sectionTitle}>
                     <span className={styles.sectionCounter}>A</span>
                     <span>徽章绑定目标</span>
-                    <span className={styles.sectionTitleEn}>
-                      Badge Target Map
-                    </span>
+                    <span className={styles.sectionTitleEn}>Badge Target Map</span>
                   </h2>
                   <button
                     type="button"
@@ -419,9 +401,7 @@ export default function TrainingCertificationsPage() {
                       <span>目标徽章</span>
                       <select
                         value={selectedBadgeCode}
-                        onChange={(e) =>
-                          setSelectedBadgeCode(e.target.value)
-                        }
+                        onChange={(e) => setSelectedBadgeCode(e.target.value)}
                       >
                         {adminBadges.map((b) => (
                           <option key={b.code} value={b.code}>
@@ -453,9 +433,7 @@ export default function TrainingCertificationsPage() {
                   </div>
 
                   <div className={badgeStyles.bindingTargetBox}>
-                    <span className={badgeStyles.bindingFieldLabel}>
-                      绑定培训资料
-                    </span>
+                    <span className={badgeStyles.bindingFieldLabel}>绑定培训资料</span>
                     <div className={badgeStyles.bindingMaterialList}>
                       {materials.map((material) => {
                         const mid = getMaterialId(material);
@@ -466,9 +444,7 @@ export default function TrainingCertificationsPage() {
                           <label
                             key={mid}
                             className={`${badgeStyles.bindingMaterialItem} ${
-                              checked
-                                ? badgeStyles.bindingMaterialItemActive
-                                : ""
+                              checked ? badgeStyles.bindingMaterialItemActive : ""
                             }`}
                           >
                             <input
@@ -480,8 +456,7 @@ export default function TrainingCertificationsPage() {
                             <span>
                               <strong>{getMaterialTitle(material)}</strong>
                               <small>
-                                #{mid} · {material.positionId ?? "-"} ·{" "}
-                                {material.type ?? "-"}
+                                #{mid} · {material.positionId ?? "-"} · {material.type ?? "-"}
                               </small>
                             </span>
                           </label>
@@ -502,9 +477,7 @@ export default function TrainingCertificationsPage() {
                 <h2 className={styles.sectionTitle}>
                   <span className={styles.sectionCounter}>B</span>
                   <span>培训徽章墙</span>
-                  <span className={styles.sectionTitleEn}>
-                    Training Badges
-                  </span>
+                  <span className={styles.sectionTitleEn}>Training Badges</span>
                 </h2>
               </div>
 

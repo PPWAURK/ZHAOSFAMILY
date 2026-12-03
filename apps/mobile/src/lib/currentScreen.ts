@@ -1,5 +1,5 @@
 import { trackMobileScreen } from "@/lib/firebaseAnalytics";
-import { recordMobileModuleOpen } from '@/lib/mobileUsageAnalytics';
+import { recordMobileModuleOpen } from "@/lib/mobileUsageAnalytics";
 
 let currentScreenName = "";
 

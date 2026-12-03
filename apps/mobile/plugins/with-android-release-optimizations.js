@@ -9,9 +9,7 @@ const RELEASE_GRADLE_PROPERTIES = {
 };
 
 function setProperty(properties, key, value) {
-  const existing = properties.find(
-    item => item.type === "property" && item.key === key,
-  );
+  const existing = properties.find((item) => item.type === "property" && item.key === key);
 
   if (existing) {
     existing.value = value;
@@ -22,7 +20,7 @@ function setProperty(properties, key, value) {
 }
 
 function withAndroidReleaseOptimizations(config) {
-  return withGradleProperties(config, config => {
+  return withGradleProperties(config, (config) => {
     for (const [key, value] of Object.entries(RELEASE_GRADLE_PROPERTIES)) {
       setProperty(config.modResults, key, value);
     }

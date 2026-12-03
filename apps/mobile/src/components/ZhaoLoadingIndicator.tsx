@@ -1,12 +1,5 @@
 import { useEffect, useRef } from "react";
-import {
-  Animated,
-  Easing,
-  StyleSheet,
-  Text,
-  View,
-  type ViewStyle,
-} from "react-native";
+import { Animated, Easing, StyleSheet, Text, View, type ViewStyle } from "react-native";
 
 type ZhaoLoadingIndicatorTone = "red" | "light";
 type ZhaoLoadingIndicatorVariant = "inline" | "button" | "overlay";

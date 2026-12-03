@@ -43,9 +43,7 @@ export default function StepSupplier({
               aria-pressed={isActive}
               disabled={disabled}
             >
-              <span className={styles.choiceCardIndex}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
+              <span className={styles.choiceCardIndex}>{String(index + 1).padStart(2, "0")}</span>
               <h3 className={styles.choiceCardTitle}>{supplier.name}</h3>
               <div className={styles.choiceCardMeta}>
                 <span>
@@ -67,9 +65,7 @@ export default function StepSupplier({
       <header className={styles.sectionHeader}>
         <h2 className={styles.sectionHeading}>{step?.title}</h2>
         <p className={styles.sectionHint}>{step?.hint}</p>
-        {disabled ? (
-          <p className={styles.sectionHint}>{copy.editSupplierLocked}</p>
-        ) : null}
+        {disabled ? <p className={styles.sectionHint}>{copy.editSupplierLocked}</p> : null}
       </header>
 
       <p className={styles.listHeading}>{copy.supplierList}</p>

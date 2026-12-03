@@ -30,11 +30,7 @@ function resolveType(type: string): string {
   return type in COURSE_GLYPHS ? type : "OTHER";
 }
 
-export default function CourseCard({
-  course,
-  statusLabel,
-  requiredLabel,
-}: CourseCardProps) {
+export default function CourseCard({ course, statusLabel, requiredLabel }: CourseCardProps) {
   const type = resolveType(course.type);
   const progress = Math.min(100, Math.max(0, course.prog));
 
@@ -46,9 +42,7 @@ export default function CourseCard({
       <div className={`${styles.cover} ${styles[`cover${type}`]}`}>
         <div className={styles.coverTags}>
           <span className={styles.kindTag}>{type}</span>
-          {course.req ? (
-            <span className={styles.requiredTag}>{requiredLabel}</span>
-          ) : null}
+          {course.req ? <span className={styles.requiredTag}>{requiredLabel}</span> : null}
         </div>
         <span className={styles.glyph} aria-hidden="true">
           {COURSE_GLYPHS[type]}

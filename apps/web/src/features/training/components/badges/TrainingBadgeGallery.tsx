@@ -102,7 +102,9 @@ export function TrainingBadgeGallery({
   const visibleBadges = useMemo(
     () =>
       badges
-        .filter((badge) => matchesFilter(activeFilter, badge, getEmployeeBadge(badge.id, employeeBadgeById)))
+        .filter((badge) =>
+          matchesFilter(activeFilter, badge, getEmployeeBadge(badge.id, employeeBadgeById)),
+        )
         .sort((a, b) => {
           const aEmployeeBadge = getEmployeeBadge(a.id, employeeBadgeById);
           const bEmployeeBadge = getEmployeeBadge(b.id, employeeBadgeById);
@@ -137,7 +139,9 @@ export function TrainingBadgeGallery({
         return (
           <section key={track} className={styles.group}>
             <header className={styles.groupHeader}>
-              <h2 className={styles.groupTitle}>{getFilterLabel ? getFilterLabel(track) : track}</h2>
+              <h2 className={styles.groupTitle}>
+                {getFilterLabel ? getFilterLabel(track) : track}
+              </h2>
               <span className={styles.meta}>{trackBadges.length}</span>
             </header>
             <div className={styles.grid}>

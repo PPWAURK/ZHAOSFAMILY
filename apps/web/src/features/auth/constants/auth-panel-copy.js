@@ -130,8 +130,10 @@ export const AUTH_PANEL_COPY = {
 
     ledeLogin: "Use your account to enter the system.",
     ledeRegister: "Leave your name and email, and we will prepare everything for you.",
-    ledeStoreSelection: "After completing the first registration step, choose the store you want to join from the list.",
-    ledeRegisterDetails: "Your store selection has been recorded. You may optionally add your avatar, date of birth and position.",
+    ledeStoreSelection:
+      "After completing the first registration step, choose the store you want to join from the list.",
+    ledeRegisterDetails:
+      "Your store selection has been recorded. You may optionally add your avatar, date of birth and position.",
 
     labelFamilyName: "SURNAME",
     labelGivenName: "GIVEN NAME",
@@ -152,15 +154,51 @@ export const AUTH_PANEL_COPY = {
     avatarRemoveAction: "Remove",
 
     roleOptions: [
-      { value: "holding", label: "ZHAO Groupe", description: "Headquarters management and support" },
-      { value: "regional-manager", label: "Regional manager", description: "Responsible for multi-store support and regional management" },
-      { value: "store-manager", label: "Store manager", description: "Responsible for store operations and shift management" },
-      { value: "front-manager", label: "Front manager", description: "Responsible for the service team and floor rhythm" },
-      { value: "back-manager", label: "Kitchen manager", description: "Responsible for kitchen production and team coordination" },
-      { value: "front-assistant", label: "Front assistant", description: "Supports front-of-house scheduling, service and training" },
-      { value: "back-assistant", label: "Kitchen assistant", description: "Supports kitchen prep, service flow and training" },
-      { value: "front-of-house", label: "Front of house", description: "Service, hosting and store experience" },
-      { value: "back-of-house", label: "Kitchen", description: "Preparation, cooking and kitchen support" },
+      {
+        value: "holding",
+        label: "ZHAO Groupe",
+        description: "Headquarters management and support",
+      },
+      {
+        value: "regional-manager",
+        label: "Regional manager",
+        description: "Responsible for multi-store support and regional management",
+      },
+      {
+        value: "store-manager",
+        label: "Store manager",
+        description: "Responsible for store operations and shift management",
+      },
+      {
+        value: "front-manager",
+        label: "Front manager",
+        description: "Responsible for the service team and floor rhythm",
+      },
+      {
+        value: "back-manager",
+        label: "Kitchen manager",
+        description: "Responsible for kitchen production and team coordination",
+      },
+      {
+        value: "front-assistant",
+        label: "Front assistant",
+        description: "Supports front-of-house scheduling, service and training",
+      },
+      {
+        value: "back-assistant",
+        label: "Kitchen assistant",
+        description: "Supports kitchen prep, service flow and training",
+      },
+      {
+        value: "front-of-house",
+        label: "Front of house",
+        description: "Service, hosting and store experience",
+      },
+      {
+        value: "back-of-house",
+        label: "Kitchen",
+        description: "Preparation, cooking and kitchen support",
+      },
     ],
 
     show: "Show",
@@ -173,8 +211,10 @@ export const AUTH_PANEL_COPY = {
     forgotSuccess: "If the email exists, a reset email will be sent to this address.",
     forgotUnknownError: "Failed to send the reset email. Please try again later.",
 
-    accountPendingError: "Your account is waiting for approval from your store manager. You can sign in after it is approved.",
-    accountRejectedError: "Your account request was rejected. Please contact your store manager or headquarters.",
+    accountPendingError:
+      "Your account is waiting for approval from your store manager. You can sign in after it is approved.",
+    accountRejectedError:
+      "Your account request was rejected. Please contact your store manager or headquarters.",
 
     ctaLogin: "Enter",
     loginSubmitting: "Signing in",
@@ -194,7 +234,8 @@ export const AUTH_PANEL_COPY = {
     storeListAriaLabel: "List of selectable stores",
     storeSelectionError: "Please select a store first.",
     storeLoading: "Loading stores...",
-    storeLoadError: "Failed to load stores. Please check the backend service or database seed data.",
+    storeLoadError:
+      "Failed to load stores. Please check the backend service or database seed data.",
     storeEmpty: "There are no selectable stores in the database yet.",
     storeBack: "Back to profile form",
     storeContinue: "Continue to complete profile",
@@ -204,11 +245,13 @@ export const AUTH_PANEL_COPY = {
 
     detailsBack: "Back to store selection",
     detailsPendingTitle: "Waiting to submit for approval",
-    detailsPendingText: "After submission, your account will enter pending approval status. You can sign in only after your store manager approves it.",
+    detailsPendingText:
+      "After submission, your account will enter pending approval status. You can sign in only after your store manager approves it.",
     detailsSubmitCta: "Create account",
     detailsSubmittingCta: "Creating",
     detailsSuccessTitle: "Submitted for approval",
-    detailsSuccessText: "Your account is now pending approval. Once your store manager approves it, you can return here to sign in.",
+    detailsSuccessText:
+      "Your account is now pending approval. Once your store manager approves it, you can return here to sign in.",
     detailsSuccessCta: "Back to sign in",
     detailsErrorTitle: "Submission failed",
     detailsUnknownError: "Registration failed. Please try again later.",
@@ -218,10 +261,14 @@ export const AUTH_PANEL_COPY = {
       INVALID_CREDENTIALS: "Email or password is incorrect. Please check again.",
       INVALID_EMAIL: "Please enter a valid email address.",
       PASSWORD_TOO_SHORT: "Password must be at least 8 characters.",
-      EMAIL_ALREADY_REGISTERED: "This email is already registered. Please sign in directly or use another email.",
-      ACCOUNT_PENDING_APPROVAL: "Your account is waiting for approval from your store manager. You can sign in after it is approved.",
-      ACCOUNT_REJECTED: "Your account request was rejected. Please contact your store manager or headquarters.",
-      ACCOUNT_NOT_APPROVED: "Your account has not been approved yet. Please contact your store manager.",
+      EMAIL_ALREADY_REGISTERED:
+        "This email is already registered. Please sign in directly or use another email.",
+      ACCOUNT_PENDING_APPROVAL:
+        "Your account is waiting for approval from your store manager. You can sign in after it is approved.",
+      ACCOUNT_REJECTED:
+        "Your account request was rejected. Please contact your store manager or headquarters.",
+      ACCOUNT_NOT_APPROVED:
+        "Your account has not been approved yet. Please contact your store manager.",
       TERMS_NOT_ACCEPTED: "Please accept the terms before submitting.",
       RESTAURANT_REQUIRED: "Please select the store you want to join.",
       INVALID_BIRTHDAY: "The birthday format is incorrect. Please select it again.",
@@ -234,7 +281,8 @@ export const AUTH_PANEL_COPY = {
       ACCESS_TOKEN_REQUIRED: "Your session has expired. Please sign in again.",
       HTTP_400: "The submitted information is invalid. Please check and try again.",
       HTTP_401: "Email or password is incorrect. Please check again.",
-      HTTP_409: "This information already exists. Please check the email or contact an administrator.",
+      HTTP_409:
+        "This information already exists. Please check the email or contact an administrator.",
       UNKNOWN: "The operation failed. Please try again later.",
     },
   },
@@ -254,12 +302,19 @@ export const AUTH_PANEL_COPY = {
     titleLogin: ["Bon", " retour parmi nous", ".", "Veuillez vous connecter."],
     titleRegister: ["Pas de compte", " partenaire", " ?", "Rejoignez-nous."],
     titleStoreSelection: ["Choisissez votre", " restaurant", ".", "Rejoignez votre équipe !"],
-    titleRegisterDetails: ["Complétez votre", " profil", ".", "Ajoutez les dernières informations."],
+    titleRegisterDetails: [
+      "Complétez votre",
+      " profil",
+      ".",
+      "Ajoutez les dernières informations.",
+    ],
 
     ledeLogin: "Utilisez votre compte pour entrer dans le système.",
     ledeRegister: "Laissez votre nom et votre adresse e-mail, nous préparerons tout pour vous.",
-    ledeStoreSelection: "Après la première étape d'inscription, choisissez dans la liste le restaurant que vous souhaitez rejoindre.",
-    ledeRegisterDetails: "Votre choix de restaurant a été enregistré. Vous pouvez ajouter facultativement votre photo, votre date de naissance et votre poste.",
+    ledeStoreSelection:
+      "Après la première étape d'inscription, choisissez dans la liste le restaurant que vous souhaitez rejoindre.",
+    ledeRegisterDetails:
+      "Votre choix de restaurant a été enregistré. Vous pouvez ajouter facultativement votre photo, votre date de naissance et votre poste.",
 
     labelFamilyName: "NOM",
     labelGivenName: "PRÉNOM",
@@ -281,14 +336,46 @@ export const AUTH_PANEL_COPY = {
 
     roleOptions: [
       { value: "holding", label: "ZHAO Groupe", description: "Gestion et support du siège" },
-      { value: "regional-manager", label: "Responsable régional", description: "Responsable du support multi-restaurants et de la gestion régionale" },
-      { value: "store-manager", label: "Gérant", description: "Responsable de l'exploitation du restaurant et de la gestion des services" },
-      { value: "front-manager", label: "Responsable salle", description: "Responsable de l'équipe de service et du rythme en salle" },
-      { value: "back-manager", label: "Responsable cuisine", description: "Responsable de la production en cuisine et de la coordination de l'équipe" },
-      { value: "front-assistant", label: "Assistant salle", description: "Aide à la planification, au service et à la formation en salle" },
-      { value: "back-assistant", label: "Assistant cuisine", description: "Aide à la préparation, à l'envoi et à la formation en cuisine" },
-      { value: "front-of-house", label: "Salle", description: "Service, accueil et expérience en restaurant" },
-      { value: "back-of-house", label: "Cuisine", description: "Préparation, envoi et soutien en cuisine" },
+      {
+        value: "regional-manager",
+        label: "Responsable régional",
+        description: "Responsable du support multi-restaurants et de la gestion régionale",
+      },
+      {
+        value: "store-manager",
+        label: "Gérant",
+        description: "Responsable de l'exploitation du restaurant et de la gestion des services",
+      },
+      {
+        value: "front-manager",
+        label: "Responsable salle",
+        description: "Responsable de l'équipe de service et du rythme en salle",
+      },
+      {
+        value: "back-manager",
+        label: "Responsable cuisine",
+        description: "Responsable de la production en cuisine et de la coordination de l'équipe",
+      },
+      {
+        value: "front-assistant",
+        label: "Assistant salle",
+        description: "Aide à la planification, au service et à la formation en salle",
+      },
+      {
+        value: "back-assistant",
+        label: "Assistant cuisine",
+        description: "Aide à la préparation, à l'envoi et à la formation en cuisine",
+      },
+      {
+        value: "front-of-house",
+        label: "Salle",
+        description: "Service, accueil et expérience en restaurant",
+      },
+      {
+        value: "back-of-house",
+        label: "Cuisine",
+        description: "Préparation, envoi et soutien en cuisine",
+      },
     ],
 
     show: "Afficher",
@@ -298,11 +385,15 @@ export const AUTH_PANEL_COPY = {
     forgot: "Mot de passe oublié ↗",
     forgotSubmitting: "Envoi...",
     forgotEmailRequired: "Veuillez d'abord saisir votre e-mail.",
-    forgotSuccess: "Si l'e-mail existe, un message de réinitialisation sera envoyé à cette adresse.",
-    forgotUnknownError: "L'envoi de l'e-mail de réinitialisation a échoué. Veuillez réessayer plus tard.",
+    forgotSuccess:
+      "Si l'e-mail existe, un message de réinitialisation sera envoyé à cette adresse.",
+    forgotUnknownError:
+      "L'envoi de l'e-mail de réinitialisation a échoué. Veuillez réessayer plus tard.",
 
-    accountPendingError: "Votre compte attend l'approbation d'un supérieur du restaurant. Vous pourrez vous connecter après validation.",
-    accountRejectedError: "Votre demande de compte a été refusée. Veuillez contacter un supérieur du restaurant ou le siège.",
+    accountPendingError:
+      "Votre compte attend l'approbation d'un supérieur du restaurant. Vous pourrez vous connecter après validation.",
+    accountRejectedError:
+      "Votre demande de compte a été refusée. Veuillez contacter un supérieur du restaurant ou le siège.",
 
     ctaLogin: "Entrer",
     loginSubmitting: "Connexion en cours",
@@ -318,11 +409,13 @@ export const AUTH_PANEL_COPY = {
     estYear: "2011",
 
     storeCollectionEyebrow: "Liste des restaurants La Taverne de ZHAO",
-    storeSelectionHint: "La liste des restaurants est affichée ci-dessous. Cliquez pour sélectionner, puis passez à l'étape suivante.",
+    storeSelectionHint:
+      "La liste des restaurants est affichée ci-dessous. Cliquez pour sélectionner, puis passez à l'étape suivante.",
     storeListAriaLabel: "Liste des restaurants disponibles",
     storeSelectionError: "Veuillez d'abord choisir un restaurant.",
     storeLoading: "Chargement des restaurants...",
-    storeLoadError: "Le chargement des restaurants a échoué. Veuillez vérifier le service backend ou les données seed de la base.",
+    storeLoadError:
+      "Le chargement des restaurants a échoué. Veuillez vérifier le service backend ou les données seed de la base.",
     storeEmpty: "Aucun restaurant disponible dans la base de données pour le moment.",
     storeBack: "Retour au formulaire",
     storeContinue: "Continuer vers les informations complémentaires",
@@ -332,37 +425,49 @@ export const AUTH_PANEL_COPY = {
 
     detailsBack: "Retour au choix du restaurant",
     detailsPendingTitle: "En attente de soumission pour approbation",
-    detailsPendingText: "Après l'envoi, le compte passera en attente d'approbation. Vous pourrez vous connecter uniquement après validation par un supérieur du restaurant.",
+    detailsPendingText:
+      "Après l'envoi, le compte passera en attente d'approbation. Vous pourrez vous connecter uniquement après validation par un supérieur du restaurant.",
     detailsSubmitCta: "Créer le compte",
     detailsSubmittingCta: "Création en cours",
     detailsSuccessTitle: "Soumis pour approbation",
-    detailsSuccessText: "Le compte est maintenant en attente d'approbation. Après validation par un supérieur du restaurant, vous pourrez revenir ici pour vous connecter.",
+    detailsSuccessText:
+      "Le compte est maintenant en attente d'approbation. Après validation par un supérieur du restaurant, vous pourrez revenir ici pour vous connecter.",
     detailsSuccessCta: "Retour à la connexion",
     detailsErrorTitle: "Échec de l'envoi",
     detailsUnknownError: "L'inscription a échoué. Veuillez réessayer plus tard.",
     termsRequiredError: "Veuillez accepter les conditions avant de soumettre.",
 
     authErrors: {
-      INVALID_CREDENTIALS: "L'e-mail ou le mot de passe est incorrect. Veuillez vérifier à nouveau.",
+      INVALID_CREDENTIALS:
+        "L'e-mail ou le mot de passe est incorrect. Veuillez vérifier à nouveau.",
       INVALID_EMAIL: "Veuillez saisir une adresse e-mail valide.",
       PASSWORD_TOO_SHORT: "Le mot de passe doit contenir au moins 8 caractères.",
-      EMAIL_ALREADY_REGISTERED: "Cet e-mail est déjà enregistré. Veuillez vous connecter directement ou utiliser un autre e-mail.",
-      ACCOUNT_PENDING_APPROVAL: "Votre compte attend l'approbation d'un supérieur du restaurant. Vous pourrez vous connecter après validation.",
-      ACCOUNT_REJECTED: "Votre demande de compte a été refusée. Veuillez contacter un supérieur du restaurant ou le siège.",
-      ACCOUNT_NOT_APPROVED: "Votre compte n'a pas encore été approuvé. Veuillez contacter un supérieur du restaurant.",
+      EMAIL_ALREADY_REGISTERED:
+        "Cet e-mail est déjà enregistré. Veuillez vous connecter directement ou utiliser un autre e-mail.",
+      ACCOUNT_PENDING_APPROVAL:
+        "Votre compte attend l'approbation d'un supérieur du restaurant. Vous pourrez vous connecter après validation.",
+      ACCOUNT_REJECTED:
+        "Votre demande de compte a été refusée. Veuillez contacter un supérieur du restaurant ou le siège.",
+      ACCOUNT_NOT_APPROVED:
+        "Votre compte n'a pas encore été approuvé. Veuillez contacter un supérieur du restaurant.",
       TERMS_NOT_ACCEPTED: "Veuillez accepter les conditions avant de soumettre.",
       RESTAURANT_REQUIRED: "Veuillez choisir le restaurant que vous souhaitez rejoindre.",
-      INVALID_BIRTHDAY: "Le format de la date de naissance est incorrect. Veuillez la sélectionner à nouveau.",
+      INVALID_BIRTHDAY:
+        "Le format de la date de naissance est incorrect. Veuillez la sélectionner à nouveau.",
       INVALID_JOB_ROLE: "Le poste sélectionné est invalide. Veuillez choisir à nouveau.",
-      INVALID_PROFILE_PHOTO: "Le format de la photo est invalide. Veuillez importer une autre image.",
-      PROFILE_PHOTO_TOO_LARGE: "Le fichier de la photo est trop volumineux. Veuillez choisir une image plus légère.",
+      INVALID_PROFILE_PHOTO:
+        "Le format de la photo est invalide. Veuillez importer une autre image.",
+      PROFILE_PHOTO_TOO_LARGE:
+        "Le fichier de la photo est trop volumineux. Veuillez choisir une image plus légère.",
       FAILED_TO_READ_AVATAR: "La lecture de la photo a échoué. Veuillez choisir l'image à nouveau.",
-      INVALID_RESET_TOKEN: "Le lien de réinitialisation est invalide ou a expiré. Veuillez faire une nouvelle demande.",
+      INVALID_RESET_TOKEN:
+        "Le lien de réinitialisation est invalide ou a expiré. Veuillez faire une nouvelle demande.",
       INVALID_INVITATION_TOKEN: "Le lien d'invitation est invalide ou a expiré.",
       ACCESS_TOKEN_REQUIRED: "Votre session a expiré. Veuillez vous reconnecter.",
       HTTP_400: "Le contenu soumis est incorrect. Veuillez vérifier puis réessayer.",
       HTTP_401: "L'e-mail ou le mot de passe est incorrect. Veuillez vérifier à nouveau.",
-      HTTP_409: "Ces informations existent déjà. Veuillez vérifier l'e-mail ou contacter un administrateur.",
+      HTTP_409:
+        "Ces informations existent déjà. Veuillez vérifier l'e-mail ou contacter un administrateur.",
       UNKNOWN: "L'opération a échoué. Veuillez réessayer plus tard.",
     },
   },

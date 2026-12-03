@@ -18,9 +18,7 @@ export type UseMediaUrlResult = {
  * Resolves an objectKey to a short-lived presigned URL for rendering media
  * (<img>/<video> src). Returns null while loading or when no key is given.
  */
-export function useMediaUrl(
-  objectKey: string | null | undefined,
-): UseMediaUrlResult {
+export function useMediaUrl(objectKey: string | null | undefined): UseMediaUrlResult {
   const query = useQuery({
     queryKey: ["media-sign", objectKey],
     queryFn: () => fetchSignedMediaUrl(objectKey as string),

@@ -30,14 +30,10 @@ export function updateRecruitmentRequest(
   return recruitmentRequestsApi.update(id, input);
 }
 
-export function deleteRecruitmentRequest(
-  id: number | string,
-): Promise<{ id: number }> {
+export function deleteRecruitmentRequest(id: number | string): Promise<{ id: number }> {
   return recruitmentRequestsApi.delete(id);
 }
 
-export function batchDeleteRecruitmentRequests(
-  ids: number[],
-): Promise<{ deletedCount: number }> {
+export function batchDeleteRecruitmentRequests(ids: number[]): Promise<{ deletedCount: number }> {
   return recruitmentRequestsApi.batchDelete(ids);
 }

@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 
-type AddListenerFn = (
-  callback: (isCaptured: boolean) => void,
-) => { remove: () => void };
+type AddListenerFn = (callback: (isCaptured: boolean) => void) => { remove: () => void };
 
 // ---------------------------------------------------------------------------
 // Lazy-load expo-modules-core – it is only available when the native module
@@ -30,14 +28,13 @@ try {
     EventEmitter?: new (module: unknown) => NativeEventEmitter;
   };
 
-  const rawDetector = modCore.NativeModuleProxy
-    ?.ScreenRecordingDetector as NativeScreenDetector | undefined;
+  const rawDetector = modCore.NativeModuleProxy?.ScreenRecordingDetector as
+    | NativeScreenDetector
+    | undefined;
 
   if (rawDetector) {
     nativeDetector = rawDetector;
-    nativeEmitter = modCore.EventEmitter
-      ? new modCore.EventEmitter(rawDetector)
-      : null;
+    nativeEmitter = modCore.EventEmitter ? new modCore.EventEmitter(rawDetector) : null;
   }
 } catch {
   // Native module not linked – running in Expo Go or pre-build.

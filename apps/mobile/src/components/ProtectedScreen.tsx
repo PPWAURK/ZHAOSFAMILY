@@ -45,11 +45,7 @@ type ProtectedScreenProps = {
  * Both platforms automatically restore the default capture state when this
  * component unmounts.
  */
-export function ProtectedScreen({
-  children,
-  enabled = true,
-  screenName,
-}: ProtectedScreenProps) {
+export function ProtectedScreen({ children, enabled = true, screenName }: ProtectedScreenProps) {
   const [isRecording, setIsRecording] = useState(false);
   const isMountedRef = useRef(true);
 
@@ -65,10 +61,7 @@ export function ProtectedScreen({
         await ScreenCapture.enableAppSwitcherProtectionAsync(0.5);
       } catch (error: unknown) {
         if (__DEV__) {
-          console.warn(
-            "[ProtectedScreen] expo-screen-capture unavailable:",
-            error,
-          );
+          console.warn("[ProtectedScreen] expo-screen-capture unavailable:", error);
         }
       }
     }
@@ -89,20 +82,18 @@ export function ProtectedScreen({
     // Check initial state
     setIsRecording(ScreenRecordingDetector.isCaptured);
 
-    const subscription = ScreenRecordingDetector.addListener(
-      (captured: boolean) => {
-        if (isMountedRef.current) {
-          setIsRecording(captured);
+    const subscription = ScreenRecordingDetector.addListener((captured: boolean) => {
+      if (isMountedRef.current) {
+        setIsRecording(captured);
 
-          if (captured) {
-            reportScreenSecurityEvent("recording", screenName, {
-              platform: Platform.OS,
-              osVersion: Platform.Version,
-            }).catch(() => {});
-          }
+        if (captured) {
+          reportScreenSecurityEvent("recording", screenName, {
+            platform: Platform.OS,
+            osVersion: Platform.Version,
+          }).catch(() => {});
         }
-      },
-    );
+      }
+    });
 
     return () => {
       subscription.remove();
@@ -112,9 +103,7 @@ export function ProtectedScreen({
   return (
     <View style={styles.container}>
       {children}
-      {isRecording ? (
-        <View style={styles.recordingOverlay} pointerEvents="none" />
-      ) : null}
+      {isRecording ? <View style={styles.recordingOverlay} pointerEvents="none" /> : null}
     </View>
   );
 }

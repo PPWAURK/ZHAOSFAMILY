@@ -1,23 +1,13 @@
-export const FONT_SIZE_OPTIONS = Array.from(
-  { length: 11 },
-  (_, index) => 12 + index * 2,
-);
+export const FONT_SIZE_OPTIONS = Array.from({ length: 11 }, (_, index) => 12 + index * 2);
 export const FONT_WEIGHT_OPTIONS = [400, 500, 600, 700];
 
 const ALLOWED_FONT_SIZES = new Set(FONT_SIZE_OPTIONS);
 const ALLOWED_FONT_WEIGHTS = new Set(FONT_WEIGHT_OPTIONS);
 
-export function restoreEditorSelection(
-  editor: HTMLElement,
-  savedRange: Range | null,
-): void {
+export function restoreEditorSelection(editor: HTMLElement, savedRange: Range | null): void {
   const selection = window.getSelection();
 
-  if (
-    !selection ||
-    !savedRange ||
-    !editor.contains(savedRange.commonAncestorContainer)
-  ) {
+  if (!selection || !savedRange || !editor.contains(savedRange.commonAncestorContainer)) {
     editor.focus();
     return;
   }
@@ -36,11 +26,7 @@ export function placeEditorCaretAtEnd(element: HTMLElement): void {
   selection?.addRange(range);
 }
 
-export function applyEditorRangeStyle(
-  range: Range,
-  size: number,
-  weight: number,
-): void {
+export function applyEditorRangeStyle(range: Range, size: number, weight: number): void {
   if (range.collapsed) {
     const span = document.createElement("span");
     span.style.fontSize = `${size}px`;
@@ -71,10 +57,7 @@ export function applyEditorRangeStyle(
 
   if (!(root instanceof window.HTMLElement)) return;
 
-  const walker = document.createTreeWalker(
-    root,
-    window.NodeFilter.SHOW_TEXT,
-  );
+  const walker = document.createTreeWalker(root, window.NodeFilter.SHOW_TEXT);
   const selectedTextNodes: Text[] = [];
   let currentNode = walker.nextNode();
 
@@ -88,9 +71,7 @@ export function applyEditorRangeStyle(
   selectedTextNodes.reverse().forEach((textNode) => {
     const start = textNode === range.startContainer ? range.startOffset : 0;
     const end =
-      textNode === range.endContainer
-        ? range.endOffset
-        : textNode.textContent?.length || 0;
+      textNode === range.endContainer ? range.endOffset : textNode.textContent?.length || 0;
 
     if (start >= end) return;
 
@@ -170,11 +151,7 @@ function serializeStyledSpan(element: HTMLElement, content: string): string {
   const size = Number.parseInt(element.style.fontSize, 10);
   const weight = Number.parseInt(element.style.fontWeight, 10);
 
-  if (
-    !content ||
-    !ALLOWED_FONT_SIZES.has(size) ||
-    !ALLOWED_FONT_WEIGHTS.has(weight)
-  ) {
+  if (!content || !ALLOWED_FONT_SIZES.has(size) || !ALLOWED_FONT_WEIGHTS.has(weight)) {
     return content;
   }
 
@@ -188,9 +165,7 @@ function serializeStyledSpan(element: HTMLElement, content: string): string {
 
 function serializeInlineNode(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) {
-    return (node.textContent || "")
-      .replaceAll("\u00a0", " ")
-      .replaceAll("\u200b", "");
+    return (node.textContent || "").replaceAll("\u00a0", " ").replaceAll("\u200b", "");
   }
 
   if (!(node instanceof HTMLElement)) {
@@ -273,17 +248,11 @@ function serializeBlockNode(node: Node): string {
   return serializeChildren(node).trim();
 }
 
-export function serializeEditorContent(
-  editor: HTMLElement,
-  inlineOnly = false,
-): string {
+export function serializeEditorContent(editor: HTMLElement, inlineOnly = false): string {
   if (inlineOnly) {
     return Array.from(editor.childNodes)
       .map((node, index) => {
-        if (
-          node instanceof HTMLElement &&
-          ["div", "p"].includes(node.tagName.toLowerCase())
-        ) {
+        if (node instanceof HTMLElement && ["div", "p"].includes(node.tagName.toLowerCase())) {
           const content = serializeChildren(node);
           return `${index > 0 ? "\n" : ""}${content}`;
         }

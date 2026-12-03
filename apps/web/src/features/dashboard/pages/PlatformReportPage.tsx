@@ -4,7 +4,11 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
 import Sidebar from "@/features/dashboard/components/Sidebar";
-import { EmployeeUsageTable, NewsReadsTable, StoreUsageTable } from "@/features/dashboard/components/PlatformReportTables";
+import {
+  EmployeeUsageTable,
+  NewsReadsTable,
+  StoreUsageTable,
+} from "@/features/dashboard/components/PlatformReportTables";
 import {
   DASHBOARD_LANGUAGES,
   DASHBOARD_MENU_LABELS,
@@ -48,9 +52,7 @@ function getMonthOptions(language: ReportLanguage): Array<{ value: string; label
 }
 
 function hasHeadquartersRole(jobRole: string | null | undefined): boolean {
-  return `${jobRole || ""}`
-    .split(",")
-    .some((role) => role.trim().toLowerCase() === "holding");
+  return `${jobRole || ""}`.split(",").some((role) => role.trim().toLowerCase() === "holding");
 }
 
 const NEWS_PAGE_SIZE = 50;
@@ -105,14 +107,19 @@ export default function PlatformReportPage() {
   }, [isAuthorized, month]);
 
   const visibleStores = useMemo(
-    () => report?.stores.filter((store) => restaurantId === "all" || String(store.restaurantId) === restaurantId) ?? [],
+    () =>
+      report?.stores.filter(
+        (store) => restaurantId === "all" || String(store.restaurantId) === restaurantId,
+      ) ?? [],
     [report, restaurantId],
   );
   const visibleNews = useMemo(
-    () => report?.newsByStore.filter((row) =>
-      (restaurantId === "all" || String(row.restaurantId) === restaurantId) &&
-      (postId === "all" || String(row.postId) === postId),
-    ) ?? [],
+    () =>
+      report?.newsByStore.filter(
+        (row) =>
+          (restaurantId === "all" || String(row.restaurantId) === restaurantId) &&
+          (postId === "all" || String(row.postId) === postId),
+      ) ?? [],
     [report, restaurantId, postId],
   );
   const selectedStore = useMemo(
@@ -168,12 +175,16 @@ export default function PlatformReportPage() {
             aria-label={menuOpen ? menuLabels.close : menuLabels.open}
           >
             <span className={dashboardStyles.menuToggleIcon} aria-hidden="true">
-              <span /><span /><span />
+              <span />
+              <span />
+              <span />
             </span>
             {menuOpen ? menuLabels.close : menuLabels.open}
           </button>
           <div className={dashboardStyles.topIndex}>
-            <span><span className={dashboardStyles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY</span>
+            <span>
+              <span className={dashboardStyles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY
+            </span>
             <span>REPORT</span>
           </div>
         </div>
@@ -209,9 +220,13 @@ export default function PlatformReportPage() {
                 value={selectedYear}
                 onChange={(event) => handleMonthChange(`${event.target.value}-${selectedMonth}`)}
               >
-                {Array.from({ length: currentYear - 2010 }, (_, index) => currentYear - index).map((year) => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
+                {Array.from({ length: currentYear - 2010 }, (_, index) => currentYear - index).map(
+                  (year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  ),
+                )}
               </select>
             </label>
             <label className={styles.filter}>
@@ -221,7 +236,9 @@ export default function PlatformReportPage() {
                 onChange={(event) => handleMonthChange(`${selectedYear}-${event.target.value}`)}
               >
                 {monthOptions.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
               </select>
             </label>
@@ -233,23 +250,43 @@ export default function PlatformReportPage() {
         {isAuthorized && report && !isLoading ? (
           <>
             <div className={styles.metrics}>
-              <div><span>{copy.currentStaff}</span><strong>{report.summary.approvedUsers}</strong></div>
-              <div><span>{copy.activeUsers}</span><strong>{report.summary.activeUsers}</strong></div>
-              <div><span>{copy.activityRate}</span><strong>{formatReportRate(report.summary.activityRate)}</strong></div>
-              <div><span>{copy.moduleOpens}</span><strong>{report.summary.moduleOpens}</strong></div>
-              <div><span>{copy.readRate}</span><strong>{formatReportRate(report.summary.readRate)}</strong></div>
+              <div>
+                <span>{copy.currentStaff}</span>
+                <strong>{report.summary.approvedUsers}</strong>
+              </div>
+              <div>
+                <span>{copy.activeUsers}</span>
+                <strong>{report.summary.activeUsers}</strong>
+              </div>
+              <div>
+                <span>{copy.activityRate}</span>
+                <strong>{formatReportRate(report.summary.activityRate)}</strong>
+              </div>
+              <div>
+                <span>{copy.moduleOpens}</span>
+                <strong>{report.summary.moduleOpens}</strong>
+              </div>
+              <div>
+                <span>{copy.readRate}</span>
+                <strong>{formatReportRate(report.summary.readRate)}</strong>
+              </div>
             </div>
 
             <div className={styles.filters}>
               <label className={styles.filter}>
                 <span>{copy.establishment}</span>
-                <select value={restaurantId} onChange={(event) => {
-                  setRestaurantId(event.target.value);
-                  setNewsPage(0);
-                }}>
+                <select
+                  value={restaurantId}
+                  onChange={(event) => {
+                    setRestaurantId(event.target.value);
+                    setNewsPage(0);
+                  }}
+                >
                   <option value="all">{copy.allEstablishments}</option>
                   {report.stores.map((store) => (
-                    <option key={store.restaurantId} value={store.restaurantId}>{store.restaurantName}</option>
+                    <option key={store.restaurantId} value={store.restaurantId}>
+                      {store.restaurantName}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -257,7 +294,9 @@ export default function PlatformReportPage() {
 
             <div className={styles.sectionHeading}>
               <h2>{copy.overview}</h2>
-              <button type="button" onClick={handleExportStores}>{copy.exportStores}</button>
+              <button type="button" onClick={handleExportStores}>
+                {copy.exportStores}
+              </button>
             </div>
             <StoreUsageTable
               stores={visibleStores}
@@ -267,34 +306,64 @@ export default function PlatformReportPage() {
             />
 
             <div className={styles.sectionHeading} ref={employeeDetailsRef}>
-              <h2>{copy.employeeDetails}{selectedStore ? ` · ${selectedStore.restaurantName}` : ""}</h2>
+              <h2>
+                {copy.employeeDetails}
+                {selectedStore ? ` · ${selectedStore.restaurantName}` : ""}
+              </h2>
             </div>
             {selectedStore ? (
               <EmployeeUsageTable employees={selectedStore.employeeUsage} lang={lang} copy={copy} />
-            ) : <p>{copy.selectStoreForEmployees}</p>}
+            ) : (
+              <p>{copy.selectStoreForEmployees}</p>
+            )}
 
             <div className={styles.sectionHeading} ref={detailsRef}>
               <h2>{copy.details}</h2>
-              <button type="button" disabled={visibleNews.length === 0} onClick={handleExportNews}>{copy.exportNews}</button>
+              <button type="button" disabled={visibleNews.length === 0} onClick={handleExportNews}>
+                {copy.exportNews}
+              </button>
             </div>
             <label className={styles.filter}>
               <span>{copy.news}</span>
-              <select value={postId} onChange={(event) => {
-                setPostId(event.target.value);
-                setNewsPage(0);
-              }}>
+              <select
+                value={postId}
+                onChange={(event) => {
+                  setPostId(event.target.value);
+                  setNewsPage(0);
+                }}
+              >
                 <option value="all">{copy.allNews}</option>
-                {newsOptions.map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+                {newsOptions.map(([id, title]) => (
+                  <option key={id} value={id}>
+                    {title}
+                  </option>
+                ))}
               </select>
             </label>
-            {visibleNews.length === 0 ? <p>{copy.noNews}</p> : (
+            {visibleNews.length === 0 ? (
+              <p>{copy.noNews}</p>
+            ) : (
               <>
                 <NewsReadsTable rows={displayedNews} lang={lang} copy={copy} />
                 {newsPageCount > 1 ? (
                   <div className={styles.pagination}>
-                    <button type="button" disabled={newsPage === 0} onClick={() => setNewsPage((page) => page - 1)}>{copy.previous}</button>
-                    <span>{copy.page} {newsPage + 1} / {newsPageCount}</span>
-                    <button type="button" disabled={newsPage + 1 >= newsPageCount} onClick={() => setNewsPage((page) => page + 1)}>{copy.next}</button>
+                    <button
+                      type="button"
+                      disabled={newsPage === 0}
+                      onClick={() => setNewsPage((page) => page - 1)}
+                    >
+                      {copy.previous}
+                    </button>
+                    <span>
+                      {copy.page} {newsPage + 1} / {newsPageCount}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={newsPage + 1 >= newsPageCount}
+                      onClick={() => setNewsPage((page) => page + 1)}
+                    >
+                      {copy.next}
+                    </button>
                   </div>
                 ) : null}
               </>

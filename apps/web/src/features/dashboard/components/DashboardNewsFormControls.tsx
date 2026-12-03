@@ -66,13 +66,9 @@ export function DashboardNewsTagInput({
   const matchingSuggestions = suggestions
     .filter((suggestion) => suggestion !== "all")
     .filter((suggestion) => !normalizedTags.has(suggestion.toLowerCase()))
-    .filter(
-      (suggestion) =>
-        !normalizedDraft || suggestion.toLowerCase().includes(normalizedDraft),
-    )
+    .filter((suggestion) => !normalizedDraft || suggestion.toLowerCase().includes(normalizedDraft))
     .slice(0, MAX_TAGS);
-  const shouldShowSuggestions =
-    isSuggestionsOpen && !disabled && matchingSuggestions.length > 0;
+  const shouldShowSuggestions = isSuggestionsOpen && !disabled && matchingSuggestions.length > 0;
 
   function commitTag(candidate: string): void {
     const nextTag = candidate.trim().replace(/^#+/, "");
@@ -104,9 +100,7 @@ export function DashboardNewsTagInput({
     const nextTags = [...tags];
     chunks.slice(0, -1).forEach((candidate) => {
       const nextTag = candidate.trim().replace(/^#+/, "");
-      const isDuplicate = nextTags.some(
-        (tag) => tag.toLowerCase() === nextTag.toLowerCase(),
-      );
+      const isDuplicate = nextTags.some((tag) => tag.toLowerCase() === nextTag.toLowerCase());
 
       if (nextTag && !isDuplicate && nextTags.length < MAX_TAGS) {
         nextTags.push(nextTag);
@@ -117,21 +111,14 @@ export function DashboardNewsTagInput({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    if (
-      (event.key === "ArrowDown" || event.key === "ArrowUp") &&
-      matchingSuggestions.length > 0
-    ) {
+    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && matchingSuggestions.length > 0) {
       event.preventDefault();
       setIsSuggestionsOpen(true);
       setActiveSuggestionIndex((currentIndex) => {
         const direction = event.key === "ArrowDown" ? 1 : -1;
-        const nextIndex =
-          currentIndex < 0 ? 0 : currentIndex + direction;
+        const nextIndex = currentIndex < 0 ? 0 : currentIndex + direction;
 
-        return (
-          (nextIndex + matchingSuggestions.length) %
-          matchingSuggestions.length
-        );
+        return (nextIndex + matchingSuggestions.length) % matchingSuggestions.length;
       });
       return;
     }
@@ -163,9 +150,7 @@ export function DashboardNewsTagInput({
           {tag}
           <button
             type="button"
-            onClick={() =>
-              onChange(tags.filter((currentTag) => currentTag !== tag).join(","))
-            }
+            onClick={() => onChange(tags.filter((currentTag) => currentTag !== tag).join(","))}
             aria-label={`${labels.removeTag} ${tag}`}
             disabled={disabled}
           >

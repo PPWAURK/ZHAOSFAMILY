@@ -5,10 +5,7 @@ import type { AuthLanguage } from "@/features/auth/authCopy";
 import type { TrainingTitle } from "@/features/training/trainingTypes";
 import zhaoSealSource from "../../../assets/title-frames/zhao-seal.png";
 
-const TITLE_FRAME_COLORS: Record<
-  string,
-  { accent: string; background: string; inner: string }
-> = {
+const TITLE_FRAME_COLORS: Record<string, { accent: string; background: string; inner: string }> = {
   red: {
     accent: authControlStyles.colors.red,
     background: "rgba(193, 22, 22, 0.06)",
@@ -70,11 +67,7 @@ export function TrainingTitleFrame({
       <Image source={zhaoSealSource} style={styles.seal} resizeMode="contain" />
       <Text
         numberOfLines={1}
-        style={[
-          styles.text,
-          compact ? styles.textCompact : null,
-          { color: colors.accent },
-        ]}
+        style={[styles.text, compact ? styles.textCompact : null, { color: colors.accent }]}
       >
         {getTitleName(title, language)}
       </Text>
@@ -83,40 +76,42 @@ export function TrainingTitleFrame({
   );
 }
 
-const styles = StyleSheet.create(scaleStyles({
-  frame: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    borderWidth: 2,
-    flexDirection: "row",
-    gap: 8,
-    minHeight: 38,
-    minWidth: 150,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-  },
-  frameCompact: {
-    minHeight: 30,
-    minWidth: 118,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-  },
-  seal: {
-    height: 18,
-    width: 18,
-  },
-  text: {
-    flexShrink: 1,
-    fontFamily: "serif",
-    fontSize: 14,
-    fontWeight: "700",
-    lineHeight: 18,
-    maxWidth: 180,
-    textAlign: "center",
-  },
-  textCompact: {
-    fontSize: 12,
-    lineHeight: 15,
-    maxWidth: 128,
-  },
-}));
+const styles = StyleSheet.create(
+  scaleStyles({
+    frame: {
+      alignItems: "center",
+      alignSelf: "flex-start",
+      borderWidth: 2,
+      flexDirection: "row",
+      gap: 8,
+      minHeight: 38,
+      minWidth: 150,
+      paddingHorizontal: 10,
+      paddingVertical: 7,
+    },
+    frameCompact: {
+      minHeight: 30,
+      minWidth: 118,
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+    },
+    seal: {
+      height: 18,
+      width: 18,
+    },
+    text: {
+      flexShrink: 1,
+      fontFamily: "serif",
+      fontSize: 14,
+      fontWeight: "700",
+      lineHeight: 18,
+      maxWidth: 180,
+      textAlign: "center",
+    },
+    textCompact: {
+      fontSize: 12,
+      lineHeight: 15,
+      maxWidth: 128,
+    },
+  }),
+);

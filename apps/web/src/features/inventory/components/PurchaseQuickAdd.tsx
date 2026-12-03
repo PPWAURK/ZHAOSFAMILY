@@ -30,7 +30,12 @@ export default function PurchaseQuickAdd({ copy, products, onCreated }: Props) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const priceText = total.trim();
-    if (!productId || !date || !/^[1-9]\d*$/.test(quantity.trim()) || (priceText && !PRICE_PATTERN.test(priceText))) {
+    if (
+      !productId ||
+      !date ||
+      !/^[1-9]\d*$/.test(quantity.trim()) ||
+      (priceText && !PRICE_PATTERN.test(priceText))
+    ) {
       setError(t.invalid);
       return;
     }

@@ -327,16 +327,12 @@ export default function OrderStatsPage() {
   // If the selected supplier tab disappears after a refetch, fall back to All.
   const activeSupplierExists =
     activeSupplier === "all" ||
-    sortedSuppliers.some(
-      (supplier) => String(supplier.supplierId) === activeSupplier,
-    );
+    sortedSuppliers.some((supplier) => String(supplier.supplierId) === activeSupplier);
   const effectiveSupplier = activeSupplierExists ? activeSupplier : "all";
   const visibleSuppliers =
     effectiveSupplier === "all"
       ? sortedSuppliers
-      : sortedSuppliers.filter(
-          (supplier) => String(supplier.supplierId) === effectiveSupplier,
-        );
+      : sortedSuppliers.filter((supplier) => String(supplier.supplierId) === effectiveSupplier);
 
   function applyRange() {
     setAppliedRange({ from, to });
@@ -362,10 +358,7 @@ export default function OrderStatsPage() {
     const scope =
       effectiveSupplier === "all"
         ? "all-suppliers"
-        : (visibleSuppliers[0]?.supplierName || "supplier").replace(
-            /[^\p{L}\p{N}_-]+/gu,
-            "-",
-          );
+        : (visibleSuppliers[0]?.supplierName || "supplier").replace(/[^\p{L}\p{N}_-]+/gu, "-");
     link.href = url;
     link.download = `order-stats_${scope}_${range}.csv`;
     link.click();
@@ -513,21 +506,15 @@ export default function OrderStatsPage() {
 
         <div className={styles.metrics}>
           <div className={styles.metric}>
-            <p className={styles.metricValue}>
-              {formatNumber(stats?.totalProducts)}
-            </p>
+            <p className={styles.metricValue}>{formatNumber(stats?.totalProducts)}</p>
             <p className={styles.metricLabel}>{t.cardProducts}</p>
           </div>
           <div className={styles.metric}>
-            <p className={styles.metricValue}>
-              {formatNumber(stats?.totalQuantity)}
-            </p>
+            <p className={styles.metricValue}>{formatNumber(stats?.totalQuantity)}</p>
             <p className={styles.metricLabel}>{t.cardQuantity}</p>
           </div>
           <div className={styles.metric}>
-            <p className={styles.metricValue}>
-              {formatAmount(stats?.totalAmount)}
-            </p>
+            <p className={styles.metricValue}>{formatAmount(stats?.totalAmount)}</p>
             <p className={styles.metricLabel}>{t.cardAmount}</p>
           </div>
         </div>
@@ -556,9 +543,7 @@ export default function OrderStatsPage() {
                     onClick={() => setActiveSupplier(key)}
                   >
                     {supplier.supplierName}
-                    <span className={styles.tabAmount}>
-                      {formatAmount(supplier.totalAmount)}
-                    </span>
+                    <span className={styles.tabAmount}>{formatAmount(supplier.totalAmount)}</span>
                   </button>
                 );
               })}
@@ -610,32 +595,20 @@ export default function OrderStatsPage() {
                   <div key={item.productId} className={styles.row}>
                     <span className={styles.rank}>{index + 1}</span>
                     <span className={styles.product}>
-                      <strong>
-                        {item.nameZh || item.nameFr || item.productId}
-                      </strong>
+                      <strong>{item.nameZh || item.nameFr || item.productId}</strong>
                       {item.nameFr && item.nameFr !== item.nameZh ? (
                         <small>{item.nameFr}</small>
                       ) : null}
                     </span>
                     <span>
-                      {item.category ? (
-                        <em className={styles.chip}>{item.category}</em>
-                      ) : (
-                        "-"
-                      )}
+                      {item.category ? <em className={styles.chip}>{item.category}</em> : "-"}
                     </span>
                     <span className={styles.num}>
                       {formatNumber(item.totalQuantity)}
-                      {item.unit ? (
-                        <em className={styles.unit}> {item.unit}</em>
-                      ) : null}
+                      {item.unit ? <em className={styles.unit}> {item.unit}</em> : null}
                     </span>
-                    <span className={styles.num}>
-                      {formatNumber(item.orderLineCount)}
-                    </span>
-                    <span className={styles.amount}>
-                      {formatAmount(item.totalAmount)}
-                    </span>
+                    <span className={styles.num}>{formatNumber(item.orderLineCount)}</span>
+                    <span className={styles.amount}>{formatAmount(item.totalAmount)}</span>
                   </div>
                 ))}
               </div>

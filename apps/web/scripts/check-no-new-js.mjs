@@ -51,6 +51,4 @@ if (total > BASELINE) {
   process.exit(1);
 }
 
-console.log(
-  `✓ JS→TS ratchet: ${total}/${BASELINE} .js/.jsx files (not increasing).`,
-);
+console.log(`✓ JS→TS ratchet: ${total}/${BASELINE} .js/.jsx files (not increasing).`);

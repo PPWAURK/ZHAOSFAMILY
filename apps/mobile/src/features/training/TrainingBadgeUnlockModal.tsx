@@ -20,10 +20,7 @@ function getBadgeName(badge: TrainingBadge, language: AuthLanguage): string {
   return badge.name[language] || badge.name.zh || badge.code;
 }
 
-function getBadgeDescription(
-  badge: TrainingBadge,
-  language: AuthLanguage,
-): string | null {
+function getBadgeDescription(badge: TrainingBadge, language: AuthLanguage): string | null {
   return badge.description[language] || badge.description.zh || null;
 }
 
@@ -56,9 +53,7 @@ export function TrainingBadgeUnlockModal({
               return (
                 <View key={badge.code} style={styles.badgeUnlockItem}>
                   <TrainingBadgeSvg badge={badge} size={104} />
-                  <Text style={styles.badgeUnlockName}>
-                    {getBadgeName(badge, language)}
-                  </Text>
+                  <Text style={styles.badgeUnlockName}>{getBadgeName(badge, language)}</Text>
                   {description ? (
                     <Text style={styles.badgeUnlockDescription}>{description}</Text>
                   ) : null}
@@ -89,7 +84,10 @@ export function TrainingBadgeUnlockModal({
                       {areDetailsVisible ? (
                         <View style={styles.badgeUnlockRequirements}>
                           {badge.requirements.map((requirement) => (
-                            <Text key={requirement.materialId} style={styles.badgeUnlockRequirement}>
+                            <Text
+                              key={requirement.materialId}
+                              style={styles.badgeUnlockRequirement}
+                            >
                               {requirement.title}
                             </Text>
                           ))}

@@ -7,10 +7,7 @@ function sanitizeCacheSegment(value: number | string): string {
   return String(value).replace(/[^a-zA-Z0-9_-]+/g, "-");
 }
 
-export function buildUserMediaCacheKey(
-  userId: number | string,
-  stableResourceId: string,
-): string {
+export function buildUserMediaCacheKey(userId: number | string, stableResourceId: string): string {
   return `${sanitizeCacheSegment(userId)}:${stableResourceId}`;
 }
 

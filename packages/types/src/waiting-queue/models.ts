@@ -1,8 +1,4 @@
-export const WAITING_QUEUE_STATUSES = [
-  "waiting",
-  "seated",
-  "cancelled",
-] as const;
+export const WAITING_QUEUE_STATUSES = ["waiting", "seated", "cancelled"] as const;
 
 export type WaitingQueueStatus = (typeof WAITING_QUEUE_STATUSES)[number];
 

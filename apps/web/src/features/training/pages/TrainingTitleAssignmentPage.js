@@ -217,8 +217,7 @@ function getTitleName(title, lang) {
 
 function getFrameOption(frameStyle) {
   return (
-    TITLE_FRAME_OPTIONS.find((option) => option.value === frameStyle) ||
-    TITLE_FRAME_OPTIONS[0]
+    TITLE_FRAME_OPTIONS.find((option) => option.value === frameStyle) || TITLE_FRAME_OPTIONS[0]
   );
 }
 
@@ -235,12 +234,7 @@ function getTitleFrameClass(styles, frameStyle) {
 }
 
 function getRecipientSearchText(recipient) {
-  return [
-    recipient.name,
-    recipient.email,
-    recipient.jobRole,
-    recipient.restaurant?.name,
-  ]
+  return [recipient.name, recipient.email, recipient.jobRole, recipient.restaurant?.name]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -343,9 +337,7 @@ export default function TrainingTitleAssignmentPage() {
 
     if (!query) return recipients;
 
-    return recipients.filter((recipient) =>
-      getRecipientSearchText(recipient).includes(query),
-    );
+    return recipients.filter((recipient) => getRecipientSearchText(recipient).includes(query));
   }, [recipients, searchQuery]);
 
   async function refreshRecipients() {
@@ -432,9 +424,7 @@ export default function TrainingTitleAssignmentPage() {
                   <span className={styles.stepBadge}>{t.page.stepLabel}</span>
                   <span>{t.page.stepDetail}</span>
                 </p>
-                <p className={styles.permissionBoundaryNote}>
-                  {t.page.boundaryNote}
-                </p>
+                <p className={styles.permissionBoundaryNote}>{t.page.boundaryNote}</p>
                 {errorMessage ? (
                   <p className={styles.materialLoadError}>{t.page.loadError}</p>
                 ) : null}
@@ -450,25 +440,19 @@ export default function TrainingTitleAssignmentPage() {
             </section>
 
             {isLoading ? (
-              <section className={styles.materialEmpty}>
-                {t.page.loadingAuth}
-              </section>
+              <section className={styles.materialEmpty}>{t.page.loadingAuth}</section>
             ) : !canAssignTitles ? (
               <section className={styles.permissionDenied}>
                 <h2>{t.page.deniedTitle}</h2>
                 <p>{t.page.deniedDetail}</p>
               </section>
             ) : isLoadingData ? (
-              <section className={styles.materialEmpty}>
-                {t.page.loadingData}
-              </section>
+              <section className={styles.materialEmpty}>{t.page.loadingData}</section>
             ) : (
               <section className={styles.titleAssignmentWrap}>
                 <div className={styles.titleCreatePanel}>
                   <div className={styles.titleCreateHeader}>
-                    <p className={styles.permissionSectionHead}>
-                      {t.page.createHeading}
-                    </p>
+                    <p className={styles.permissionSectionHead}>{t.page.createHeading}</p>
                   </div>
                   <label className={styles.titleAssignmentField}>
                     <span>{t.page.createNameZh}</span>
@@ -495,9 +479,7 @@ export default function TrainingTitleAssignmentPage() {
                     <span>{t.page.createFrameStyle}</span>
                     <select
                       value={titleForm.frameStyle}
-                      onChange={(event) =>
-                        updateTitleForm("frameStyle", event.target.value)
-                      }
+                      onChange={(event) => updateTitleForm("frameStyle", event.target.value)}
                     >
                       {TITLE_FRAME_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -523,9 +505,7 @@ export default function TrainingTitleAssignmentPage() {
                 </div>
 
                 {titles.length === 0 ? (
-                  <section className={styles.materialEmpty}>
-                    {t.page.emptyTitles}
-                  </section>
+                  <section className={styles.materialEmpty}>{t.page.emptyTitles}</section>
                 ) : null}
 
                 <div className={styles.titleAssignmentToolbar}>
@@ -650,12 +630,7 @@ export default function TrainingTitleAssignmentPage() {
                                               className={styles.titleAssignmentChip}
                                               disabled={savingKey === revokeKey}
                                               onClick={() =>
-                                                handleRevoke(
-                                                  recipient,
-                                                  title.code,
-                                                  t,
-                                                  lang,
-                                                )
+                                                handleRevoke(recipient, title.code, t, lang)
                                               }
                                             >
                                               <span
@@ -682,18 +657,10 @@ export default function TrainingTitleAssignmentPage() {
                                     <button
                                       type="button"
                                       className={styles.permissionSaveButton}
-                                      disabled={
-                                        !selectedTitleCode ||
-                                        savingKey === actionSavingKey
-                                      }
+                                      disabled={!selectedTitleCode || savingKey === actionSavingKey}
                                       onClick={() =>
                                         hasSelectedTitle
-                                          ? handleRevoke(
-                                              recipient,
-                                              selectedTitleCode,
-                                              t,
-                                              lang,
-                                            )
+                                          ? handleRevoke(recipient, selectedTitleCode, t, lang)
                                           : handleAssign(recipient, t, lang)
                                       }
                                     >
@@ -709,9 +676,7 @@ export default function TrainingTitleAssignmentPage() {
                     </div>
                   </>
                 ) : (
-                  <section className={styles.materialEmpty}>
-                    {t.page.emptyUsers}
-                  </section>
+                  <section className={styles.materialEmpty}>{t.page.emptyUsers}</section>
                 )}
               </section>
             )}

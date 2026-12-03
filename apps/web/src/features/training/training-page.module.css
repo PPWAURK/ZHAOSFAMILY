@@ -2527,8 +2527,8 @@
   }
 
   .pageHeaderCard,
-.onboardingBanner,
-.positionManageForm {
+  .onboardingBanner,
+  .positionManageForm {
     grid-template-columns: 1fr;
   }
 

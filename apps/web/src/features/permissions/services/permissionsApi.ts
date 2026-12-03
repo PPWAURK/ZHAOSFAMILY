@@ -43,12 +43,9 @@ export async function updatePermissionUserRoles(
   id: number | string,
   roleNames: string[],
 ): Promise<PermissionUser> {
-  return apiClient.patch<PermissionUser>(
-    `/permissions/users/${encodeURIComponent(id)}/roles`,
-    {
-      roleNames,
-    },
-  );
+  return apiClient.patch<PermissionUser>(`/permissions/users/${encodeURIComponent(id)}/roles`, {
+    roleNames,
+  });
 }
 
 export async function updatePermissionUserManagedRestaurants(
@@ -67,20 +64,13 @@ export async function updatePermissionUserJobRole(
   id: number | string,
   jobRole: string,
 ): Promise<PermissionUser> {
-  return apiClient.patch<PermissionUser>(
-    `/permissions/users/${encodeURIComponent(id)}/job-role`,
-    {
-      jobRole,
-    },
-  );
+  return apiClient.patch<PermissionUser>(`/permissions/users/${encodeURIComponent(id)}/job-role`, {
+    jobRole,
+  });
 }
 
-export async function removePermissionUser(
-  id: number | string,
-): Promise<{ message: string }> {
-  return apiClient.delete<{ message: string }>(
-    `/permissions/users/${encodeURIComponent(id)}`,
-  );
+export async function removePermissionUser(id: number | string): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>(`/permissions/users/${encodeURIComponent(id)}`);
 }
 
 export async function updatePermissionUserApproval(
@@ -91,11 +81,8 @@ export async function updatePermissionUserApproval(
     jobRole?: string;
   } = {},
 ): Promise<PermissionUser | { message: "EMPLOYEE_DELETED" }> {
-  return apiClient.patch<PermissionUser>(
-    `/permissions/users/${encodeURIComponent(id)}/approval`,
-    {
-      accountStatus,
-      ...options,
-    },
-  );
+  return apiClient.patch<PermissionUser>(`/permissions/users/${encodeURIComponent(id)}/approval`, {
+    accountStatus,
+    ...options,
+  });
 }

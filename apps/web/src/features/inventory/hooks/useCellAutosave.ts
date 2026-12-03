@@ -34,10 +34,7 @@ export function useCellAutosave({ supplierId, ...callbacks }: Options) {
     };
   }, [saveQueue]);
 
-  const queue = useCallback(
-    (input: WithdrawalCellInput) => saveQueue.queue(input),
-    [saveQueue],
-  );
+  const queue = useCallback((input: WithdrawalCellInput) => saveQueue.queue(input), [saveQueue]);
 
   return { queue, statuses };
 }

@@ -14,11 +14,7 @@ type OrderStepperProps = {
   onJump?: (index: number) => void;
 };
 
-export default function OrderStepper({
-  steps,
-  currentIndex,
-  onJump,
-}: OrderStepperProps) {
+export default function OrderStepper({ steps, currentIndex, onJump }: OrderStepperProps) {
   return (
     <nav
       className={styles.stepper}

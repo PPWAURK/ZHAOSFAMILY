@@ -16,7 +16,7 @@ const sharedGlobals = {
   module: "readonly",
   process: "readonly",
   setTimeout: "readonly",
-  clearTimeout: "readonly"
+  clearTimeout: "readonly",
 };
 
 const browserGlobals = {
@@ -26,13 +26,13 @@ const browserGlobals = {
   navigator: "readonly",
   performance: "readonly",
   ResizeObserver: "readonly",
-  window: "readonly"
+  window: "readonly",
 };
 
 const commonJsGlobals = {
   __dirname: "readonly",
   module: "readonly",
-  require: "readonly"
+  require: "readonly",
 };
 
 export default [
@@ -46,8 +46,8 @@ export default [
       "**/dist/**",
       "**/node_modules/**",
       "**/out/**",
-      "**/*.tsbuildinfo"
-    ]
+      "**/*.tsbuildinfo",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -60,43 +60,43 @@ export default [
       globals: sharedGlobals,
       parserOptions: {
         ecmaFeatures: {
-          jsx: true
-        }
-      }
+          jsx: true,
+        },
+      },
     },
     rules: {
-      "eqeqeq": ["error", "always"],
-      "no-console": ["warn", { "allow": ["warn", "error"] }],
+      eqeqeq: ["error", "always"],
+      "no-console": ["warn", { allow: ["warn", "error"] }],
       "no-debugger": "error",
       "no-var": "error",
-      "prefer-const": "error"
-    }
+      "prefer-const": "error",
+    },
   },
   {
     files: ["apps/web/**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
-      globals: browserGlobals
-    }
+      globals: browserGlobals,
+    },
   },
   {
     files: [
       "**/*.config.js",
       "apps/backend/prisma/**/*.js",
       "apps/mobile/metro.config.js",
-      "apps/mobile/tailwind.config.js"
+      "apps/mobile/tailwind.config.js",
     ],
     languageOptions: {
       sourceType: "commonjs",
-      globals: commonJsGlobals
+      globals: commonJsGlobals,
     },
     rules: {
-      "@typescript-eslint/no-require-imports": "off"
-    }
+      "@typescript-eslint/no-require-imports": "off",
+    },
   },
   {
     files: ["**/*.{ts,tsx}"],
     rules: {
-      "@typescript-eslint/no-explicit-any": "warn"
-    }
-  }
+      "@typescript-eslint/no-explicit-any": "warn",
+    },
+  },
 ];

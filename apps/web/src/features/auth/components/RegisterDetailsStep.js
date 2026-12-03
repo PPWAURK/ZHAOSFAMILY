@@ -71,9 +71,7 @@ export default function RegisterDetailsStep({
     : submitError
       ? t.detailsErrorTitle
       : t.detailsPendingTitle;
-  const panelText = isSubmitSuccessful
-    ? t.detailsSuccessText
-    : submitError || t.detailsPendingText;
+  const panelText = isSubmitSuccessful ? t.detailsSuccessText : submitError || t.detailsPendingText;
   const primaryLabel = isSubmitSuccessful
     ? t.detailsSuccessCta
     : isSubmitting
@@ -143,7 +141,11 @@ export default function RegisterDetailsStep({
                   onChange={(event) => onChangeAvatar(event.target.files?.[0] ?? null)}
                 />
                 <div className={styles.avatarActionRow}>
-                  <label className={styles.fileTrigger} htmlFor="f-avatar" aria-disabled={isFormDisabled}>
+                  <label
+                    className={styles.fileTrigger}
+                    htmlFor="f-avatar"
+                    aria-disabled={isFormDisabled}
+                  >
                     {t.avatarUploadAction}
                   </label>
                   {extraDetails.avatarFile ? (
@@ -157,9 +159,7 @@ export default function RegisterDetailsStep({
                     </button>
                   ) : null}
                 </div>
-                <p className={styles.fieldHint}>
-                  {extraDetails.avatarFile?.name || t.avatarHint}
-                </p>
+                <p className={styles.fieldHint}>{extraDetails.avatarFile?.name || t.avatarHint}</p>
               </div>
             </div>
           </div>
@@ -169,19 +169,13 @@ export default function RegisterDetailsStep({
       <div className={styles.field}>
         <div className={styles.fieldCol}>
           <span className={styles.fieldLabel}>{t.labelJobRole}</span>
-          <div
-            className={styles.roleGroupStack}
-            role="group"
-            aria-label={t.labelJobRole}
-          >
+          <div className={styles.roleGroupStack} role="group" aria-label={t.labelJobRole}>
             {jobRoleGroups.map((group) => (
               <div className={styles.roleGroup} key={group.id}>
                 <span className={styles.roleGroupLabel}>{group.label}</span>
                 <div className={styles.roleOptionGrid}>
                   {group.options.map((roleOption) => {
-                    const isSelected = (extraDetails.roles || []).includes(
-                      roleOption.value,
-                    );
+                    const isSelected = (extraDetails.roles || []).includes(roleOption.value);
 
                     return (
                       <button
@@ -195,9 +189,7 @@ export default function RegisterDetailsStep({
                         }`}
                         onClick={() => onToggleRole(roleOption.value)}
                       >
-                        <span className={styles.roleOptionLabel}>
-                          {roleOption.label}
-                        </span>
+                        <span className={styles.roleOptionLabel}>{roleOption.label}</span>
                       </button>
                     );
                   })}

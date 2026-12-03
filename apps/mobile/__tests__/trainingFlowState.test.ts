@@ -67,11 +67,7 @@ describe("buildTrainingGuidedFlow", () => {
 
     expect(flow.stage).toBe("intro");
     expect(flow.currentMaterial?.id).toBe(1);
-    expect(flow.requiredStates.map((state) => state.isLocked)).toEqual([
-      false,
-      false,
-      false,
-    ]);
+    expect(flow.requiredStates.map((state) => state.isLocked)).toEqual([false, false, false]);
   });
 
   it("returns learning with every required step unlocked for self-paced study", () => {
@@ -101,11 +97,13 @@ describe("buildTrainingGuidedFlow", () => {
 
     expect(flow.stage).toBe("learning");
     expect(flow.currentMaterial?.id).toBe(2);
-    expect(flow.requiredStates.map((state) => ({
-      id: state.materialId,
-      current: state.isCurrent,
-      locked: state.isLocked,
-    }))).toEqual([
+    expect(
+      flow.requiredStates.map((state) => ({
+        id: state.materialId,
+        current: state.isCurrent,
+        locked: state.isLocked,
+      })),
+    ).toEqual([
       { id: 1, current: false, locked: false },
       { id: 2, current: true, locked: false },
       { id: 3, current: false, locked: false },
@@ -199,10 +197,7 @@ describe("groupRequiredMaterialsByPosition", () => {
 
   it("skips materials without a matching flow state", () => {
     const plan = buildPlan({
-      required: [
-        buildMaterial(1, { positionId: "FOH" }),
-        buildMaterial(2, { positionId: "BOH" }),
-      ],
+      required: [buildMaterial(1, { positionId: "FOH" }), buildMaterial(2, { positionId: "BOH" })],
       summary: {
         requiredTotal: 2,
         requiredCompleted: 0,

@@ -118,9 +118,7 @@ export default function StoreTiltCard({
           <span className={styles.storeCardBottom}>
             <span className={styles.storeCardFootMeta}>{store.storeCode}</span>
             <span className={styles.storeCardPickGroup}>
-              <span className={styles.storeCardPick}>
-                {isSelected ? selectedLabel : pickLabel}
-              </span>
+              <span className={styles.storeCardPick}>{isSelected ? selectedLabel : pickLabel}</span>
             </span>
           </span>
         </span>

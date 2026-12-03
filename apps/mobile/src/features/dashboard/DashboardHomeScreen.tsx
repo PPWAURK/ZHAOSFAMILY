@@ -68,14 +68,9 @@ import {
   type NewsPdfPreviewHandle,
 } from "@/features/dashboard/NewsPdfPreviewModal";
 import { DashboardRefreshProvider } from "@/features/dashboard/DashboardRefreshContext";
-import {
-  isPdfAttachment,
-} from "@/features/dashboard/dashboardNewsAttachment";
+import { isPdfAttachment } from "@/features/dashboard/dashboardNewsAttachment";
 import { MandatoryNewsModal } from "@/features/dashboard/MandatoryNewsModal";
-import {
-  NewsReaderModal,
-  type NewsReadStatusState,
-} from "@/features/dashboard/NewsReaderModal";
+import { NewsReaderModal, type NewsReadStatusState } from "@/features/dashboard/NewsReaderModal";
 import { newsReaderStyleDefs } from "@/features/dashboard/newsReaderStyleDefs";
 import {
   resolveNewsDeskCategory,
@@ -280,7 +275,11 @@ function retainRecentDashboardEntries(
   const targetCount = Math.max(MAX_MOUNTED_ENTRIES - 1, pinnedEntries.size);
   const retainedEntries = new Set(pinnedEntries);
 
-  for (let index = recency.length - 1; index >= 0 && retainedEntries.size < targetCount; index -= 1) {
+  for (
+    let index = recency.length - 1;
+    index >= 0 && retainedEntries.size < targetCount;
+    index -= 1
+  ) {
     retainedEntries.add(recency[index]);
   }
 
@@ -320,9 +319,7 @@ export function DashboardHomeScreen({
   const isQueryCacheRestoring = useIsRestoring();
   const network = useNetInfo();
   const isOffline =
-    isOfflineSession ||
-    network.isConnected === false ||
-    network.isInternetReachable === false;
+    isOfflineSession || network.isConnected === false || network.isInternetReachable === false;
   const copy = DASHBOARD_COPY[language];
   const orderCopy = ORDER_COPY[language];
   const isSplashComplete = useSplashCompletion();
@@ -562,25 +559,19 @@ export function DashboardHomeScreen({
   const moreNavLabel = DASHBOARD_PRIMARY_NAV.find((item) => item.id === "more")?.label[language];
   const visiblePrimaryNav = useMemo(
     () =>
-      DASHBOARD_PRIMARY_NAV.filter(
-        (item) =>
-          isOffline
-            ? item.id === "home" || item.id === "more"
-            : canSeeNavEntry(user, item),
+      DASHBOARD_PRIMARY_NAV.filter((item) =>
+        isOffline ? item.id === "home" || item.id === "more" : canSeeNavEntry(user, item),
       ),
     [isOffline, user],
   );
-  const visibleMoreGroups = useMemo(
-    () => {
-      if (isOffline) return [];
+  const visibleMoreGroups = useMemo(() => {
+    if (isOffline) return [];
 
-      return DASHBOARD_MORE_NAV_GROUPS.map((group) => ({
-        ...group,
-        items: group.items.filter((item) => canSeeNavEntry(user, item)),
-      })).filter((group) => group.items.length > 0);
-    },
-    [isOffline, user],
-  );
+    return DASHBOARD_MORE_NAV_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => canSeeNavEntry(user, item)),
+    })).filter((group) => group.items.length > 0);
+  }, [isOffline, user]);
   const visibleNewsPosts = useMemo(
     () =>
       newsPosts
@@ -987,180 +978,184 @@ export function DashboardHomeScreen({
                     isActive={entryId === activeEntry}
                     reduceMotion={reduceMotion}
                   >
-                  {entryId === "orders" ? (
-                    <OrderModuleScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      storeName={
-                        user.store?.name || user.storeName || user.establishment || undefined
-                      }
-                      onProductViewChange={setIsOrderProductView}
-                      onDirtyStateChange={handleOrdersDirtyStateChange}
-                    />
-                  ) : entryId === "stores" ? (
-                    <StoresModuleScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      user={user}
-                      onDirtyStateChange={handleStoresDirtyStateChange}
-                    />
-                  ) : entryId === "store-grade-ranking" ? (
-                    <StoreGradeLeaderboard isActive={entryId === activeEntry} language={language} />
-                  ) : entryId === "profile" ? (
-                    <ProfileScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      user={user}
-                      onDirtyStateChange={handleProfileDirtyStateChange}
-                      onChangeLanguage={onChangeLanguage}
-                      onLogout={onLogout}
-                      onChangePassword={onChangePassword}
-                      onUpdateProfile={onUpdateProfile}
-                      onDeleteAccount={onDeleteAccount}
-                    />
-                  ) : entryId === "invite-partner" ? (
-                    <InvitePartnerScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      user={user}
-                      onDirtyStateChange={handleInvitePartnerDirtyStateChange}
-                    />
-                  ) : entryId === "recruitment-requests" ? (
-                    <RecruitmentModuleScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      onDirtyStateChange={handleRecruitmentDirtyStateChange}
-                    />
-                  ) : entryId === "recipes" ? (
-                    <RecipeModuleScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      user={user}
-                    />
-                  ) : entryId === "case-shares" ? (
-                    <CaseSharesModuleScreen
-                      language={language}
-                      mode="public"
-                      isActive={entryId === activeEntry}
-                      onRegisterPublishAction={handleCaseSharePublishActionChange}
-                      onOpenMyCases={() => navigateToEntry("my-case-shares")}
-                      onDirtyStateChange={handlePublicCasesDirtyStateChange}
-                    />
-                  ) : entryId === "my-case-shares" ? (
-                    <CaseSharesModuleScreen
-                      language={language}
-                      mode="mine"
-                      isActive={entryId === activeEntry}
-                      onRegisterPublishAction={handleCaseSharePublishActionChange}
-                      onOpenMyCases={() => navigateToEntry("my-case-shares")}
-                      onDirtyStateChange={handleMyCasesDirtyStateChange}
-                    />
-                  ) : entryId === "training" ? (
-                    <TrainingModuleScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      user={user}
-                    />
-                  ) : entryId === "training-records" ? (
-                    <TrainingHistoryView
-                      copy={TRAINING_COPY[language]}
-                      isActive={entryId === activeEntry}
-                      language={language}
-                    />
-                  ) : entryId === "online-exams" ? (
-                    <ExamModuleScreen
-                      isActive={entryId === activeEntry}
-                      language={language}
-                      onDirtyStateChange={handleExamsDirtyStateChange}
-                    />
-                  ) : (
-                    <>
-                      <View style={styles.intro}>
-                        <View style={styles.kickerRow}>
-                          <View style={styles.kickerDot} />
-                          <TrackingText color={authControlStyles.colors.red} size={10.5}>
-                            {copy.greetingLabel}
-                          </TrackingText>
-                        </View>
-                        <Text style={styles.title}>
-                          {copy.greetingPrefix}
-                          <Text style={styles.titleEm}>{displayName}</Text>
-                          {copy.greetingSuffix}
-                        </Text>
-                      </View>
-
-                      {shouldWarmAvatarCache && userCard.avatar ? (
-                        <View
-                          accessible={false}
-                          importantForAccessibility="no-hide-descendants"
-                          pointerEvents="none"
-                          style={styles.avatarCacheWarmup}
-                        >
-                          <RemoteImage
-                            cacheKey={`dashboard-user-avatar-${user.id}`}
-                            loadPriority="lazy"
-                            source={{ uri: userCard.avatar }}
-                            style={styles.avatarCacheWarmupImage}
-                          />
-                        </View>
-                      ) : null}
-
-                      {!mandatoryNewsPost ? (
-                        <DashboardNewsBoard
-                          activeCategory={selectedNewsCategory}
-                          activeIndex={newsCarouselIndex}
-                          copy={copy}
-                          error={newsError}
-                          isConfirmingRead={isOffline || readConfirmationState.postId !== ""}
-                          isLoading={isLoadingNews}
-                          posts={newsPosts}
-                          searchTerm={newsSearchTerm}
-                          userId={user.id}
-                          visiblePosts={visibleNewsPosts}
-                          onMove={moveNewsPost}
-                          onConfirmRead={handleConfirmNewsRead}
-                          onOpenPost={handleOpenNewsPost}
-                          onCategoryTargetMeasure={updateOnboardingTarget}
-                          onSearchChange={setNewsSearchTerm}
-                          onSelectCategory={setSelectedNewsCategory}
-                        />
-                      ) : null}
-
-                      <MandatoryNewsModal
-                        confirmMessage={readConfirmationState.message}
-                        copy={copy}
-                        isConfirming={
-                          !!mandatoryNewsPost && readConfirmationState.postId === mandatoryNewsPost.id
+                    {entryId === "orders" ? (
+                      <OrderModuleScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        storeName={
+                          user.store?.name || user.storeName || user.establishment || undefined
                         }
-                        isOffline={isOffline}
-                        post={mandatoryNewsPost}
-                        userId={user.id}
-                        onConfirm={handleConfirmNewsRead}
-                        onOpenAttachment={handleOpenAttachment}
+                        onProductViewChange={setIsOrderProductView}
+                        onDirtyStateChange={handleOrdersDirtyStateChange}
                       />
-
-                      <NewsReaderModal
-                        canViewReadStats={canViewNewsReadStats}
-                        confirmMessage={readConfirmationState.message}
-                        confirmingPostId={readConfirmationState.postId}
-                        copy={copy}
-                        error={readerError}
-                        isLoading={isLoadingSelectedNews}
-                        isOffline={isOffline}
-                        post={selectedNewsPost}
-                        readStatus={readStatusState}
-                        onClose={handleCloseNewsReader}
-                        onConfirm={handleConfirmNewsRead}
-                        onLoadReadStatus={loadNewsReadStatus}
-                        onOpenAttachment={handleOpenAttachment}
+                    ) : entryId === "stores" ? (
+                      <StoresModuleScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        user={user}
+                        onDirtyStateChange={handleStoresDirtyStateChange}
                       />
+                    ) : entryId === "store-grade-ranking" ? (
+                      <StoreGradeLeaderboard
+                        isActive={entryId === activeEntry}
+                        language={language}
+                      />
+                    ) : entryId === "profile" ? (
+                      <ProfileScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        user={user}
+                        onDirtyStateChange={handleProfileDirtyStateChange}
+                        onChangeLanguage={onChangeLanguage}
+                        onLogout={onLogout}
+                        onChangePassword={onChangePassword}
+                        onUpdateProfile={onUpdateProfile}
+                        onDeleteAccount={onDeleteAccount}
+                      />
+                    ) : entryId === "invite-partner" ? (
+                      <InvitePartnerScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        user={user}
+                        onDirtyStateChange={handleInvitePartnerDirtyStateChange}
+                      />
+                    ) : entryId === "recruitment-requests" ? (
+                      <RecruitmentModuleScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        onDirtyStateChange={handleRecruitmentDirtyStateChange}
+                      />
+                    ) : entryId === "recipes" ? (
+                      <RecipeModuleScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        user={user}
+                      />
+                    ) : entryId === "case-shares" ? (
+                      <CaseSharesModuleScreen
+                        language={language}
+                        mode="public"
+                        isActive={entryId === activeEntry}
+                        onRegisterPublishAction={handleCaseSharePublishActionChange}
+                        onOpenMyCases={() => navigateToEntry("my-case-shares")}
+                        onDirtyStateChange={handlePublicCasesDirtyStateChange}
+                      />
+                    ) : entryId === "my-case-shares" ? (
+                      <CaseSharesModuleScreen
+                        language={language}
+                        mode="mine"
+                        isActive={entryId === activeEntry}
+                        onRegisterPublishAction={handleCaseSharePublishActionChange}
+                        onOpenMyCases={() => navigateToEntry("my-case-shares")}
+                        onDirtyStateChange={handleMyCasesDirtyStateChange}
+                      />
+                    ) : entryId === "training" ? (
+                      <TrainingModuleScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        user={user}
+                      />
+                    ) : entryId === "training-records" ? (
+                      <TrainingHistoryView
+                        copy={TRAINING_COPY[language]}
+                        isActive={entryId === activeEntry}
+                        language={language}
+                      />
+                    ) : entryId === "online-exams" ? (
+                      <ExamModuleScreen
+                        isActive={entryId === activeEntry}
+                        language={language}
+                        onDirtyStateChange={handleExamsDirtyStateChange}
+                      />
+                    ) : (
+                      <>
+                        <View style={styles.intro}>
+                          <View style={styles.kickerRow}>
+                            <View style={styles.kickerDot} />
+                            <TrackingText color={authControlStyles.colors.red} size={10.5}>
+                              {copy.greetingLabel}
+                            </TrackingText>
+                          </View>
+                          <Text style={styles.title}>
+                            {copy.greetingPrefix}
+                            <Text style={styles.titleEm}>{displayName}</Text>
+                            {copy.greetingSuffix}
+                          </Text>
+                        </View>
 
-                      <NewsPdfPreviewModal ref={pdfPreviewRef} copy={copy} userId={user.id} />
-                      {actionMessage ? (
-                        <Text style={styles.actionMessage}>{actionMessage}</Text>
-                      ) : null}
-                    </>
-                  )}
+                        {shouldWarmAvatarCache && userCard.avatar ? (
+                          <View
+                            accessible={false}
+                            importantForAccessibility="no-hide-descendants"
+                            pointerEvents="none"
+                            style={styles.avatarCacheWarmup}
+                          >
+                            <RemoteImage
+                              cacheKey={`dashboard-user-avatar-${user.id}`}
+                              loadPriority="lazy"
+                              source={{ uri: userCard.avatar }}
+                              style={styles.avatarCacheWarmupImage}
+                            />
+                          </View>
+                        ) : null}
+
+                        {!mandatoryNewsPost ? (
+                          <DashboardNewsBoard
+                            activeCategory={selectedNewsCategory}
+                            activeIndex={newsCarouselIndex}
+                            copy={copy}
+                            error={newsError}
+                            isConfirmingRead={isOffline || readConfirmationState.postId !== ""}
+                            isLoading={isLoadingNews}
+                            posts={newsPosts}
+                            searchTerm={newsSearchTerm}
+                            userId={user.id}
+                            visiblePosts={visibleNewsPosts}
+                            onMove={moveNewsPost}
+                            onConfirmRead={handleConfirmNewsRead}
+                            onOpenPost={handleOpenNewsPost}
+                            onCategoryTargetMeasure={updateOnboardingTarget}
+                            onSearchChange={setNewsSearchTerm}
+                            onSelectCategory={setSelectedNewsCategory}
+                          />
+                        ) : null}
+
+                        <MandatoryNewsModal
+                          confirmMessage={readConfirmationState.message}
+                          copy={copy}
+                          isConfirming={
+                            !!mandatoryNewsPost &&
+                            readConfirmationState.postId === mandatoryNewsPost.id
+                          }
+                          isOffline={isOffline}
+                          post={mandatoryNewsPost}
+                          userId={user.id}
+                          onConfirm={handleConfirmNewsRead}
+                          onOpenAttachment={handleOpenAttachment}
+                        />
+
+                        <NewsReaderModal
+                          canViewReadStats={canViewNewsReadStats}
+                          confirmMessage={readConfirmationState.message}
+                          confirmingPostId={readConfirmationState.postId}
+                          copy={copy}
+                          error={readerError}
+                          isLoading={isLoadingSelectedNews}
+                          isOffline={isOffline}
+                          post={selectedNewsPost}
+                          readStatus={readStatusState}
+                          onClose={handleCloseNewsReader}
+                          onConfirm={handleConfirmNewsRead}
+                          onLoadReadStatus={loadNewsReadStatus}
+                          onOpenAttachment={handleOpenAttachment}
+                        />
+
+                        <NewsPdfPreviewModal ref={pdfPreviewRef} copy={copy} userId={user.id} />
+                        {actionMessage ? (
+                          <Text style={styles.actionMessage}>{actionMessage}</Text>
+                        ) : null}
+                      </>
+                    )}
                   </DashboardEntryTransition>
                 </View>
               ))}

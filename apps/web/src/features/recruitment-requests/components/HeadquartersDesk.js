@@ -152,9 +152,7 @@ export default function HeadquartersDesk({ lang }) {
       });
       applyUpdatedRequest(updatedRequest);
       toast.success(
-        updatedRequest.isPublished
-          ? t.publication.publishSuccess
-          : t.publication.withdrawSuccess,
+        updatedRequest.isPublished ? t.publication.publishSuccess : t.publication.withdrawSuccess,
       );
     } catch (error) {
       toast.error(resolveErrorMessage(error, t.publication.updateError));
@@ -277,9 +275,7 @@ export default function HeadquartersDesk({ lang }) {
                 </div>
                 <div className={styles.rowActions}>
                   <span className={styles.publicationState}>
-                    {request.isPublished
-                      ? t.publication.published
-                      : t.publication.unpublished}
+                    {request.isPublished ? t.publication.published : t.publication.unpublished}
                   </span>
                   <button
                     type="button"
@@ -299,9 +295,7 @@ export default function HeadquartersDesk({ lang }) {
                     }
                     onClick={() => void handlePublication(request)}
                   >
-                    {request.isPublished
-                      ? t.publication.withdraw
-                      : t.publication.publish}
+                    {request.isPublished ? t.publication.withdraw : t.publication.publish}
                   </button>
                 </div>
               </article>

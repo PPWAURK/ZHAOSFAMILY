@@ -8,9 +8,7 @@ import type { ApiClient } from "../client";
 
 export type WaitingQueueApi = {
   list: (status?: WaitingQueueStatus) => Promise<WaitingQueueEntry[]>;
-  create: (
-    input: CreateWaitingQueueEntryRequest,
-  ) => Promise<WaitingQueueEntry>;
+  create: (input: CreateWaitingQueueEntryRequest) => Promise<WaitingQueueEntry>;
   updateStatus: (
     id: number | string,
     input: UpdateWaitingQueueEntryStatusRequest,
@@ -23,12 +21,8 @@ export function createWaitingQueueApi(apiClient: ApiClient): WaitingQueueApi {
       apiClient.get<WaitingQueueEntry[]>("/waiting-queue", {
         params: status ? { status } : undefined,
       }),
-    create: (input) =>
-      apiClient.post<WaitingQueueEntry>("/waiting-queue", input),
+    create: (input) => apiClient.post<WaitingQueueEntry>("/waiting-queue", input),
     updateStatus: (id, input) =>
-      apiClient.patch<WaitingQueueEntry>(
-        `/waiting-queue/${encodeURIComponent(id)}`,
-        input,
-      ),
+      apiClient.patch<WaitingQueueEntry>(`/waiting-queue/${encodeURIComponent(id)}`, input),
   };
 }

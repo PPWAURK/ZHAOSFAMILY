@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ImgHTMLAttributes,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import { useMediaUrl } from "@/shared/hooks/useMediaUrl";
 
 type MediaImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
@@ -20,12 +14,7 @@ type MediaImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
  * If the browser fails to load it (e.g. the URL expired while the page stayed
  * open), it re-signs once and retries.
  */
-export function MediaImage({
-  objectKey,
-  fallback = null,
-  onError,
-  ...imgProps
-}: MediaImageProps) {
+export function MediaImage({ objectKey, fallback = null, onError, ...imgProps }: MediaImageProps) {
   const { url, refresh } = useMediaUrl(objectKey);
   const retriedRef = useRef(false);
 

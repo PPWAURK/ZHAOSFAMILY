@@ -45,9 +45,7 @@ const HIDDEN_LEGACY_POSITION_CODES = new Set([
   "BACK_RICE",
 ]);
 const SYSTEM_POSITION_CODES = new Set(
-  flattenTrainingPositions(DEFAULT_TRAINING_POSITION_TREE).map(
-    (position) => position.code,
-  ),
+  flattenTrainingPositions(DEFAULT_TRAINING_POSITION_TREE).map((position) => position.code),
 );
 
 const PAGE_COPY = {
@@ -120,15 +118,11 @@ function getManagementPositionGroups(parentPositions) {
 }
 
 function getCustomPositionGroups(parentPositions) {
-  const knownCodes = new Set([
-    ...PRIMARY_POSITION_GROUP_CODES,
-    ...MANAGEMENT_POSITION_GROUP_CODES,
-  ]);
+  const knownCodes = new Set([...PRIMARY_POSITION_GROUP_CODES, ...MANAGEMENT_POSITION_GROUP_CODES]);
 
   return parentPositions.filter(
     (position) =>
-      !knownCodes.has(position.code) &&
-      !HIDDEN_LEGACY_POSITION_CODES.has(position.code),
+      !knownCodes.has(position.code) && !HIDDEN_LEGACY_POSITION_CODES.has(position.code),
   );
 }
 
@@ -214,8 +208,7 @@ function PositionGroup({
   const children = (parent.children || []).filter(
     (position) => !HIDDEN_LEGACY_POSITION_CODES.has(position.code),
   );
-  const canDeleteParent =
-    !SYSTEM_POSITION_CODES.has(parent.code) && children.length === 0;
+  const canDeleteParent = !SYSTEM_POSITION_CODES.has(parent.code) && children.length === 0;
 
   return (
     <article className={styles.positionManageGroup}>
@@ -292,11 +285,7 @@ function PositionGroup({
                     <button
                       type="button"
                       className={styles.positionManageDeleteButton}
-                      disabled={
-                        isSaving ||
-                        deletingCode === position.code ||
-                        !canDeletePosition
-                      }
+                      disabled={isSaving || deletingCode === position.code || !canDeletePosition}
                       onClick={() => onDeletePosition(position)}
                     >
                       {deletingCode === position.code ? "删除中" : "删除"}
@@ -325,9 +314,7 @@ export default function TrainingPositionsPage() {
   const [deletingCode, setDeletingCode] = useState(null);
   const [message, setMessage] = useState("");
 
-  const canManagePositions = user?.permissions?.includes(
-    TRAINING_POSITION_MANAGE_PERMISSION,
-  );
+  const canManagePositions = user?.permissions?.includes(TRAINING_POSITION_MANAGE_PERMISSION);
   const flatPositions = useMemo(() => flattenTrainingPositions(positions), [positions]);
   const parentPositions = flatPositions.filter((position) => position.parentCode === null);
   const visibleFlatPositions = flatPositions.filter(
@@ -364,9 +351,7 @@ export default function TrainingPositionsPage() {
         if (isActive) {
           setPositions(
             mergeDefaultTrainingPositions(
-              nextPositions.length > 0
-                ? nextPositions
-                : DEFAULT_TRAINING_POSITION_TREE,
+              nextPositions.length > 0 ? nextPositions : DEFAULT_TRAINING_POSITION_TREE,
             ),
           );
           setMessage("");

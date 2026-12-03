@@ -24,7 +24,12 @@ const copy = {
 
 const post = {
   id: "1",
-  attachment: { name: "doc.pdf", href: "https://x/doc.pdf", objectKey: "k", mimeType: "application/pdf" },
+  attachment: {
+    name: "doc.pdf",
+    href: "https://x/doc.pdf",
+    objectKey: "k",
+    mimeType: "application/pdf",
+  },
 } as unknown as DashboardNewsPost;
 
 async function mount(): Promise<{

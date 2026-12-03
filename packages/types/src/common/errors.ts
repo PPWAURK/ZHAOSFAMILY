@@ -3,4 +3,3 @@ export type ApiErrorPayload = {
   code?: string;
   [key: string]: unknown;
 };
-

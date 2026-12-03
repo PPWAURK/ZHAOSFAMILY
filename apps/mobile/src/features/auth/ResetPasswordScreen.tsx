@@ -307,119 +307,121 @@ export function ResetPasswordScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create(scaleStyles({
-  backButton: {
-    alignItems: "center",
-    marginTop: 22,
-    minHeight: 36,
-  },
-  backButtonText: {
-    borderBottomColor: authControlStyles.colors.ink,
-    borderBottomWidth: 1,
-    color: authControlStyles.colors.ink,
-    fontFamily: "monospace",
-    fontSize: 12,
-    letterSpacing: 0.6,
-    paddingBottom: 2,
-  },
-  form: {
-    marginTop: 28,
-  },
-  hero: {
-    paddingTop: 44,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  kickerDot: {
-    backgroundColor: authControlStyles.colors.red,
-    height: 6,
-    width: 6,
-  },
-  kickerRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 30,
-  },
-  logo: {
-    borderRadius: 44,
-    height: 88,
-    width: 88,
-  },
-  notice: {
-    color: authControlStyles.colors.ink40,
-    fontFamily: "serif",
-    fontSize: 13,
-    lineHeight: 20,
-    marginTop: 30,
-  },
-  safeArea: {
-    backgroundColor: authControlStyles.colors.paper,
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  shell: {
-    flexGrow: 1,
-    justifyContent: "space-between",
-    paddingBottom: 32,
-    paddingHorizontal: 24,
-    paddingTop: 32,
-  },
-  strengthBar: {
-    backgroundColor: authControlStyles.colors.ink10,
-    flex: 1,
-    height: 4,
-  },
-  strengthBarActive: {
-    backgroundColor: authControlStyles.colors.red,
-  },
-  strengthLabel: {
-    color: authControlStyles.colors.ink60,
-    fontFamily: "monospace",
-    fontSize: 11,
-    letterSpacing: 0.6,
-    minWidth: 54,
-    textAlign: "right",
-  },
-  strengthRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 18,
-  },
-  strengthTrack: {
-    flex: 1,
-    flexDirection: "row",
-    gap: 6,
-  },
-  subtitle: {
-    color: authControlStyles.colors.ink60,
-    fontFamily: "serif",
-    fontSize: 15,
-    lineHeight: 23,
-    marginTop: 16,
-  },
-  textAction: {
-    borderBottomColor: authControlStyles.colors.ink,
-    borderBottomWidth: 1,
-    color: authControlStyles.colors.ink,
-    fontFamily: "monospace",
-    fontSize: 11,
-    letterSpacing: 0.6,
-    paddingBottom: 1,
-  },
-  title: {
-    color: authControlStyles.colors.ink,
-    fontFamily: "serif",
-    fontSize: 46,
-    fontWeight: "500",
-    lineHeight: 50,
-    marginTop: 22,
-  },
-}));
+const styles = StyleSheet.create(
+  scaleStyles({
+    backButton: {
+      alignItems: "center",
+      marginTop: 22,
+      minHeight: 36,
+    },
+    backButtonText: {
+      borderBottomColor: authControlStyles.colors.ink,
+      borderBottomWidth: 1,
+      color: authControlStyles.colors.ink,
+      fontFamily: "monospace",
+      fontSize: 12,
+      letterSpacing: 0.6,
+      paddingBottom: 2,
+    },
+    form: {
+      marginTop: 28,
+    },
+    hero: {
+      paddingTop: 44,
+    },
+    keyboardView: {
+      flex: 1,
+    },
+    kickerDot: {
+      backgroundColor: authControlStyles.colors.red,
+      height: 6,
+      width: 6,
+    },
+    kickerRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 10,
+      marginTop: 30,
+    },
+    logo: {
+      borderRadius: 44,
+      height: 88,
+      width: 88,
+    },
+    notice: {
+      color: authControlStyles.colors.ink40,
+      fontFamily: "serif",
+      fontSize: 13,
+      lineHeight: 20,
+      marginTop: 30,
+    },
+    safeArea: {
+      backgroundColor: authControlStyles.colors.paper,
+      flex: 1,
+    },
+    scrollContent: {
+      flexGrow: 1,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    shell: {
+      flexGrow: 1,
+      justifyContent: "space-between",
+      paddingBottom: 32,
+      paddingHorizontal: 24,
+      paddingTop: 32,
+    },
+    strengthBar: {
+      backgroundColor: authControlStyles.colors.ink10,
+      flex: 1,
+      height: 4,
+    },
+    strengthBarActive: {
+      backgroundColor: authControlStyles.colors.red,
+    },
+    strengthLabel: {
+      color: authControlStyles.colors.ink60,
+      fontFamily: "monospace",
+      fontSize: 11,
+      letterSpacing: 0.6,
+      minWidth: 54,
+      textAlign: "right",
+    },
+    strengthRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: 12,
+      marginTop: 18,
+    },
+    strengthTrack: {
+      flex: 1,
+      flexDirection: "row",
+      gap: 6,
+    },
+    subtitle: {
+      color: authControlStyles.colors.ink60,
+      fontFamily: "serif",
+      fontSize: 15,
+      lineHeight: 23,
+      marginTop: 16,
+    },
+    textAction: {
+      borderBottomColor: authControlStyles.colors.ink,
+      borderBottomWidth: 1,
+      color: authControlStyles.colors.ink,
+      fontFamily: "monospace",
+      fontSize: 11,
+      letterSpacing: 0.6,
+      paddingBottom: 1,
+    },
+    title: {
+      color: authControlStyles.colors.ink,
+      fontFamily: "serif",
+      fontSize: 46,
+      fontWeight: "500",
+      lineHeight: 50,
+      marginTop: 22,
+    },
+  }),
+);

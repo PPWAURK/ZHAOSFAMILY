@@ -526,7 +526,9 @@ export function CaseSharesModuleScreen({
       ) : null}
 
       {!isLoading && visibleList.length > 0 ? (
-        <View style={shared.list}>{visibleList.slice(0, visibleListCount).map((item) => renderCard(item, isMineMode))}</View>
+        <View style={shared.list}>
+          {visibleList.slice(0, visibleListCount).map((item) => renderCard(item, isMineMode))}
+        </View>
       ) : null}
 
       {!onRegisterPublishAction ? (

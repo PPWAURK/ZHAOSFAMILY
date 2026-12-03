@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   scaledIcon: {
-    transform: [{ scale: 1.05}],
+    transform: [{ scale: 1.05 }],
   },
   viewport: {
     alignItems: "center",

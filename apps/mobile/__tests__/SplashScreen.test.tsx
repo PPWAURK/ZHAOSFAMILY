@@ -30,9 +30,9 @@ test("renders the reduced-motion splash without native artwork dependencies", as
 });
 
 test("falls back to full motion when accessibility settings cannot be read", async () => {
-  jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockRejectedValue(
-    new Error("Accessibility settings unavailable"),
-  );
+  jest
+    .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
+    .mockRejectedValue(new Error("Accessibility settings unavailable"));
   jest.spyOn(AccessibilityInfo, "addEventListener").mockReturnValue({
     remove: jest.fn(),
   } as never);

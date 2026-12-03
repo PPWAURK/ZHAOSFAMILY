@@ -89,7 +89,7 @@ export default function AccessSettingsPanel({ copy, lang }: Props) {
                     <span className={panel.roleName}>{info?.label ?? role.name}</span>
                     <span className={panel.roleMeta}>
                       {copy.access.roleUsers(role.userCount)}
-                      {info?.description ?? role.description
+                      {(info?.description ?? role.description)
                         ? ` · ${info?.description ?? role.description}`
                         : ""}
                     </span>

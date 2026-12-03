@@ -11,12 +11,7 @@ export const INVENTORY_SUPPLIER_NAMES: Record<number, string> = {
   [ZHAO_BUREAU_SUPPLIER_ID]: "ZHAO Bureau",
   [EMBALLAGE_SUPPLIER_ID]: "Emballage",
 };
-export const INVENTORY_TABS: InventoryTab[] = [
-  "overview",
-  "purchases",
-  "withdrawals",
-  "annual",
-];
+export const INVENTORY_TABS: InventoryTab[] = ["overview", "purchases", "withdrawals", "annual"];
 
 export type InventoryCopy = {
   topStage: string;
@@ -112,7 +107,8 @@ const zh: InventoryCopy = {
     confirm: "确认",
     cancel: "取消",
     countInvalid: "请输入 0 或正整数。",
-    countSaved: (delta) => (delta === 0 ? "数量一致，无需调整。" : `已记录调整 ${delta > 0 ? "+" : ""}${delta}。`),
+    countSaved: (delta) =>
+      delta === 0 ? "数量一致，无需调整。" : `已记录调整 ${delta > 0 ? "+" : ""}${delta}。`,
     hint: "剩余 = 期初 + 进货 − 领用 + 调整。点「盘点」填实际数量，系统自动补差额。",
   },
   purchases: {
@@ -159,7 +155,12 @@ const en: InventoryCopy = {
   back: "Back to dashboard",
   footer: "Since 2011 — ZHAO's Family Holding",
   year: "Year",
-  tabs: { overview: "Overview", purchases: "Purchases", withdrawals: "Monthly withdrawals", annual: "Year summary" },
+  tabs: {
+    overview: "Overview",
+    purchases: "Purchases",
+    withdrawals: "Monthly withdrawals",
+    annual: "Year summary",
+  },
   loading: "Loading…",
   loadError: "Could not load (office inventory permission may be missing).",
   empty: "No data.",
@@ -178,7 +179,10 @@ const en: InventoryCopy = {
     confirm: "Save",
     cancel: "Cancel",
     countInvalid: "Enter 0 or a positive whole number.",
-    countSaved: (delta) => (delta === 0 ? "Matches the system, no adjustment." : `Adjustment of ${delta > 0 ? "+" : ""}${delta} recorded.`),
+    countSaved: (delta) =>
+      delta === 0
+        ? "Matches the system, no adjustment."
+        : `Adjustment of ${delta > 0 ? "+" : ""}${delta} recorded.`,
     hint: "Remaining = opening + purchased − withdrawn + adjustment. Use “Count” to enter a physical count; the difference is booked automatically.",
   },
   purchases: {
@@ -225,7 +229,12 @@ const fr: InventoryCopy = {
   back: "Retour au tableau de bord",
   footer: "Since 2011 — ZHAO's Family Holding",
   year: "Année",
-  tabs: { overview: "Vue d'ensemble", purchases: "Achats", withdrawals: "Sorties mensuelles", annual: "Résumé de l'année" },
+  tabs: {
+    overview: "Vue d'ensemble",
+    purchases: "Achats",
+    withdrawals: "Sorties mensuelles",
+    annual: "Résumé de l'année",
+  },
   loading: "Chargement…",
   loadError: "Chargement impossible (droit stock bureau manquant ?).",
   empty: "Aucune donnée.",
@@ -244,7 +253,10 @@ const fr: InventoryCopy = {
     confirm: "Valider",
     cancel: "Annuler",
     countInvalid: "Saisissez 0 ou un entier positif.",
-    countSaved: (delta) => (delta === 0 ? "Conforme, aucun ajustement." : `Ajustement de ${delta > 0 ? "+" : ""}${delta} enregistré.`),
+    countSaved: (delta) =>
+      delta === 0
+        ? "Conforme, aucun ajustement."
+        : `Ajustement de ${delta > 0 ? "+" : ""}${delta} enregistré.`,
     hint: "Reste = initial + achats − sorties + ajustement. « Inventaire » enregistre l'écart avec le comptage physique.",
   },
   purchases: {
@@ -271,7 +283,8 @@ const fr: InventoryCopy = {
     platformTag: "appli",
     legendPlatform: "Avec commandes plateforme",
     legendEntry: "Saisie manuelle",
-    breakdown: (p, m, e) => `Commandes plateforme ${p} · sorties manuelles ${m} · saisie tableau ${e}`,
+    breakdown: (p, m, e) =>
+      `Commandes plateforme ${p} · sorties manuelles ${m} · saisie tableau ${e}`,
     saving: "Enregistrement…",
     saved: "Enregistré",
     saveError: "Échec ; votre saisie est conservée et sera renvoyée.",
@@ -279,7 +292,9 @@ const fr: InventoryCopy = {
     unsaved: "Modifications non enregistrées — quitter quand même ?",
     hint: "Saisissez les cases comme dans Excel ; quitter la case ou Entrée enregistre. L'étiquette bleue indique les commandes plateforme, déjà comptées.",
   },
-  annual: { hint: "Sorties de l'année par produit et par magasin (commandes plateforme incluses)." },
+  annual: {
+    hint: "Sorties de l'année par produit et par magasin (commandes plateforme incluses).",
+  },
 };
 
 export const INVENTORY_COPY: Record<InventoryLang, InventoryCopy> = { zh, en, fr };

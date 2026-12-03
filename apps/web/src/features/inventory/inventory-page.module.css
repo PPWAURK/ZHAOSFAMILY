@@ -68,7 +68,11 @@
   text-transform: uppercase;
   color: #fff;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
 }
 
 .menuToggle:hover {
@@ -96,7 +100,9 @@
   display: block;
   height: 1.5px;
   background: currentColor;
-  transition: transform 0.25s, opacity 0.2s;
+  transition:
+    transform 0.25s,
+    opacity 0.2s;
 }
 
 .menuToggleOpen .menuToggleIcon span:nth-child(1) {
@@ -232,7 +238,9 @@
   text-decoration: none;
   padding: 6px 0;
   border-bottom: 1px solid var(--red-soft-2);
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .backLink:hover {

@@ -6,10 +6,7 @@ import ProductName from "@/features/inventory/components/ProductName";
 import StockCountCell from "@/features/inventory/components/StockCountCell";
 import type { InventoryCopy } from "@/features/inventory/constants/inventory-copy";
 import { useLoadedData } from "@/features/inventory/hooks/useLoadedData";
-import {
-  createAdjustment,
-  fetchOverview,
-} from "@/features/inventory/services/bureauInventoryApi";
+import { createAdjustment, fetchOverview } from "@/features/inventory/services/bureauInventoryApi";
 import type { OverviewLine } from "@/features/inventory/types/bureau";
 import { afterCellSaves } from "@/features/inventory/utils/cellSaveQueue";
 import colors from "@/features/inventory/inventory-colors.module.css";
@@ -59,7 +56,9 @@ export default function StockOverviewTab({ copy, supplierId, year }: Props) {
     <section className={styles.tab}>
       <div className={styles.toolbar}>
         <p className={styles.hint}>{t.hint}</p>
-        <span className={styles.status} role="status">{message}</span>
+        <span className={styles.status} role="status">
+          {message}
+        </span>
       </div>
       <div className={styles.tableWrap}>
         <table className={styles.table}>
@@ -87,12 +86,12 @@ export default function StockOverviewTab({ copy, supplierId, year }: Props) {
                 <td className={`${styles.num} ${colors.adjust}`}>
                   {line.adjustment ? signed(line.adjustment) : ""}
                 </td>
-                <td
-                  className={`${styles.num} ${styles.remaining} ${stockColor(line.remaining)}`}
-                >
+                <td className={`${styles.num} ${styles.remaining} ${stockColor(line.remaining)}`}>
                   {line.remaining}
                 </td>
-                <td className={styles.num}>{line.lastUnitPriceHt ? `${line.lastUnitPriceHt} €` : ""}</td>
+                <td className={styles.num}>
+                  {line.lastUnitPriceHt ? `${line.lastUnitPriceHt} €` : ""}
+                </td>
                 <td className={styles.actions}>
                   <StockCountCell
                     copy={copy}

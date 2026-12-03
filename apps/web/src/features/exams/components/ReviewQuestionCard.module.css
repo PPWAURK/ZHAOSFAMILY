@@ -3,7 +3,9 @@
   border: 1px solid var(--ink-20);
   background: var(--paper);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .card:hover {
@@ -16,7 +18,9 @@
 }
 
 .focused {
-  box-shadow: 0 0 0 2px var(--red), 0 6px 18px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 0 0 2px var(--red),
+    0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
 .header {

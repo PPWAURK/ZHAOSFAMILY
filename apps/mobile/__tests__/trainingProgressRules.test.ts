@@ -23,9 +23,7 @@ function buildProgress(
   };
 }
 
-function buildMaterial(
-  overrides: Partial<TrainingPlanMaterial> = {},
-): TrainingPlanMaterial {
+function buildMaterial(overrides: Partial<TrainingPlanMaterial> = {}): TrainingPlanMaterial {
   return {
     id: 1,
     positionId: "ALL",

@@ -1,4 +1,4 @@
-import type { RecipeLocalizedText, RecipeStatus } from './models';
+import type { RecipeLocalizedText, RecipeStatus } from "./models";
 
 export type RecipeIngredientInput = {
   name: RecipeLocalizedText;

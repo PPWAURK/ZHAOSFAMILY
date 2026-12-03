@@ -44,21 +44,11 @@ export default function Page() {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <AccessMessage
-        title="正在确认权限..."
-        detail="请稍候，系统正在检查当前账号权限。"
-      />
-    );
+    return <AccessMessage title="正在确认权限..." detail="请稍候，系统正在检查当前账号权限。" />;
   }
 
   if (!canSeeNavEntry(user || {}, SUPPLIER_MANAGEMENT_ACCESS)) {
-    return (
-      <AccessMessage
-        title="无权限访问供应商管理"
-        detail="该页面仅总部最高管理员可访问。"
-      />
-    );
+    return <AccessMessage title="无权限访问供应商管理" detail="该页面仅总部最高管理员可访问。" />;
   }
 
   return (

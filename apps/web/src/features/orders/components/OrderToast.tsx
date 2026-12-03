@@ -12,13 +12,7 @@ type OrderToastProps = {
   onClose: () => void;
 };
 
-export default function OrderToast({
-  open,
-  title,
-  body,
-  closeLabel,
-  onClose,
-}: OrderToastProps) {
+export default function OrderToast({ open, title, body, closeLabel, onClose }: OrderToastProps) {
   return (
     <AnimatePresence>
       {open ? (
@@ -34,11 +28,7 @@ export default function OrderToast({
             <span className={styles.toastTitle}>{title}</span>
             <span className={styles.toastMsg}>{body}</span>
           </div>
-          <button
-            type="button"
-            className={styles.toastClose}
-            onClick={onClose}
-          >
+          <button type="button" className={styles.toastClose} onClick={onClose}>
             {closeLabel}
           </button>
         </motion.div>

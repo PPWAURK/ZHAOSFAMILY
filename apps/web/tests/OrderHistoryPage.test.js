@@ -27,11 +27,7 @@ jest.mock("@/features/order-history/components/OrderRow", () => {
   return {
     __esModule: true,
     default: ({ order, onCreateReturn }) =>
-      React.createElement(
-        "button",
-        { onClick: () => onCreateReturn(order) },
-        "Open return",
-      ),
+      React.createElement("button", { onClick: () => onCreateReturn(order) }, "Open return"),
   };
 });
 

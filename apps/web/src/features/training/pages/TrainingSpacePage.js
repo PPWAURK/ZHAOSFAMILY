@@ -25,31 +25,15 @@ import {
   mergeDefaultTrainingPositions,
 } from "@/features/training/utils/trainingPositions";
 
-const MATERIAL_CATEGORY_TYPES = [
-  "all",
-  "VIDEO",
-  "PDF",
-  "QUIZ",
-  "ARTICLE",
-  "IMAGE",
-  "OTHER",
-];
+const MATERIAL_CATEGORY_TYPES = ["all", "VIDEO", "PDF", "QUIZ", "ARTICLE", "IMAGE", "OTHER"];
 
 function filterCourses(items, statusFilter, categoryFilter, searchQuery) {
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
 
   return items.filter((item) => {
-    const matchesStatus =
-      statusFilter === "all" || item.status === statusFilter;
-    const matchesCategory =
-      categoryFilter === "all" || item.type === categoryFilter;
-    const searchableContent = [
-      item.title,
-      item.desc,
-      item.positionId,
-      item.type,
-      item.dur,
-    ]
+    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+    const matchesCategory = categoryFilter === "all" || item.type === categoryFilter;
+    const searchableContent = [item.title, item.desc, item.positionId, item.type, item.dur]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
@@ -146,9 +130,7 @@ export default function TrainingSpacePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedIds, setExpandedIds] = useState(null);
   const [trainingPlan, setTrainingPlan] = useState(null);
-  const [positionTree, setPositionTree] = useState(
-    DEFAULT_TRAINING_POSITION_TREE,
-  );
+  const [positionTree, setPositionTree] = useState(DEFAULT_TRAINING_POSITION_TREE);
   const [isLoadingPlan, setIsLoadingPlan] = useState(true);
   const [planError, setPlanError] = useState("");
 
@@ -187,9 +169,7 @@ export default function TrainingSpacePage() {
     };
   }, []);
 
-  const canManagePositions = user?.permissions?.includes(
-    TRAINING_POSITION_MANAGE_PERMISSION,
-  );
+  const canManagePositions = user?.permissions?.includes(TRAINING_POSITION_MANAGE_PERMISSION);
   const requiredPlanItems = trainingPlan?.required ?? [];
   const optionalPlanItems = trainingPlan?.optional ?? [];
   const planSummary = trainingPlan?.summary ?? {
@@ -219,34 +199,23 @@ export default function TrainingSpacePage() {
     [requiredPlanItems],
   );
   const allCourses = useMemo(
-    () => [
-      ...requiredCourses,
-      ...optionalPlanItems.map((item) => toCourseCard(item, false)),
-    ],
+    () => [...requiredCourses, ...optionalPlanItems.map((item) => toCourseCard(item, false))],
     [optionalPlanItems, requiredCourses],
   );
   const continueCourse =
-    requiredCourses.find((course) => course.status !== "completed") ??
-    requiredCourses[0] ??
-    null;
+    requiredCourses.find((course) => course.status !== "completed") ?? requiredCourses[0] ?? null;
   const continueHref = continueCourse
     ? `/dashboard/training/materials/player?id=${continueCourse.materialId}`
     : "/dashboard/training";
   const hasActiveFilters =
-    statusFilter !== "all" ||
-    categoryFilter !== "all" ||
-    Boolean(searchQuery.trim());
+    statusFilter !== "all" || categoryFilter !== "all" || Boolean(searchQuery.trim());
   const folders = useMemo(
-    () =>
-      groupByPosition(
-        filterCourses(allCourses, statusFilter, categoryFilter, searchQuery),
-      ),
+    () => groupByPosition(filterCourses(allCourses, statusFilter, categoryFilter, searchQuery)),
     [allCourses, categoryFilter, searchQuery, statusFilter],
   );
 
   const defaultExpandedIds = useMemo(
-    () =>
-      new Set(continueCourse?.positionId ? [continueCourse.positionId] : []),
+    () => new Set(continueCourse?.positionId ? [continueCourse.positionId] : []),
     [continueCourse],
   );
   const effectiveExpandedIds = expandedIds ?? defaultExpandedIds;
@@ -276,9 +245,7 @@ export default function TrainingSpacePage() {
             return copy.uncategorized;
           }
           const position = findTrainingPosition(positionTree, positionId);
-          return position
-            ? getTrainingPositionLabel(position, lang)
-            : positionId;
+          return position ? getTrainingPositionLabel(position, lang) : positionId;
         };
         const onboardingContent = buildOnboardingContent(
           continueCourse,
@@ -300,10 +267,7 @@ export default function TrainingSpacePage() {
                   <span>{t.page.stepDetail}</span>
                 </p>
                 {canManagePositions ? (
-                  <Link
-                    href="/dashboard/training/positions"
-                    className={styles.uploadEntryLink}
-                  >
+                  <Link href="/dashboard/training/positions" className={styles.uploadEntryLink}>
                     {copy.positionManage}
                   </Link>
                 ) : null}
@@ -338,14 +302,9 @@ export default function TrainingSpacePage() {
               </p>
             ) : null}
 
-            <section
-              className={styles.courseCategoryBar}
-              aria-label={t.shared.courseFiltersLabel}
-            >
+            <section className={styles.courseCategoryBar} aria-label={t.shared.courseFiltersLabel}>
               <div className={styles.courseFilterGroup}>
-                <span className={styles.courseCategoryLabel}>
-                  {t.shared.materialCategoryLabel}
-                </span>
+                <span className={styles.courseCategoryLabel}>{t.shared.materialCategoryLabel}</span>
                 <FilterButtons
                   options={categoryOptions}
                   value={categoryFilter}
@@ -364,9 +323,7 @@ export default function TrainingSpacePage() {
                 />
               </div>
               <label className={styles.courseSearch}>
-                <span className={styles.courseCategoryLabel}>
-                  {t.shared.courseSearchLabel}
-                </span>
+                <span className={styles.courseCategoryLabel}>{t.shared.courseSearchLabel}</span>
                 <input
                   type="search"
                   className={styles.courseSearchInput}
@@ -385,9 +342,7 @@ export default function TrainingSpacePage() {
                     <button
                       type="button"
                       className={styles.filterButton}
-                      onClick={() =>
-                        setExpandedIds(new Set(folders.map((f) => f.positionId)))
-                      }
+                      onClick={() => setExpandedIds(new Set(folders.map((f) => f.positionId)))}
                     >
                       {copy.expandAll}
                     </button>
@@ -424,10 +379,7 @@ export default function TrainingSpacePage() {
                         done: folder.completedRequiredCount,
                         total: folder.requiredCount,
                       })}
-                      isExpanded={
-                        hasActiveFilters ||
-                        effectiveExpandedIds.has(folder.positionId)
-                      }
+                      isExpanded={hasActiveFilters || effectiveExpandedIds.has(folder.positionId)}
                       onToggle={toggleFolder}
                     >
                       <div className={folderStyles.cardGrid}>

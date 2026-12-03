@@ -4,10 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import TrainingLayout from "@/features/training/components/TrainingLayout";
-import {
-  TRAINING_COPY,
-  TRAINING_COURSES,
-} from "@/features/training/constants/training-copy";
+import { TRAINING_COPY, TRAINING_COURSES } from "@/features/training/constants/training-copy";
 import { fetchTrainingCourse } from "@/features/training/services/trainingMediaApi";
 
 const COURSE_GLYPHS = {
@@ -125,20 +122,15 @@ export default function TrainingCoursePage({ courseId }) {
 
         const glyph = COURSE_GLYPHS[course.type];
         const actionLabel =
-          t.shared.courseAction?.[course.status] ??
-          t.shared.courseAction.not_started;
+          t.shared.courseAction?.[course.status] ?? t.shared.courseAction.not_started;
 
         return (
           <section className={styles.section}>
             <div className={`${styles.courseCard} ${styles.courseDetailCard}`}>
-              <div
-                className={`${styles.courseCover} ${styles[`courseCover${course.type}`]}`}
-              >
+              <div className={`${styles.courseCover} ${styles[`courseCover${course.type}`]}`}>
                 <span className={styles.courseKind}>{course.type}</span>
                 {course.req && (
-                  <span className={styles.courseReq}>
-                    {t.shared.materialFilters.req}
-                  </span>
+                  <span className={styles.courseReq}>{t.shared.materialFilters.req}</span>
                 )}
                 <span className={styles.courseGlyph}>{glyph}</span>
                 <span className={styles.courseDuration}>{course.dur}</span>
@@ -148,9 +140,7 @@ export default function TrainingCoursePage({ courseId }) {
                 <h2 className={styles.courseTitle}>{course.title}</h2>
                 <p className={styles.courseTitleEn}>{course.en}</p>
                 <p className={styles.courseDesc}>{course.desc}</p>
-                {courseError ? (
-                  <p className={styles.materialLoadError}>{courseError}</p>
-                ) : null}
+                {courseError ? <p className={styles.materialLoadError}>{courseError}</p> : null}
 
                 {course.tags?.length > 0 && (
                   <div className={styles.courseTags}>
@@ -169,10 +159,7 @@ export default function TrainingCoursePage({ courseId }) {
                   </span>
                 </div>
 
-                <Link
-                  href="/dashboard/training/materials"
-                  className={styles.onboardingAction}
-                >
+                <Link href="/dashboard/training/materials" className={styles.onboardingAction}>
                   <span>{actionLabel}</span>
                   <span className={styles.onboardingArrow}>→</span>
                 </Link>

@@ -16,7 +16,9 @@
   border: 1px solid var(--ink-20);
   border-left: 3px solid var(--ink-20);
   background: var(--paper);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .material:hover {

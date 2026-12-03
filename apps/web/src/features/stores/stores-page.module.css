@@ -101,7 +101,9 @@
   display: block;
   height: 1.5px;
   background: currentColor;
-  transition: transform 0.25s ease, opacity 0.2s ease;
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
 }
 
 .menuToggleOpen .menuToggleIcon span:nth-child(1) {
@@ -1560,7 +1562,9 @@
   text-decoration: none;
   padding: 6px 0;
   border-bottom: 1px solid var(--red-soft-2);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .backLink:hover {

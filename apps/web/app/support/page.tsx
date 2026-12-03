@@ -25,13 +25,11 @@ const supportSections = [
     questions: [
       {
         question: "如何重置密码？",
-        answer:
-          "在登录页点击“忘记密码”，输入账号邮箱后，系统会发送密码重置链接。",
+        answer: "在登录页点击“忘记密码”，输入账号邮箱后，系统会发送密码重置链接。",
       },
       {
         question: "如何修改个人资料？",
-        answer:
-          "登录后进入 Dashboard 或移动端首页，打开“个人资料”页面即可修改支持自助更新的资料。",
+        answer: "登录后进入 Dashboard 或移动端首页，打开“个人资料”页面即可修改支持自助更新的资料。",
       },
       {
         question: "如何删除我的账号？",
@@ -45,8 +43,7 @@ const supportSections = [
       },
       {
         question: "如何反馈技术问题？",
-        answer:
-          "请通过支持邮箱说明问题、复现步骤、设备或浏览器信息，并尽量附上截图。",
+        answer: "请通过支持邮箱说明问题、复现步骤、设备或浏览器信息，并尽量附上截图。",
       },
     ],
   },
@@ -142,8 +139,7 @@ const supportSections = [
 
 export const metadata: Metadata = {
   title: "Support / 支持 — ZHAO's Family",
-  description:
-    "Support page for the ZHAO's Family internal app in Chinese, English, and French.",
+  description: "Support page for the ZHAO's Family internal app in Chinese, English, and French.",
 };
 
 export default function SupportPage(): JSX.Element {

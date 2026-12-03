@@ -3,10 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ZhaoLoadingIndicator } from "@/components/ZhaoLoadingIndicator";
 import { TitleBadge } from "@/features/training/TitleBadge";
-import {
-  fetchTrainingQuiz,
-  submitTrainingQuiz,
-} from "@/features/training/trainingApi";
+import { fetchTrainingQuiz, submitTrainingQuiz } from "@/features/training/trainingApi";
 import type { TRAINING_COPY } from "@/features/training/trainingCopy";
 import { trainingStyles as styles } from "@/features/training/trainingStyles";
 import {
@@ -26,10 +23,7 @@ const QUIZ_LANGUAGE_LABELS: Record<QuizLanguage, string> = {
   bn: "বাংলা",
 };
 
-function localizedPrompt(
-  question: TrainingQuizQuestion,
-  lang: QuizLanguage,
-): string {
+function localizedPrompt(question: TrainingQuizQuestion, lang: QuizLanguage): string {
   return question.translations?.prompt?.[lang] || question.prompt;
 }
 
@@ -55,9 +49,7 @@ function availableQuizLanguages(quiz: TrainingQuiz | null): QuizLanguage[] {
   if (!quiz) return [];
 
   const langs = QUIZ_LANGUAGES.filter((lang) =>
-    quiz.questions.some((question) =>
-      Boolean(question.translations?.prompt?.[lang]),
-    ),
+    quiz.questions.some((question) => Boolean(question.translations?.prompt?.[lang])),
   );
 
   return langs.length > 0 ? langs : ["zh"];
@@ -73,15 +65,9 @@ type TrainingQuizModalProps = {
 
 type Phase = "loading" | "taking" | "result" | "error";
 
-function toggleSelection(
-  current: string[],
-  key: string,
-  isMultiple: boolean,
-): string[] {
+function toggleSelection(current: string[], key: string, isMultiple: boolean): string[] {
   if (isMultiple) {
-    return current.includes(key)
-      ? current.filter((value) => value !== key)
-      : [...current, key];
+    return current.includes(key) ? current.filter((value) => value !== key) : [...current, key];
   }
 
   return current.includes(key) ? [] : [key];
@@ -106,9 +92,7 @@ function QuestionBlock({
 }) {
   const isMultiple = question.type === "multiple";
   const locked = Boolean(result);
-  const explanation = result
-    ? localizedExplanation(question, lang, result.explanation)
-    : null;
+  const explanation = result ? localizedExplanation(question, lang, result.explanation) : null;
 
   return (
     <View style={styles.quizQuestion}>
@@ -199,21 +183,15 @@ export function TrainingQuizModal({
     void loadQuiz();
   }, [loadQuiz]);
 
-  const resultByQuestion = new Map(
-    (result?.results ?? []).map((item) => [item.questionId, item]),
-  );
+  const resultByQuestion = new Map((result?.results ?? []).map((item) => [item.questionId, item]));
   const allAnswered = Boolean(
-    quiz &&
-      quiz.questions.every(
-        (question) => (answers[question.id] ?? []).length > 0,
-      ),
+    quiz && quiz.questions.every((question) => (answers[question.id] ?? []).length > 0),
   );
   const attemptsLeft =
     quiz && quiz.maxAttempts !== null
       ? Math.max(quiz.maxAttempts - (result?.attemptsUsed ?? quiz.attemptsUsed), 0)
       : null;
-  const canRetake =
-    !result?.passed && (attemptsLeft === null || attemptsLeft > 0);
+  const canRetake = !result?.passed && (attemptsLeft === null || attemptsLeft > 0);
   const quizLanguages = availableQuizLanguages(quiz);
 
   async function handleSubmit(): Promise<void> {
@@ -282,86 +260,73 @@ export function TrainingQuizModal({
               showsVerticalScrollIndicator={false}
               style={{ flex: 1 }}
             >
-                {quizLanguages.length > 1 ? (
-                  <View style={styles.quizLangRow}>
-                    {quizLanguages.map((lang) => (
-                      <Pressable
-                        key={lang}
+              {quizLanguages.length > 1 ? (
+                <View style={styles.quizLangRow}>
+                  {quizLanguages.map((lang) => (
+                    <Pressable
+                      key={lang}
+                      style={[
+                        styles.quizLangChip,
+                        quizLang === lang ? styles.quizLangChipActive : null,
+                      ]}
+                      onPress={() => setQuizLang(lang)}
+                    >
+                      <Text
                         style={[
-                          styles.quizLangChip,
-                          quizLang === lang ? styles.quizLangChipActive : null,
+                          styles.quizLangChipText,
+                          quizLang === lang ? styles.quizLangChipTextActive : null,
                         ]}
-                        onPress={() => setQuizLang(lang)}
                       >
-                        <Text
-                          style={[
-                            styles.quizLangChipText,
-                            quizLang === lang
-                              ? styles.quizLangChipTextActive
-                              : null,
-                          ]}
-                        >
-                          {QUIZ_LANGUAGE_LABELS[lang]}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                ) : null}
-                {result ? (
-                  <View
-                    style={[
-                      styles.quizScoreCard,
-                      result.passed
-                        ? styles.quizScorePass
-                        : styles.quizScoreFail,
-                    ]}
-                  >
-                    <Text style={styles.quizScoreValue}>{result.score}%</Text>
-                    <Text style={styles.quizScoreLabel}>
-                      {result.passed ? copy.quizPassed : copy.quizFailed} ·{" "}
-                      {copy.quizPassMark}
-                      {quiz.passingScore}%
-                    </Text>
-                    {result.newTitles.length > 0 ? (
-                      <View style={styles.quizTitlesUnlocked}>
-                        <Text style={styles.quizUnlockLabel}>
-                          {copy.quizTitleUnlocked}
-                        </Text>
-                        <View style={styles.titleBadgeRow}>
-                          {result.newTitles.map((title) => (
-                            <TitleBadge
-                              key={title.code}
-                              title={title}
-                              language={language}
-                            />
-                          ))}
-                        </View>
-                      </View>
-                    ) : null}
-                  </View>
-                ) : (
-                  <Text style={styles.quizIntro}>
-                    {copy.quizIntro}
-                    {quiz.maxAttempts !== null
-                      ? ` ${copy.quizAttempts}: ${quiz.attemptsUsed}/${quiz.maxAttempts}`
-                      : ""}
+                        {QUIZ_LANGUAGE_LABELS[lang]}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+              {result ? (
+                <View
+                  style={[
+                    styles.quizScoreCard,
+                    result.passed ? styles.quizScorePass : styles.quizScoreFail,
+                  ]}
+                >
+                  <Text style={styles.quizScoreValue}>{result.score}%</Text>
+                  <Text style={styles.quizScoreLabel}>
+                    {result.passed ? copy.quizPassed : copy.quizFailed} · {copy.quizPassMark}
+                    {quiz.passingScore}%
                   </Text>
-                )}
+                  {result.newTitles.length > 0 ? (
+                    <View style={styles.quizTitlesUnlocked}>
+                      <Text style={styles.quizUnlockLabel}>{copy.quizTitleUnlocked}</Text>
+                      <View style={styles.titleBadgeRow}>
+                        {result.newTitles.map((title) => (
+                          <TitleBadge key={title.code} title={title} language={language} />
+                        ))}
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
+              ) : (
+                <Text style={styles.quizIntro}>
+                  {copy.quizIntro}
+                  {quiz.maxAttempts !== null
+                    ? ` ${copy.quizAttempts}: ${quiz.attemptsUsed}/${quiz.maxAttempts}`
+                    : ""}
+                </Text>
+              )}
 
-                {quiz.questions.map((question, index) => (
-                  <QuestionBlock
-                    key={question.id}
-                    copy={copy}
-                    question={question}
-                    lang={quizLang}
-                    index={index}
-                    selectedKeys={answers[question.id] ?? []}
-                    result={resultByQuestion.get(question.id)}
-                    onSelect={(key) =>
-                      handleSelect(question.id, key, question.type === "multiple")
-                    }
-                  />
-                ))}
+              {quiz.questions.map((question, index) => (
+                <QuestionBlock
+                  key={question.id}
+                  copy={copy}
+                  question={question}
+                  lang={quizLang}
+                  index={index}
+                  selectedKeys={answers[question.id] ?? []}
+                  result={resultByQuestion.get(question.id)}
+                  onSelect={(key) => handleSelect(question.id, key, question.type === "multiple")}
+                />
+              ))}
             </ScrollView>
 
             <View style={styles.viewerFooter}>
@@ -371,9 +336,7 @@ export function TrainingQuizModal({
                     disabled={!allAnswered || isSubmitting}
                     style={[
                       styles.markCompleteButton,
-                      !allAnswered || isSubmitting
-                        ? styles.markCompleteButtonDisabled
-                        : null,
+                      !allAnswered || isSubmitting ? styles.markCompleteButtonDisabled : null,
                     ]}
                     onPress={() => void handleSubmit()}
                   >
@@ -382,32 +345,21 @@ export function TrainingQuizModal({
                     </Text>
                   </Pressable>
                   {!allAnswered ? (
-                    <Text style={styles.viewerFooterHint}>
-                      {copy.quizAnswerAllHint}
-                    </Text>
+                    <Text style={styles.viewerFooterHint}>{copy.quizAnswerAllHint}</Text>
                   ) : null}
-                  {errorMessage ? (
-                    <Text style={styles.syncFailedText}>{errorMessage}</Text>
-                  ) : null}
+                  {errorMessage ? <Text style={styles.syncFailedText}>{errorMessage}</Text> : null}
                 </>
               ) : result.passed ? (
                 <Pressable style={styles.markCompleteButton} onPress={onClose}>
                   <Text style={styles.markCompleteButtonText}>{copy.quizDone}</Text>
                 </Pressable>
               ) : canRetake ? (
-                <Pressable
-                  style={styles.markCompleteButton}
-                  onPress={() => void loadQuiz()}
-                >
-                  <Text style={styles.markCompleteButtonText}>
-                    {copy.quizRetake}
-                  </Text>
+                <Pressable style={styles.markCompleteButton} onPress={() => void loadQuiz()}>
+                  <Text style={styles.markCompleteButtonText}>{copy.quizRetake}</Text>
                 </Pressable>
               ) : (
                 <>
-                  <Text style={styles.viewerFooterHint}>
-                    {copy.quizNoAttemptsLeft}
-                  </Text>
+                  <Text style={styles.viewerFooterHint}>{copy.quizNoAttemptsLeft}</Text>
                   <Pressable style={styles.previewCloseButton} onPress={onClose}>
                     <Text style={styles.refreshButtonText}>{copy.close}</Text>
                   </Pressable>

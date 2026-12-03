@@ -107,7 +107,9 @@ export function MobileQueryProvider({ children }: MobileQueryProviderProps): Rea
   }, []);
 
   useEffect(() => {
-    onlineManager.setOnline(isNetworkOnline && authStatus !== "offline" && authStatus !== "loading");
+    onlineManager.setOnline(
+      isNetworkOnline && authStatus !== "offline" && authStatus !== "loading",
+    );
   }, [authStatus, isNetworkOnline]);
 
   useEffect(() => {

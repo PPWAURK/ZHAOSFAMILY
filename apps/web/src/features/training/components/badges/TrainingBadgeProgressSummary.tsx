@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  EmployeeTrainingBadge,
-  TrainingBadgeDefinition,
-} from "@/types/trainingBadge";
+import type { EmployeeTrainingBadge, TrainingBadgeDefinition } from "@/types/trainingBadge";
 import styles from "@/features/training/components/badges/training-badges.module.css";
 
 export interface TrainingBadgeSummaryLabels {

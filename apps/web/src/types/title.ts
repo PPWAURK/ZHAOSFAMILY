@@ -1,10 +1,4 @@
-export type TitleCategory =
-  | "growth"
-  | "front"
-  | "kitchen"
-  | "management"
-  | "fun"
-  | "premium";
+export type TitleCategory = "growth" | "front" | "kitchen" | "management" | "fun" | "premium";
 
 export type TitleRarity = "common" | "rare" | "epic" | "legendary";
 

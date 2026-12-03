@@ -18,11 +18,7 @@ export type AuthActions = {
   setLoading: () => void;
   setOfflineUser: (user: AuthUser) => void;
   setRefreshToken: (refreshToken: string | null) => void;
-  setSession: (session: {
-    accessToken: string;
-    refreshToken: string;
-    user: AuthUser;
-  }) => void;
+  setSession: (session: { accessToken: string; refreshToken: string; user: AuthUser }) => void;
   setUser: (user: AuthUser | null) => void;
 };
 

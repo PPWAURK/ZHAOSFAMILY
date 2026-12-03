@@ -12,9 +12,7 @@ function readStoredLanguage() {
   }
 
   const storedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  return SUPPORTED_LANGUAGES.has(storedLanguage)
-    ? storedLanguage
-    : DEFAULT_LANGUAGE;
+  return SUPPORTED_LANGUAGES.has(storedLanguage) ? storedLanguage : DEFAULT_LANGUAGE;
 }
 
 function persistLanguage(language) {

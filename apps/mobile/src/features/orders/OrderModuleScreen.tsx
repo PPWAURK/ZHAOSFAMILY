@@ -214,11 +214,7 @@ function SupplierListItem({
           ) : null}
         </View>
         <View style={styles.supplierCardChevron}>
-          <Ionicons
-            color={authControlStyles.colors.red}
-            name="chevron-forward"
-            size={16}
-          />
+          <Ionicons color={authControlStyles.colors.red} name="chevron-forward" size={16} />
         </View>
       </Animated.View>
     </Pressable>
@@ -240,8 +236,7 @@ export function OrderModuleScreen({
   const [selectedSupplierId, setSelectedSupplierId] = useState("");
   const [selectedHistorySupplierId, setSelectedHistorySupplierId] = useState("");
   const [editingOrder, setEditingOrder] = useState<OrderDetail | null>(null);
-  const [activeReturnOrder, setActiveReturnOrder] =
-    useState<OrderHistoryItem | null>(null);
+  const [activeReturnOrder, setActiveReturnOrder] = useState<OrderHistoryItem | null>(null);
   const [returnDraft, setReturnDraft] = useState<OrderReturnDraft | null>(null);
   const [returnErrorMessage, setReturnErrorMessage] = useState("");
   const [returnReason, setReturnReason] = useState("");
@@ -262,9 +257,7 @@ export function OrderModuleScreen({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmittingReturn, setIsSubmittingReturn] = useState(false);
   const [deletingOrderId, setDeletingOrderId] = useState<string | null>(null);
-  const [sharingHistoryOrderId, setSharingHistoryOrderId] = useState<string | null>(
-    null,
-  );
+  const [sharingHistoryOrderId, setSharingHistoryOrderId] = useState<string | null>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
 
   const suppliersQuery = useQuery({
@@ -341,8 +334,7 @@ export function OrderModuleScreen({
       : selectedSupplier?.orderNotice || selectedSupplier?.orderNoticeFr || "";
   // The product-selection page (supplier chosen, editing a new order) is the
   // only long-scrolling view — let the host show its scroll-to helpers there.
-  const isProductView =
-    mode === "new" && step === "edit" && Boolean(selectedSupplierId);
+  const isProductView = mode === "new" && step === "edit" && Boolean(selectedSupplierId);
 
   useEffect(() => {
     onProductViewChange?.(isProductView);
@@ -372,9 +364,7 @@ export function OrderModuleScreen({
   const filteredOrderHistory = useMemo(
     () =>
       selectedHistorySupplierId
-        ? orderHistory.filter(
-            (order) => String(order.supplierId) === selectedHistorySupplierId,
-          )
+        ? orderHistory.filter((order) => String(order.supplierId) === selectedHistorySupplierId)
         : orderHistory,
     [orderHistory, selectedHistorySupplierId],
   );
@@ -512,7 +502,9 @@ export function OrderModuleScreen({
       const result = await shareOrderPdf(pdfUrl, pdfFileName);
 
       setStep("share");
-      setShareMessage(result.action === Share.dismissedAction ? copy.shareCancelled : copy.shareDone);
+      setShareMessage(
+        result.action === Share.dismissedAction ? copy.shareCancelled : copy.shareDone,
+      );
     } catch {
       setShareMessage(copy.shareError);
     } finally {
@@ -792,18 +784,10 @@ export function OrderModuleScreen({
         ].map((item) => (
           <Pressable
             key={item.id}
-            style={[
-              styles.modeButton,
-              mode === item.id ? styles.modeButtonActive : null,
-            ]}
+            style={[styles.modeButton, mode === item.id ? styles.modeButtonActive : null]}
             onPress={() => handleChangeMode(item.id as OrderModuleMode)}
           >
-            <Text
-              style={[
-                styles.modeText,
-                mode === item.id ? styles.modeTextActive : null,
-              ]}
-            >
+            <Text style={[styles.modeText, mode === item.id ? styles.modeTextActive : null]}>
               {item.label}
             </Text>
           </Pressable>
@@ -824,18 +808,14 @@ export function OrderModuleScreen({
               <Pressable
                 style={[
                   styles.historySupplierButton,
-                  selectedHistorySupplierId === ""
-                    ? styles.historySupplierButtonActive
-                    : null,
+                  selectedHistorySupplierId === "" ? styles.historySupplierButtonActive : null,
                 ]}
                 onPress={() => setSelectedHistorySupplierId("")}
               >
                 <Text
                   style={[
                     styles.historySupplierText,
-                    selectedHistorySupplierId === ""
-                      ? styles.historySupplierTextActive
-                      : null,
+                    selectedHistorySupplierId === "" ? styles.historySupplierTextActive : null,
                   ]}
                 >
                   {copy.allSuppliers}
@@ -1066,11 +1046,7 @@ export function OrderModuleScreen({
             style={styles.backNavigation}
             onPress={handleBackToSuppliers}
           >
-            <Ionicons
-              color={authControlStyles.colors.red}
-              name="arrow-back"
-              size={20}
-            />
+            <Ionicons color={authControlStyles.colors.red} name="arrow-back" size={20} />
             <Text style={styles.backNavigationText}>
               {editingOrder ? copy.backToHistory : copy.backToSuppliers}
             </Text>
@@ -1192,12 +1168,7 @@ export function OrderModuleScreen({
           {!isLoadingProducts && products.length > 0 && filteredProducts.length === 0 ? (
             <Text style={styles.stateText}>{copy.emptyFilteredProducts}</Text>
           ) : null}
-          <View
-            style={[
-              styles.productList,
-              isTablet ? { justifyContent: "flex-start" } : null,
-            ]}
-          >
+          <View style={[styles.productList, isTablet ? { justifyContent: "flex-start" } : null]}>
             {filteredProducts.slice(0, visibleProductCount).map((product, index) => (
               <ProductQuantityRow
                 key={product.id}
@@ -1266,11 +1237,7 @@ export function OrderModuleScreen({
           <PrimaryButton
             disabled={isSharingPdf}
             label={
-              isSharingPdf
-                ? copy.preparingPdf
-                : step === "share"
-                  ? copy.shareAgain
-                  : copy.sharePdf
+              isSharingPdf ? copy.preparingPdf : step === "share" ? copy.shareAgain : copy.sharePdf
             }
             onPress={() => void handleSharePdf()}
           />
@@ -1365,10 +1332,7 @@ function buildOriginalStockMap(order: OrderDetail): OrderStockMap {
   }, {});
 }
 
-function mergeStockMaps(
-  stockMap: OrderStockMap,
-  originalStockMap: OrderStockMap,
-): OrderStockMap {
+function mergeStockMaps(stockMap: OrderStockMap, originalStockMap: OrderStockMap): OrderStockMap {
   return Object.entries(originalStockMap).reduce<OrderStockMap>(
     (nextStockMap, [productId, quantity]) => {
       nextStockMap[productId] = (nextStockMap[productId] ?? 0) + quantity;

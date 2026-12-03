@@ -103,7 +103,8 @@ export default function ReviewQuestionCard({
           ) : null}
           {question.evidence ? (
             <div className={styles.note}>
-              <span className={styles.noteTitle}>{copy.review.evidence}</span>« {question.evidence} »
+              <span className={styles.noteTitle}>{copy.review.evidence}</span>« {question.evidence}{" "}
+              »
             </div>
           ) : null}
         </div>

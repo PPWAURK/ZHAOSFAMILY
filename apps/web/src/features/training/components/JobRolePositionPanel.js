@@ -14,10 +14,7 @@ import {
   flattenTrainingPositions,
   getTrainingPositionLabel,
 } from "@/features/training/utils/trainingPositions";
-import {
-  getJobRoleLabel,
-  normalizeJobRoleValues,
-} from "@/shared/constants/job-roles";
+import { getJobRoleLabel, normalizeJobRoleValues } from "@/shared/constants/job-roles";
 
 import styles from "./job-role-position-panel.module.css";
 
@@ -29,7 +26,8 @@ const COPY = {
     guidePosition: "选择资料分类",
     guidePositionText: "比如店长对应 SM，收银对应 FRONT_CASHIER。",
     guideDescendants: "是否查看整组细分岗位",
-    guideDescendantsText: "开启后会看到该分类下所有子岗位资料。适合经理、助理、全能岗；普通单一岗位不建议开启。",
+    guideDescendantsText:
+      "开启后会看到该分类下所有子岗位资料。适合经理、助理、全能岗；普通单一岗位不建议开启。",
     guideAll: "是否查看全部资料",
     guideAllText: "适合总部、区域经理、店长等需要跨岗位查看的人。",
     mappingTitle: "岗位配置",
@@ -38,12 +36,12 @@ const COPY = {
     position: "学习资料分类",
     positionHint: "这个员工岗位默认学习哪一类培训资料。",
     descendants: "可查看该分类下所有细分岗位资料",
-    descendantsHint: "例如选择 FOH · 前厅后，开启此项会同时看到迎宾、收银、服务员等前厅子岗位资料。普通单一岗位不建议开启。",
+    descendantsHint:
+      "例如选择 FOH · 前厅后，开启此项会同时看到迎宾、收银、服务员等前厅子岗位资料。普通单一岗位不建议开启。",
     grantsAll: "可查看全部岗位资料",
     grantsAllHint: "开启后会覆盖普通岗位范围，适合管理岗。",
     grantsAllStoreManager: "可查看其他岗位资料（不含店长合伙人）",
-    grantsAllStoreManagerHint:
-      "开启后可查看其他普通岗位资料，但不会看到店长合伙人的专属资料。",
+    grantsAllStoreManagerHint: "开启后可查看其他普通岗位资料，但不会看到店长合伙人的专属资料。",
     preview: "预览可见资料",
     save: "保存",
     saving: "保存中",
@@ -68,11 +66,14 @@ const COPY = {
     guidePosition: "Choose a category",
     guidePositionText: "For example, store manager maps to SM and cashier maps to FRONT_CASHIER.",
     guideDescendants: "Include child roles",
-    guideDescendantsText: "Useful for broad roles such as FOH or BOH that should include detailed role materials.",
+    guideDescendantsText:
+      "Useful for broad roles such as FOH or BOH that should include detailed role materials.",
     guideAll: "See every category",
-    guideAllText: "Useful for holding, regional managers, and store managers who need cross-role visibility.",
+    guideAllText:
+      "Useful for holding, regional managers, and store managers who need cross-role visibility.",
     mappingTitle: "Role setup",
-    mappingHint: "Each card controls one employee job role. Save after editing; preview first when unsure.",
+    mappingHint:
+      "Each card controls one employee job role. Save after editing; preview first when unsure.",
     roleCode: "System role code",
     position: "Training category",
     positionHint: "The default training category this employee role should learn from.",
@@ -105,13 +106,16 @@ const COPY = {
     heading: "Quelles formations chaque poste voit",
     lede: "Reliez chaque poste employé à une catégorie de formation. Les employés verront automatiquement les supports obligatoires et optionnels adaptés.",
     guidePosition: "Choisir une catégorie",
-    guidePositionText: "Par exemple, responsable de restaurant vers SM et caisse vers FRONT_CASHIER.",
+    guidePositionText:
+      "Par exemple, responsable de restaurant vers SM et caisse vers FRONT_CASHIER.",
     guideDescendants: "Inclure les sous-postes",
-    guideDescendantsText: "Utile pour les postes larges comme FOH ou BOH qui doivent inclure les supports détaillés.",
+    guideDescendantsText:
+      "Utile pour les postes larges comme FOH ou BOH qui doivent inclure les supports détaillés.",
     guideAll: "Voir toutes les catégories",
     guideAllText: "Utile pour le holding, les responsables régionaux et les managers.",
     mappingTitle: "Configuration des postes",
-    mappingHint: "Chaque carte règle un poste employé. Enregistrez après modification ; prévisualisez en cas de doute.",
+    mappingHint:
+      "Chaque carte règle un poste employé. Enregistrez après modification ; prévisualisez en cas de doute.",
     roleCode: "Code poste système",
     position: "Catégorie formation",
     positionHint: "La catégorie de formation par défaut pour ce poste employé.",
@@ -238,9 +242,7 @@ function RoleMappingCard({
   const isStoreManager = role === "store-manager";
 
   return (
-    <article
-      className={`${styles.roleCard} ${!draft.exists ? styles.roleCardUnmapped : ""}`}
-    >
+    <article className={`${styles.roleCard} ${!draft.exists ? styles.roleCardUnmapped : ""}`}>
       <div className={styles.roleCardHead}>
         <div>
           <strong>{getJobRoleLabel(role, lang)}</strong>
@@ -278,9 +280,7 @@ function RoleMappingCard({
             aria-label={t.descendants}
             checked={draft.includeDescendants}
             disabled={isBusy || draft.grantsAllPositions}
-            onChange={(event) =>
-              onPatch(role, { includeDescendants: event.target.checked })
-            }
+            onChange={(event) => onPatch(role, { includeDescendants: event.target.checked })}
           />
           <span>
             <strong>{t.descendants}</strong>
@@ -298,17 +298,11 @@ function RoleMappingCard({
             aria-label={isStoreManager ? t.grantsAllStoreManager : t.grantsAll}
             checked={draft.grantsAllPositions}
             disabled={isBusy}
-            onChange={(event) =>
-              onPatch(role, { grantsAllPositions: event.target.checked })
-            }
+            onChange={(event) => onPatch(role, { grantsAllPositions: event.target.checked })}
           />
           <span>
-            <strong>
-              {isStoreManager ? t.grantsAllStoreManager : t.grantsAll}
-            </strong>
-            <small>
-              {isStoreManager ? t.grantsAllStoreManagerHint : t.grantsAllHint}
-            </small>
+            <strong>{isStoreManager ? t.grantsAllStoreManager : t.grantsAll}</strong>
+            <small>{isStoreManager ? t.grantsAllStoreManagerHint : t.grantsAllHint}</small>
           </span>
         </label>
       </div>
@@ -316,12 +310,7 @@ function RoleMappingCard({
       <footer className={styles.cardFooter}>
         <div className={styles.previewSlot}>
           {previewResult ? (
-            <span>
-              {t.previewResult(
-                previewResult.requiredCount,
-                previewResult.optionalCount,
-              )}
-            </span>
+            <span>{t.previewResult(previewResult.requiredCount, previewResult.optionalCount)}</span>
           ) : null}
         </div>
         <div className={styles.cardActions}>
@@ -369,9 +358,7 @@ export default function JobRolePositionPanel({ lang = "zh" }) {
       fetchTrainingDiagnostics(),
     ]);
 
-    const flat = flattenTrainingPositions(positionTree).filter(
-      (position) => position.isActive,
-    );
+    const flat = flattenTrainingPositions(positionTree).filter((position) => position.isActive);
     const mappingByRole = new Map(mappings.map((m) => [m.jobRole, m]));
     const allRoles = normalizeJobRoleValues([
       ...mappings.map((m) => m.jobRole),

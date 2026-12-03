@@ -9,10 +9,7 @@ import {
   groupRequiredMaterialsByPosition,
   type RequiredMaterialFlowState,
 } from "@/features/training/trainingFlowState";
-import type {
-  TrainingPlan,
-  TrainingPlanMaterial,
-} from "@/features/training/trainingTypes";
+import type { TrainingPlan, TrainingPlanMaterial } from "@/features/training/trainingTypes";
 
 type TrainingCopySet = (typeof TRAINING_COPY)["zh"];
 
@@ -38,18 +35,11 @@ function formatSize(sizeBytes: string): string {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function getPositionLabel(
-  code: string,
-  copy: TrainingCopySet,
-  positionLabel?: string,
-): string {
+function getPositionLabel(code: string, copy: TrainingCopySet, positionLabel?: string): string {
   return positionLabel || getTrainingPositionLabel(code, {}, copy);
 }
 
-function formatTemplate(
-  template: string,
-  values: Record<string, string | number>,
-): string {
+function formatTemplate(template: string, values: Record<string, string | number>): string {
   return Object.entries(values).reduce(
     (text, [key, value]) => text.replace(`{${key}}`, String(value)),
     template,
@@ -116,11 +106,7 @@ function RequiredJourneyCard({
   isLast: boolean;
   onOpen: (material: TrainingPlanMaterial) => void;
 }) {
-  const positionLabel = getPositionLabel(
-    material.positionId,
-    copy,
-    material.positionLabel,
-  );
+  const positionLabel = getPositionLabel(material.positionId, copy, material.positionLabel);
   const materialType = copy.materialTypes[material.type] || material.type;
   const progressPct = clampPercent(state.progressPct);
   const footerLabel = state.isLocked
@@ -181,52 +167,22 @@ function RequiredJourneyCard({
           </Text>
           <View style={styles.journeyBadgeRow}>
             {state.isCurrent ? (
-              <View
-                style={[
-                  styles.journeyStatusPill,
-                  styles.journeyStatusPillCurrent,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.journeyStatusText,
-                    styles.journeyStatusTextCurrent,
-                  ]}
-                >
+              <View style={[styles.journeyStatusPill, styles.journeyStatusPillCurrent]}>
+                <Text style={[styles.journeyStatusText, styles.journeyStatusTextCurrent]}>
                   {copy.guidedCurrent}
                 </Text>
               </View>
             ) : null}
             {state.isCompleted ? (
-              <View
-                style={[
-                  styles.journeyStatusPill,
-                  styles.journeyStatusPillCompleted,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.journeyStatusText,
-                    styles.journeyStatusTextCompleted,
-                  ]}
-                >
+              <View style={[styles.journeyStatusPill, styles.journeyStatusPillCompleted]}>
+                <Text style={[styles.journeyStatusText, styles.journeyStatusTextCompleted]}>
                   {copy.guidedCompleteSeal}
                 </Text>
               </View>
             ) : null}
             {state.isLocked ? (
-              <View
-                style={[
-                  styles.journeyStatusPill,
-                  styles.journeyStatusPillLocked,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.journeyStatusText,
-                    styles.journeyStatusTextLocked,
-                  ]}
-                >
+              <View style={[styles.journeyStatusPill, styles.journeyStatusPillLocked]}>
+                <Text style={[styles.journeyStatusText, styles.journeyStatusTextLocked]}>
                   {copy.guidedLocked}
                 </Text>
               </View>
@@ -245,12 +201,7 @@ function RequiredJourneyCard({
         <View style={styles.journeyProgressTrack}>
           <View style={[styles.journeyProgressValue, { width: `${progressPct}%` }]} />
         </View>
-        <Text
-          style={[
-            styles.journeyFooter,
-            state.isLocked ? styles.journeyFooterLocked : null,
-          ]}
-        >
+        <Text style={[styles.journeyFooter, state.isLocked ? styles.journeyFooterLocked : null]}>
           {footerLabel}
         </Text>
       </Pressable>
@@ -267,11 +218,7 @@ export function OptionalLibraryCard({
   material: TrainingPlanMaterial;
   onOpen: (material: TrainingPlanMaterial) => void;
 }) {
-  const positionLabel = getPositionLabel(
-    material.positionId,
-    copy,
-    material.positionLabel,
-  );
+  const positionLabel = getPositionLabel(material.positionId, copy, material.positionLabel);
   const materialType = copy.materialTypes[material.type] || material.type;
   const status = copy.statuses[material.progress.status] || material.progress.status;
   const progressPct = clampPercent(material.progress.progressPct);
@@ -313,14 +260,10 @@ export function TrainingGuidedPlan({
   const currentMaterial = flow.currentMaterial;
   const currentPositionId = currentMaterial?.positionId ?? null;
   const currentRequiredState = currentMaterial
-    ? flow.requiredStates.find((state) => state.materialId === currentMaterial.id) ??
-      null
+    ? (flow.requiredStates.find((state) => state.materialId === currentMaterial.id) ?? null)
     : null;
   const hasAnyMaterials = plan.required.length + plan.optional.length > 0;
-  const requiredGroups = groupRequiredMaterialsByPosition(
-    plan,
-    flow.requiredStates,
-  );
+  const requiredGroups = groupRequiredMaterialsByPosition(plan, flow.requiredStates);
   const [expandedPositions, setExpandedPositions] = useState<Set<string>>(() => {
     if (!currentPositionId) return new Set<string>();
 
@@ -355,10 +298,7 @@ export function TrainingGuidedPlan({
             {hero.sectionLabel}
           </TrackingText>
           <View
-            style={[
-              styles.heroSeal,
-              flow.stage === "completed" ? styles.heroSealCompleted : null,
-            ]}
+            style={[styles.heroSeal, flow.stage === "completed" ? styles.heroSealCompleted : null]}
           >
             <Text
               style={[
@@ -429,11 +369,7 @@ export function TrainingGuidedPlan({
             {currentMaterial.description || currentMaterial.originalName}
           </Text>
           <Text style={styles.focusMeta}>
-            {getPositionLabel(
-              currentMaterial.positionId,
-              copy,
-              currentMaterial.positionLabel,
-            )} ·{" "}
+            {getPositionLabel(currentMaterial.positionId, copy, currentMaterial.positionLabel)} ·{" "}
             {copy.materialTypes[currentMaterial.type] || currentMaterial.type}
             {currentMaterial.hasQuiz ? ` · ${copy.quizTag}` : ""}
           </Text>
@@ -442,9 +378,7 @@ export function TrainingGuidedPlan({
             onPress={() => onOpenMaterial(currentMaterial)}
           >
             <Text style={styles.heroPrimaryButtonText}>
-              {flow.stage === "intro"
-                ? copy.guidedStartJourney
-                : copy.guidedContinueJourney}
+              {flow.stage === "intro" ? copy.guidedStartJourney : copy.guidedContinueJourney}
             </Text>
           </Pressable>
           <Text style={styles.focusHint}>
@@ -469,9 +403,7 @@ export function TrainingGuidedPlan({
                 (item) => item.state.isCompleted,
               ).length;
               const groupProgress = clampPercent(
-                group.materials.length > 0
-                  ? (groupCompleted / group.materials.length) * 100
-                  : 0,
+                group.materials.length > 0 ? (groupCompleted / group.materials.length) * 100 : 0,
               );
               const isExpanded = expandedPositions.has(group.positionId);
               const positionLabel = getPositionLabel(
@@ -510,10 +442,7 @@ export function TrainingGuidedPlan({
                     </View>
                     <View style={styles.journeyGroupProgressTrack}>
                       <View
-                        style={[
-                          styles.journeyGroupProgressValue,
-                          { width: `${groupProgress}%` },
-                        ]}
+                        style={[styles.journeyGroupProgressValue, { width: `${groupProgress}%` }]}
                       />
                     </View>
                   </Pressable>

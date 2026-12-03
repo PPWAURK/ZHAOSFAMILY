@@ -21,10 +21,7 @@ function createStorage(initialValues = {}) {
 
 function AuthState() {
   const { isLoading, user } = useAuth();
-  return React.createElement(
-    "span",
-    { isLoading, userId: user?.id ?? null },
-  );
+  return React.createElement("span", { isLoading, userId: user?.id ?? null });
 }
 
 test("clears a rejected session lookup and finishes initialization", async () => {

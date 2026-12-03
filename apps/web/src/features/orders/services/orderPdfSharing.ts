@@ -1,11 +1,7 @@
 import { apiClient } from "@/shared/api/api-client";
 import type { PurchaseOrder } from "@/features/orders/types/order";
 
-export type OrderPdfShareResult =
-  | "shared"
-  | "cancelled"
-  | "downloaded"
-  | "failed";
+export type OrderPdfShareResult = "shared" | "cancelled" | "downloaded" | "failed";
 
 type OrderPdfFile = {
   blob: Blob;
@@ -16,16 +12,12 @@ function sanitizeDownloadFileName(fileName: string): string {
   return fileName.trim().replace(/[/\\?%*:|"<>]/g, "");
 }
 
-function extractContentDispositionFileName(
-  contentDisposition: string | null,
-): string | null {
+function extractContentDispositionFileName(contentDisposition: string | null): string | null {
   if (!contentDisposition) {
     return null;
   }
 
-  const encodedFileNameMatch = contentDisposition.match(
-    /filename\*\s*=\s*UTF-8''([^;]+)/i,
-  );
+  const encodedFileNameMatch = contentDisposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
 
   if (encodedFileNameMatch?.[1]) {
     try {
@@ -40,9 +32,7 @@ function extractContentDispositionFileName(
     }
   }
 
-  const quotedFileNameMatch = contentDisposition.match(
-    /filename\s*=\s*"([^"]+)"/i,
-  );
+  const quotedFileNameMatch = contentDisposition.match(/filename\s*=\s*"([^"]+)"/i);
 
   if (quotedFileNameMatch?.[1]) {
     const safeFileName = sanitizeDownloadFileName(quotedFileNameMatch[1]);
@@ -53,9 +43,7 @@ function extractContentDispositionFileName(
   }
 
   const bareFileNameMatch = contentDisposition.match(/filename\s*=\s*([^;]+)/i);
-  const safeFileName = bareFileNameMatch?.[1]
-    ? sanitizeDownloadFileName(bareFileNameMatch[1])
-    : "";
+  const safeFileName = bareFileNameMatch?.[1] ? sanitizeDownloadFileName(bareFileNameMatch[1]) : "";
 
   return safeFileName || null;
 }
@@ -88,9 +76,7 @@ async function fetchOrderPdfFile(order: PurchaseOrder): Promise<OrderPdfFile> {
   const contentDisposition = response.headers["content-disposition"];
   const fileName =
     extractContentDispositionFileName(
-      Array.isArray(contentDisposition)
-        ? contentDisposition[0]
-        : contentDisposition ?? null,
+      Array.isArray(contentDisposition) ? contentDisposition[0] : (contentDisposition ?? null),
     ) ?? buildFallbackOrderPdfFileName(order);
 
   return {

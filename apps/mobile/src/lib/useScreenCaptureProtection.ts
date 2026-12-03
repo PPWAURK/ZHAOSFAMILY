@@ -29,14 +29,11 @@ export function useScreenCaptureProtection(): boolean {
   useEffect(() => {
     let isMounted = true;
     let screenshotSubscription: ScreenCapture.Subscription | null = null;
-    const appStateSubscription = AppState.addEventListener(
-      "change",
-      (nextAppState) => {
-        if (!isMounted) return;
+    const appStateSubscription = AppState.addEventListener("change", (nextAppState) => {
+      if (!isMounted) return;
 
-        setIsPrivacyOverlayVisible(shouldShowPrivacyOverlay(nextAppState));
-      },
-    );
+      setIsPrivacyOverlayVisible(shouldShowPrivacyOverlay(nextAppState));
+    });
 
     async function enableProtection(): Promise<void> {
       // Screenshot listener is registered independently of the prevention
@@ -86,9 +83,7 @@ export function useScreenCaptureProtection(): boolean {
           throw new Error("ScreenCapture API is not available.");
         }
 
-        await ScreenCapture.preventScreenCaptureAsync(
-          SCREEN_CAPTURE_PROTECTION_KEY,
-        );
+        await ScreenCapture.preventScreenCaptureAsync(SCREEN_CAPTURE_PROTECTION_KEY);
 
         if (Platform.OS === "ios") {
           await ScreenCapture.enableAppSwitcherProtectionAsync(0.75);

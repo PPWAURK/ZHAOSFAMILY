@@ -118,7 +118,8 @@ const PERMISSIONS = [
   },
   {
     key: 'inventory.bureau.manage',
-    description: 'Manage office inventory: overview, purchases, monthly withdrawals',
+    description:
+      'Manage office inventory: overview, purchases, monthly withdrawals',
   },
   {
     key: 'screen_security.audit',

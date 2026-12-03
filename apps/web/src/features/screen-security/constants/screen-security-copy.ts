@@ -5,8 +5,7 @@ export const SCREEN_SECURITY_COPY = {
     topCycle: "WEEK 17 · 2026",
     kicker: "ZHAO's · 安全审计 · SCREEN",
     title: "屏幕安全审计。",
-    lede:
-      "查看员工截图与录屏事件，按事件类型、用户和日期范围筛选，便于总部核查敏感操作轨迹。",
+    lede: "查看员工截图与录屏事件，按事件类型、用户和日期范围筛选，便于总部核查敏感操作轨迹。",
     back: "返回首页",
     footer: "Since 2011 — ZHAO's Family Holding",
     loading: "加载中…",
@@ -57,8 +56,7 @@ export const SCREEN_SECURITY_COPY = {
     topCycle: "WEEK 17 · 2026",
     kicker: "ZHAO's · SECURITY AUDIT · SCREEN",
     title: "Screen security audit.",
-    lede:
-      "Review screenshot and screen recording events with direct filters for event type, user, and date range so HQ can trace sensitive actions quickly.",
+    lede: "Review screenshot and screen recording events with direct filters for event type, user, and date range so HQ can trace sensitive actions quickly.",
     back: "Back to home",
     footer: "Since 2011 — ZHAO's Family Holding",
     loading: "Loading…",
@@ -98,7 +96,8 @@ export const SCREEN_SECURITY_COPY = {
       selectedCount: "{count} record(s) selected",
       deleteSelected: "Delete selected",
       deleting: "Deleting…",
-      deleteConfirm: "Are you sure you want to delete the {count} selected record(s)? This cannot be undone.",
+      deleteConfirm:
+        "Are you sure you want to delete the {count} selected record(s)? This cannot be undone.",
       deleteSuccess: "Successfully deleted {count} record(s).",
       deleteError: "Failed to delete. Please retry.",
     },
@@ -109,8 +108,7 @@ export const SCREEN_SECURITY_COPY = {
     topCycle: "SEMAINE 17 · 2026",
     kicker: "ZHAO's · AUDIT SÉCURITÉ · ÉCRAN",
     title: "Audit sécurité écran.",
-    lede:
-      "Consultez les événements de capture et d’enregistrement d’écran avec des filtres par type, utilisateur et plage de dates pour contrôler les actions sensibles.",
+    lede: "Consultez les événements de capture et d’enregistrement d’écran avec des filtres par type, utilisateur et plage de dates pour contrôler les actions sensibles.",
     back: "Retour à l'accueil",
     footer: "Since 2011 — ZHAO's Family Holding",
     loading: "Chargement…",
@@ -150,7 +148,8 @@ export const SCREEN_SECURITY_COPY = {
       selectedCount: "{count} enregistrement(s) sélectionné(s)",
       deleteSelected: "Supprimer la sélection",
       deleting: "Suppression…",
-      deleteConfirm: "Voulez-vous vraiment supprimer les {count} enregistrement(s) sélectionné(s) ? Cette action est irréversible.",
+      deleteConfirm:
+        "Voulez-vous vraiment supprimer les {count} enregistrement(s) sélectionné(s) ? Cette action est irréversible.",
       deleteSuccess: "{count} enregistrement(s) supprimé(s) avec succès.",
       deleteError: "Échec de la suppression. Réessayez.",
     },

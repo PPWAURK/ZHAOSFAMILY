@@ -43,7 +43,13 @@ function clampProgress(progress: number | undefined): number {
 function StatusMark({ status }: { status: BadgeStatus }) {
   if (status === "locked") {
     return (
-      <g fill="none" stroke="#737373" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4.5">
+      <g
+        fill="none"
+        stroke="#737373"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="4.5"
+      >
         <rect x="62" y="75" width="36" height="31" rx="7" />
         <path d="M70 75 V65 C70 52 90 52 90 65 V75" />
       </g>
@@ -54,7 +60,14 @@ function StatusMark({ status }: { status: BadgeStatus }) {
     return (
       <g>
         <circle cx="119" cy="42" r="15" fill="#D71920" />
-        <path d="M111 42 L117 48 L127 36" fill="none" stroke="#FFFCFA" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.5" />
+        <path
+          d="M111 42 L117 48 L127 36"
+          fill="none"
+          stroke="#FFFCFA"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="3.5"
+        />
       </g>
     );
   }
@@ -62,15 +75,32 @@ function StatusMark({ status }: { status: BadgeStatus }) {
   if (status === "failed") {
     return (
       <g>
-        <path d="M80 34 L118 111 H42Z" fill="#FFF7F1" stroke="#D84A2B" strokeLinejoin="round" strokeWidth="3.5" />
-        <path d="M80 62 V86 M80 102 H80.2" stroke="#D84A2B" strokeLinecap="round" strokeWidth="5.5" />
+        <path
+          d="M80 34 L118 111 H42Z"
+          fill="#FFF7F1"
+          stroke="#D84A2B"
+          strokeLinejoin="round"
+          strokeWidth="3.5"
+        />
+        <path
+          d="M80 62 V86 M80 102 H80.2"
+          stroke="#D84A2B"
+          strokeLinecap="round"
+          strokeWidth="5.5"
+        />
       </g>
     );
   }
 
   if (status === "expired") {
     return (
-      <path d="M80 47 A33 33 0 1 0 80 113 A33 33 0 1 0 80 47 M80 65 V83 L94 93" fill="none" stroke="#777" strokeLinecap="round" strokeWidth="4.5" />
+      <path
+        d="M80 47 A33 33 0 1 0 80 113 A33 33 0 1 0 80 47 M80 65 V83 L94 93"
+        fill="none"
+        stroke="#777"
+        strokeLinecap="round"
+        strokeWidth="4.5"
+      />
     );
   }
 
@@ -100,7 +130,10 @@ export function TrainingBadgeSvg(props: TrainingBadgeSvgProps) {
       <g clipPath={`url(#badge-clip-${imageFileName ?? "default"})`}>
         <image
           href={src}
-          x="10" y="10" width="140" height="140"
+          x="10"
+          y="10"
+          width="140"
+          height="140"
           opacity={faded ? 0.35 : 1}
           preserveAspectRatio="xMidYMid meet"
           transform={imageTransform}
@@ -113,9 +146,15 @@ export function TrainingBadgeSvg(props: TrainingBadgeSvgProps) {
 
       {status === "in_progress" && progressValue > 0 && (
         <circle
-          cx="80" cy="80" r="62"
-          fill="none" stroke="#D71920" strokeLinecap="round" strokeWidth="3"
-          strokeDasharray="390" strokeDashoffset={dashOffset}
+          cx="80"
+          cy="80"
+          r="62"
+          fill="none"
+          stroke="#D71920"
+          strokeLinecap="round"
+          strokeWidth="3"
+          strokeDasharray="390"
+          strokeDashoffset={dashOffset}
           transform="rotate(-90 80 80)"
         />
       )}

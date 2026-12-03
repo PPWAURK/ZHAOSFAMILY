@@ -53,9 +53,7 @@ function formatDeviceInfoPreview(value, fallback) {
     return fallback;
   }
 
-  return normalizedValue.length > 120
-    ? `${normalizedValue.slice(0, 117)}...`
-    : normalizedValue;
+  return normalizedValue.length > 120 ? `${normalizedValue.slice(0, 117)}...` : normalizedValue;
 }
 
 function replaceTokens(template, values) {
@@ -209,7 +207,13 @@ export default function ScreenSecurityPage() {
     } finally {
       setIsDeleting(false);
     }
-  }, [refresh, selectedIds, t.selection.deleteConfirm, t.selection.deleteError, t.selection.deleteSuccess]);
+  }, [
+    refresh,
+    selectedIds,
+    t.selection.deleteConfirm,
+    t.selection.deleteError,
+    t.selection.deleteSuccess,
+  ]);
 
   return (
     <main className={styles.page}>

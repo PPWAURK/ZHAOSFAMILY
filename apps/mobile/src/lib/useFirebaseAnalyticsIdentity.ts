@@ -1,8 +1,5 @@
 import { mobileAuthStore } from "@/lib/api";
-import {
-  clearAnalyticsUser,
-  identifyAnalyticsUser,
-} from "@/lib/firebaseAnalytics";
+import { clearAnalyticsUser, identifyAnalyticsUser } from "@/lib/firebaseAnalytics";
 import { useEffect } from "react";
 import { useStore } from "zustand";
 

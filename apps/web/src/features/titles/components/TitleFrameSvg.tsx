@@ -1,9 +1,4 @@
-import type {
-  TitleCategory,
-  TitleFrameSize,
-  TitleIconType,
-  TitleRarity,
-} from "@/types/title";
+import type { TitleCategory, TitleFrameSize, TitleIconType, TitleRarity } from "@/types/title";
 import styles from "@/features/titles/components/title-components.module.css";
 
 export interface TitleFrameSvgProps {
@@ -44,13 +39,7 @@ function clampProgress(progress: number | undefined): number {
   return Math.min(100, Math.max(0, progress));
 }
 
-function TitleGlyph({
-  iconType,
-  theme,
-}: {
-  iconType: TitleIconType;
-  theme: TitleTheme;
-}) {
+function TitleGlyph({ iconType, theme }: { iconType: TitleIconType; theme: TitleTheme }) {
   const stroke = {
     fill: "none",
     stroke: theme.ink,
@@ -75,14 +64,22 @@ function TitleGlyph({
   if (iconType === "chef") {
     return (
       <g {...stroke}>
-        <path d="M13 40 V27 C8 24 6 19 8 14 C10 9 16 8 21 11 C24 5 34 5 37 12 C42 11 46 15 45 21 C44 25 41 28 36 29 V40Z" {...softFill} />
+        <path
+          d="M13 40 V27 C8 24 6 19 8 14 C10 9 16 8 21 11 C24 5 34 5 37 12 C42 11 46 15 45 21 C44 25 41 28 36 29 V40Z"
+          {...softFill}
+        />
         <path d="M13 40 V27 C8 24 6 19 8 14 C10 9 16 8 21 11 C24 5 34 5 37 12 C42 11 46 15 45 21 C44 25 41 28 36 29 V40Z" />
         <path d="M13 34 H36" />
         <path d="M24 26 V32" />
       </g>
     );
   }
-  if (iconType === "cooking" || iconType === "flame" || iconType === "bowl" || iconType === "spatula") {
+  if (
+    iconType === "cooking" ||
+    iconType === "flame" ||
+    iconType === "bowl" ||
+    iconType === "spatula"
+  ) {
     return (
       <g {...stroke}>
         <path d="M12 24 H38 L35 39 H15Z" {...softFill} />
@@ -95,7 +92,16 @@ function TitleGlyph({
     );
   }
   if (iconType === "flash" || iconType === "lightning" || iconType === "swap") {
-    return <path d="M26 5 L10 27 H23 L18 43 L39 18 H26Z" fill={theme.accent} fillOpacity="0.15" stroke={theme.ink} strokeLinejoin="round" strokeWidth="3.4" />;
+    return (
+      <path
+        d="M26 5 L10 27 H23 L18 43 L39 18 H26Z"
+        fill={theme.accent}
+        fillOpacity="0.15"
+        stroke={theme.ink}
+        strokeLinejoin="round"
+        strokeWidth="3.4"
+      />
+    );
   }
   if (iconType === "girl" || iconType === "door") {
     return (
@@ -107,10 +113,20 @@ function TitleGlyph({
       </g>
     );
   }
-  if (iconType === "prestige" || iconType === "crown" || iconType === "laurel" || iconType === "flag" || iconType === "mountain" || iconType === "compass") {
+  if (
+    iconType === "prestige" ||
+    iconType === "crown" ||
+    iconType === "laurel" ||
+    iconType === "flag" ||
+    iconType === "mountain" ||
+    iconType === "compass"
+  ) {
     return (
       <g {...stroke}>
-        <path d="M10 19 C10 17 12 16 14 18 L19 24 L23 12 C24 10 26 10 27 12 L32 24 L37 18 C39 16 42 17 41 20 L37 35 C36 37 35 38 33 38 H15 C13 38 12 37 11 35Z" {...softFill} />
+        <path
+          d="M10 19 C10 17 12 16 14 18 L19 24 L23 12 C24 10 26 10 27 12 L32 24 L37 18 C39 16 42 17 41 20 L37 35 C36 37 35 38 33 38 H15 C13 38 12 37 11 35Z"
+          {...softFill}
+        />
         <path d="M10 19 C10 17 12 16 14 18 L19 24 L23 12 C24 10 26 10 27 12 L32 24 L37 18 C39 16 42 17 41 20 L37 35 C36 37 35 38 33 38 H15 C13 38 12 37 11 35Z" />
         <path d="M15 32 H37" />
         <path d="M17 42 H31" />
@@ -138,9 +154,27 @@ function TitleGlyph({
     );
   }
   if (iconType === "star") {
-    return <path d="M24 7 L29 19 L42 20 L32 28 L35 41 L24 34 L13 41 L16 28 L6 20 L19 19Z" fill={theme.accent} fillOpacity="0.14" stroke={theme.ink} strokeLinejoin="round" strokeWidth="3.4" />;
+    return (
+      <path
+        d="M24 7 L29 19 L42 20 L32 28 L35 41 L24 34 L13 41 L16 28 L6 20 L19 19Z"
+        fill={theme.accent}
+        fillOpacity="0.14"
+        stroke={theme.ink}
+        strokeLinejoin="round"
+        strokeWidth="3.4"
+      />
+    );
   }
-  return <path d="M24 7 L40 22 L24 42 L8 22Z M8 22 H40 M16 13 L24 42 L32 13" fill={theme.accent} fillOpacity="0.14" stroke={theme.ink} strokeLinejoin="round" strokeWidth="3.4" />;
+  return (
+    <path
+      d="M24 7 L40 22 L24 42 L8 22Z M8 22 H40 M16 13 L24 42 L32 13"
+      fill={theme.accent}
+      fillOpacity="0.14"
+      stroke={theme.ink}
+      strokeLinejoin="round"
+      strokeWidth="3.4"
+    />
+  );
 }
 
 export function TitleFrameSvg({
@@ -162,41 +196,116 @@ export function TitleFrameSvg({
   const rarityTone = rarity === "legendary" ? theme.accent : theme.line;
 
   return (
-    <svg className={className} viewBox="0 0 360 190" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <svg
+      className={className}
+      viewBox="0 0 360 190"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
       <defs>
         <pattern id={patternId} width="10" height="10" patternUnits="userSpaceOnUse">
           <path d="M0 10 L10 0" stroke={theme.ink} strokeOpacity="0.035" strokeWidth="1" />
         </pattern>
       </defs>
 
-      <path d="M24 22 H336 C342 22 346 26 346 32 V158 C346 164 342 168 336 168 H24 C18 168 14 164 14 158 V32 C14 26 18 22 24 22Z" fill="#FFFDF8" stroke={selected ? "#D71920" : rarityTone} strokeOpacity={locked ? 0.34 : selected ? 0.9 : 0.62} strokeWidth={selected ? 2.4 : rarity === "common" ? 1.2 : 1.7} />
-      <path d="M30 30 H330 C334 30 338 34 338 38 V152 C338 156 334 160 330 160 H30 C26 160 22 156 22 152 V38 C22 34 26 30 30 30Z" fill={theme.wash} stroke={theme.ink} strokeOpacity="0.08" />
-      <rect x="22" y="30" width="316" height="130" fill={`url(#${patternId})`} opacity={locked ? 0.35 : 1} />
+      <path
+        d="M24 22 H336 C342 22 346 26 346 32 V158 C346 164 342 168 336 168 H24 C18 168 14 164 14 158 V32 C14 26 18 22 24 22Z"
+        fill="#FFFDF8"
+        stroke={selected ? "#D71920" : rarityTone}
+        strokeOpacity={locked ? 0.34 : selected ? 0.9 : 0.62}
+        strokeWidth={selected ? 2.4 : rarity === "common" ? 1.2 : 1.7}
+      />
+      <path
+        d="M30 30 H330 C334 30 338 34 338 38 V152 C338 156 334 160 330 160 H30 C26 160 22 156 22 152 V38 C22 34 26 30 30 30Z"
+        fill={theme.wash}
+        stroke={theme.ink}
+        strokeOpacity="0.08"
+      />
+      <rect
+        x="22"
+        y="30"
+        width="316"
+        height="130"
+        fill={`url(#${patternId})`}
+        opacity={locked ? 0.35 : 1}
+      />
 
       <path d="M36 52 H168" stroke={theme.ink} strokeOpacity="0.055" />
       <path d="M36 138 H176" stroke={theme.ink} strokeOpacity="0.055" />
 
       <g opacity={locked ? 0.22 : 1}>
-        <path d="M255 30 H330 C334 30 338 34 338 38 V152 C338 156 334 160 330 160 H255Z" fill={rarityTone} fillOpacity={rarity === "legendary" ? 0.11 : 0.055} />
+        <path
+          d="M255 30 H330 C334 30 338 34 338 38 V152 C338 156 334 160 330 160 H255Z"
+          fill={rarityTone}
+          fillOpacity={rarity === "legendary" ? 0.11 : 0.055}
+        />
         <path d="M255 30 V160" stroke={theme.ink} strokeOpacity="0.08" />
-        <path d="M275 55 H319" stroke={rarityTone} strokeLinecap="round" strokeOpacity="0.36" strokeWidth="1.8" />
-        <path d="M289 76 H319" stroke={rarityTone} strokeLinecap="round" strokeOpacity="0.24" strokeWidth="1.8" />
-        <path d="M275 135 H319" stroke={rarityTone} strokeLinecap="round" strokeOpacity="0.26" strokeWidth="1.8" />
+        <path
+          d="M275 55 H319"
+          stroke={rarityTone}
+          strokeLinecap="round"
+          strokeOpacity="0.36"
+          strokeWidth="1.8"
+        />
+        <path
+          d="M289 76 H319"
+          stroke={rarityTone}
+          strokeLinecap="round"
+          strokeOpacity="0.24"
+          strokeWidth="1.8"
+        />
+        <path
+          d="M275 135 H319"
+          stroke={rarityTone}
+          strokeLinecap="round"
+          strokeOpacity="0.26"
+          strokeWidth="1.8"
+        />
       </g>
 
       <g opacity={locked ? 0.3 : 1}>
-        <rect x="270" y="58" width="58" height="58" rx="16" fill="#FFFDF8" fillOpacity="0.88" stroke={rarityTone} strokeOpacity={rarity === "common" ? 0.24 : 0.46} strokeWidth="1.4" />
-        <circle cx="299" cy="87" r="22" fill={theme.accent} fillOpacity={rarity === "legendary" ? 0.16 : 0.1} />
+        <rect
+          x="270"
+          y="58"
+          width="58"
+          height="58"
+          rx="16"
+          fill="#FFFDF8"
+          fillOpacity="0.88"
+          stroke={rarityTone}
+          strokeOpacity={rarity === "common" ? 0.24 : 0.46}
+          strokeWidth="1.4"
+        />
+        <circle
+          cx="299"
+          cy="87"
+          r="22"
+          fill={theme.accent}
+          fillOpacity={rarity === "legendary" ? 0.16 : 0.1}
+        />
         <svg x="275" y="63" width="48" height="48" viewBox="0 0 48 48" overflow="visible">
           <TitleGlyph iconType={iconType} theme={theme} />
         </svg>
       </g>
 
       {rarity === "epic" || rarity === "legendary" ? (
-        <path d="M42 42 H82 M42 148 H82 M278 42 H318 M278 148 H318" stroke={theme.accent} strokeLinecap="round" strokeOpacity={rarity === "legendary" ? 0.5 : 0.28} strokeWidth="1.5" />
+        <path
+          d="M42 42 H82 M42 148 H82 M278 42 H318 M278 148 H318"
+          stroke={theme.accent}
+          strokeLinecap="round"
+          strokeOpacity={rarity === "legendary" ? 0.5 : 0.28}
+          strokeWidth="1.5"
+        />
       ) : null}
       {rarity === "legendary" ? (
-        <g fill="none" stroke={theme.accent} strokeLinecap="round" strokeWidth="1.7" opacity={locked ? 0.22 : 0.46}>
+        <g
+          fill="none"
+          stroke={theme.accent}
+          strokeLinecap="round"
+          strokeWidth="1.7"
+          opacity={locked ? 0.22 : 0.46}
+        >
           <path d="M124 44 C142 36 218 36 236 44" />
           <path d="M124 146 C142 154 218 154 236 146" />
         </g>
@@ -204,11 +313,24 @@ export function TitleFrameSvg({
       {typeof progress === "number" ? (
         <g>
           <rect x="28" y="174" width="304" height="4" fill="rgba(23,18,15,0.08)" />
-          <rect x="28" y="174" width={progressWidth} height="4" fill={theme.line} opacity={locked ? 0.42 : 0.8} />
+          <rect
+            x="28"
+            y="174"
+            width={progressWidth}
+            height="4"
+            fill={theme.line}
+            opacity={locked ? 0.42 : 0.8}
+          />
         </g>
       ) : null}
       {locked ? (
-        <g fill="none" stroke="#737373" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3">
+        <g
+          fill="none"
+          stroke="#737373"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="3"
+        >
           <rect x="166" y="82" width="28" height="25" rx="6" />
           <path d="M173 82 V74 C173 64 187 64 187 74 V82" />
         </g>
@@ -216,7 +338,14 @@ export function TitleFrameSvg({
       {selected && !locked ? (
         <g>
           <rect x="309" y="28" width="28" height="28" rx="7" fill="#D71920" />
-          <path d="M316 42 L322 48 L333 36" fill="none" stroke="#FFFDF8" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" />
+          <path
+            d="M316 42 L322 48 L333 36"
+            fill="none"
+            stroke="#FFFDF8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="3"
+          />
         </g>
       ) : null}
     </svg>

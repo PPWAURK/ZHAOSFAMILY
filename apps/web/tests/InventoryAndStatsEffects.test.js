@@ -12,8 +12,10 @@ jest.mock("motion/react", () => {
     motion: new Proxy(
       {},
       {
-        get: (_target, element) =>
-          ({ children, ...props }) => React.createElement(element, props, children),
+        get:
+          (_target, element) =>
+          ({ children, ...props }) =>
+            React.createElement(element, props, children),
       },
     ),
   };

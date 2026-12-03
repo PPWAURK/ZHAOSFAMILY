@@ -1,16 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { AccessibilityInfo, Animated, Easing, View, useWindowDimensions } from "react-native";
 
-import {
-  LogoAssetLayer,
-  NoodleAssetLayer,
-} from "@/features/splash/SplashAssetLayers";
+import { LogoAssetLayer, NoodleAssetLayer } from "@/features/splash/SplashAssetLayers";
 import { SplashBackground } from "@/features/splash/SplashBrandLayers";
 import { splashScreenStyles as styles } from "@/features/splash/SplashScreen.styles";
 import {

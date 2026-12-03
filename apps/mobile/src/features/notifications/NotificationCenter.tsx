@@ -309,7 +309,9 @@ export function NotificationCenter({ language, onOpenEntry }: NotificationCenter
                       <View style={styles.rowBody}>
                         <Text style={styles.rowTitle}>{item.title}</Text>
                         <Text style={styles.rowText}>{item.body}</Text>
-                        <Text style={styles.rowTime}>{formatRelativeTime(item.createdAt, copy)}</Text>
+                        <Text style={styles.rowTime}>
+                          {formatRelativeTime(item.createdAt, copy)}
+                        </Text>
                       </View>
                     </FeedbackPressable>
                   )}

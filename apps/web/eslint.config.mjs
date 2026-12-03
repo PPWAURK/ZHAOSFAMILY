@@ -43,7 +43,7 @@ export default [
       },
     },
     rules: {
-      "eqeqeq": ["error", "always"],
+      eqeqeq: ["error", "always"],
       "no-console": ["warn", { allow: ["warn", "error"] }],
       "no-debugger": "error",
       "no-var": "error",

@@ -44,9 +44,7 @@ function getSubmitLabel(
 ): string {
   if (isUploading) return "正在上传...";
   if (pendingFileCount === 0) return "没有待上传的资料";
-  return hasFailed
-    ? `重试并上传 ${pendingFileCount} 份资料`
-    : `上传 ${pendingFileCount} 份资料`;
+  return hasFailed ? `重试并上传 ${pendingFileCount} 份资料` : `上传 ${pendingFileCount} 份资料`;
 }
 
 export default function TrainingUploadWorkspace({
@@ -97,9 +95,7 @@ export default function TrainingUploadWorkspace({
         <p className={styles.hint}>
           选好文件后，在每份资料下方勾选它适用的岗位（可多选），再一次提交即可。
         </p>
-        {positionsError ? (
-          <p className={pageStyles.materialLoadError}>{positionsError}</p>
-        ) : null}
+        {positionsError ? <p className={pageStyles.materialLoadError}>{positionsError}</p> : null}
         <label
           className={styles.dropzone}
           onDragOver={(event) => event.preventDefault()}

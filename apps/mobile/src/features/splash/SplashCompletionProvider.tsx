@@ -9,9 +9,7 @@ type SplashCompletionProviderProps = {
   children: ReactNode;
 };
 
-export function SplashCompletionProvider({
-  children,
-}: SplashCompletionProviderProps): ReactNode {
+export function SplashCompletionProvider({ children }: SplashCompletionProviderProps): ReactNode {
   const [isSplashComplete, setIsSplashComplete] = useState(false);
   const authStatus = useStore(mobileAuthStore, (state) => state.status);
 

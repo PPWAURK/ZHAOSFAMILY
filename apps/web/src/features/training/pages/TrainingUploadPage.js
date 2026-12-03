@@ -85,8 +85,7 @@ export default function TrainingUploadPage() {
 
   const canCreateMaterial = user?.permissions?.includes("training.material.create");
   const positionOptions = useMemo(
-    () =>
-      flattenTrainingPositions(positions).filter((position) => position.isActive),
+    () => flattenTrainingPositions(positions).filter((position) => position.isActive),
     [positions],
   );
   const pendingFileCount = getPendingItems(queuedFiles).length;
@@ -127,27 +126,18 @@ export default function TrainingUploadPage() {
       setQueuedFiles((currentFiles) => [
         ...currentFiles,
         ...accepted.map((file) =>
-          createQueuedFile(
-            file,
-            `${file.name}-${file.lastModified}-${nextFileIdRef.current++}`,
-          ),
+          createQueuedFile(file, `${file.name}-${file.lastModified}-${nextFileIdRef.current++}`),
         ),
       ]);
     }
 
     setUploadSummary(null);
-    setErrorMessage(
-      oversizedCount > 0
-        ? `${oversizedCount} 个文件超过 5GB，未加入上传队列。`
-        : "",
-    );
+    setErrorMessage(oversizedCount > 0 ? `${oversizedCount} 个文件超过 5GB，未加入上传队列。` : "");
   }
 
   function updateQueuedFile(fileId, changes) {
     setQueuedFiles((currentFiles) =>
-      currentFiles.map((item) =>
-        item.id === fileId ? { ...item, ...changes } : item,
-      ),
+      currentFiles.map((item) => (item.id === fileId ? { ...item, ...changes } : item)),
     );
   }
 
@@ -163,27 +153,21 @@ export default function TrainingUploadPage() {
     setQueuedFiles((currentFiles) => {
       const source = currentFiles.find((item) => item.id === fileId);
 
-      return source
-        ? applyPositionsToAll(currentFiles, source.positionIds)
-        : currentFiles;
+      return source ? applyPositionsToAll(currentFiles, source.positionIds) : currentFiles;
     });
   }
 
   function removeFile(fileId) {
     if (isUploading) return;
 
-    setQueuedFiles((currentFiles) =>
-      currentFiles.filter((item) => item.id !== fileId),
-    );
+    setQueuedFiles((currentFiles) => currentFiles.filter((item) => item.id !== fileId));
     setUploadSummary(null);
   }
 
   function clearUploadedFiles() {
     if (isUploading) return;
 
-    setQueuedFiles((currentFiles) =>
-      currentFiles.filter((item) => item.status !== "uploaded"),
-    );
+    setQueuedFiles((currentFiles) => currentFiles.filter((item) => item.status !== "uploaded"));
     setUploadSummary(null);
   }
 
@@ -207,8 +191,7 @@ export default function TrainingUploadPage() {
       positionIds: item.positionIds,
       type: materialType,
       isRequired,
-      isPrintable:
-        isPrintable && uploaded.mimeType?.toLowerCase() === "application/pdf",
+      isPrintable: isPrintable && uploaded.mimeType?.toLowerCase() === "application/pdf",
       notifyUsers: shouldNotify,
       title: item.title.trim() || getFileBaseName(item.file.name),
       description: "",

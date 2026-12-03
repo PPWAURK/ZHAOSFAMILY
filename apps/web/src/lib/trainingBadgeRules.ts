@@ -38,8 +38,7 @@ export function calculateTrainingBadgeStatus(
 ): EmployeeTrainingBadge {
   const requiredAssessmentIds = badge.requiredAssessmentIds ?? [];
   const requiredScore = badge.requiredScore ?? DEFAULT_REQUIRED_SCORE;
-  const requiredCompletionRate =
-    badge.requiredCompletionRate ?? DEFAULT_REQUIRED_COMPLETION_RATE;
+  const requiredCompletionRate = badge.requiredCompletionRate ?? DEFAULT_REQUIRED_COMPLETION_RATE;
   const completedTrainingIds = new Set(employeeProgress.completedTrainingIds);
   const completedTrainingCount = badge.requiredTrainingIds.filter((trainingId) =>
     completedTrainingIds.has(trainingId),
@@ -75,7 +74,14 @@ export function calculateTrainingBadgeStatus(
   }
 
   if (progress > 0) {
-    return { badgeId: badge.id, status: "in_progress", progress, maxProgress, completionRate, score };
+    return {
+      badgeId: badge.id,
+      status: "in_progress",
+      progress,
+      maxProgress,
+      completionRate,
+      score,
+    };
   }
 
   return { badgeId: badge.id, status: "locked", progress, maxProgress, completionRate, score };

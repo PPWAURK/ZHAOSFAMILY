@@ -2,14 +2,7 @@
 
 import styles from "@/features/orders/new-order-page.module.css";
 
-export default function StepStore({
-  stores,
-  isLoading,
-  loadError,
-  selectedId,
-  onSelect,
-  copy,
-}) {
+export default function StepStore({ stores, isLoading, loadError, selectedId, onSelect, copy }) {
   const step = copy.steps[0];
 
   function renderContent() {
@@ -41,9 +34,7 @@ export default function StepStore({
               onClick={() => onSelect(store.id)}
               aria-pressed={isActive}
             >
-              <span className={styles.choiceCardIndex}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
+              <span className={styles.choiceCardIndex}>{String(index + 1).padStart(2, "0")}</span>
               <h3 className={styles.choiceCardTitle}>{store.name}</h3>
               <div className={styles.choiceCardMeta}>
                 <span>{store.storeCode}</span>

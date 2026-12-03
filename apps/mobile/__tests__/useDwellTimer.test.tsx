@@ -36,9 +36,7 @@ describe("useDwellTimer", () => {
   it("does not fire while disabled", () => {
     const onReached = jest.fn();
     ReactTestRenderer.act(() => {
-      ReactTestRenderer.create(
-        <Probe enabled={false} resetKey={1} onReached={onReached} />,
-      );
+      ReactTestRenderer.create(<Probe enabled={false} resetKey={1} onReached={onReached} />);
     });
 
     ReactTestRenderer.act(() => jest.advanceTimersByTime(10000));
@@ -49,9 +47,7 @@ describe("useDwellTimer", () => {
     const onReached = jest.fn();
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     ReactTestRenderer.act(() => {
-      renderer = ReactTestRenderer.create(
-        <Probe enabled resetKey={1} onReached={onReached} />,
-      );
+      renderer = ReactTestRenderer.create(<Probe enabled resetKey={1} onReached={onReached} />);
     });
 
     ReactTestRenderer.act(() => jest.advanceTimersByTime(4000));
@@ -69,9 +65,7 @@ describe("useDwellTimer", () => {
     const onReached = jest.fn();
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     ReactTestRenderer.act(() => {
-      renderer = ReactTestRenderer.create(
-        <Probe enabled resetKey={1} onReached={onReached} />,
-      );
+      renderer = ReactTestRenderer.create(<Probe enabled resetKey={1} onReached={onReached} />);
     });
 
     ReactTestRenderer.act(() => renderer.unmount());

@@ -1,4 +1,4 @@
-export type RecipeStatus = 'draft' | 'published';
+export type RecipeStatus = "draft" | "published";
 
 export type RecipeLocalizedText = {
   zh: string;

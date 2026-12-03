@@ -85,7 +85,13 @@ describe("WithdrawalsTab autosave", () => {
       supplierId: 8,
       year: 2026,
       products: [
-        { id: "219", nameCn: "工服T恤", designationFr: "T-shirt", unit: "Taille L", isActive: true },
+        {
+          id: "219",
+          nameCn: "工服T恤",
+          designationFr: "T-shirt",
+          unit: "Taille L",
+          isActive: true,
+        },
       ],
       stores: [
         { id: 3, name: "ZHAO Louvre", storeCode: 3 },

@@ -292,7 +292,8 @@ export const NEW_ORDER_COPY = {
     toastClose: "Close",
     orderNumberLabel: "Order number",
     sharePromptTitle: "Order ready to send",
-    sharePromptSubtitle: "Share the PDF directly to WeChat. After sharing, you will move to order history.",
+    sharePromptSubtitle:
+      "Share the PDF directly to WeChat. After sharing, you will move to order history.",
     shareToWechatButton: "Send to WeChat",
     shareLaterButton: "Later",
     sharingOrder: "Preparing share…",
@@ -473,8 +474,7 @@ export const NEW_ORDER_COPY = {
     orderCannotEdit:
       "Cette commande contient déjà un retour et ne peut pas être modifiée directement.",
     pdfOpenError: "Impossible d'ouvrir l'aperçu PDF. Rouvrez-le depuis l'historique.",
-    pdfShareError:
-      "Impossible de partager le PDF. Telechargez-le depuis l'historique.",
+    pdfShareError: "Impossible de partager le PDF. Telechargez-le depuis l'historique.",
     editSupplierLocked: "Le fournisseur ne peut pas être modifié lors de l'édition d'une commande.",
     stockLabel: "Stock",
     inStock: "En stock",

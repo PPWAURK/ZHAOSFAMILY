@@ -28,7 +28,10 @@ import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import styles from "@/features/recipes/recipe-management-page.module.css";
 
 type DashboardLanguage = "zh" | "en" | "fr";
-type EditableRecipe = Omit<Recipe, "id" | "coverImageUrl" | "finishedImageUrl" | "note" | "ingredients" | "steps"> & {
+type EditableRecipe = Omit<
+  Recipe,
+  "id" | "coverImageUrl" | "finishedImageUrl" | "note" | "ingredients" | "steps"
+> & {
   id: number | string;
   coverImageUrl: string;
   finishedImageUrl: string;
@@ -65,9 +68,7 @@ function createDraftRecipe(): EditableRecipe {
     note: { zh: "", fr: "" },
     status: "draft",
     jobRoles: [],
-    ingredients: [
-      { name: { zh: "", fr: "" }, quantity: 0, unit: { zh: "g", fr: "g" } },
-    ],
+    ingredients: [{ name: { zh: "", fr: "" }, quantity: 0, unit: { zh: "g", fr: "g" } }],
     steps: [{ instruction: { zh: "", fr: "" } }],
     createdAt: "",
     updatedAt: "",
@@ -104,9 +105,7 @@ function toSaveRequest(recipe: EditableRecipe): CreateRecipeRequest {
     preparationMinutes: recipe.preparationMinutes,
     cookingMinutes: recipe.cookingMinutes,
     ...(recipe.coverImageUrl.trim() ? { coverImageUrl: recipe.coverImageUrl.trim() } : {}),
-    ...(recipe.finishedImageUrl.trim()
-      ? { finishedImageUrl: recipe.finishedImageUrl.trim() }
-      : {}),
+    ...(recipe.finishedImageUrl.trim() ? { finishedImageUrl: recipe.finishedImageUrl.trim() } : {}),
     ...(recipe.note.zh.trim() || recipe.note.fr.trim()
       ? {
           note: {
@@ -142,8 +141,7 @@ function getRecipeValidationError(recipe: EditableRecipe): string | null {
   if (
     recipe.ingredients.some(
       (ingredient) =>
-        !isLocalizedTextComplete(ingredient.name) ||
-        !isLocalizedTextComplete(ingredient.unit),
+        !isLocalizedTextComplete(ingredient.name) || !isLocalizedTextComplete(ingredient.unit),
     )
   ) {
     return "每项食材和单位都需要填写中文和法文。";
@@ -151,10 +149,7 @@ function getRecipeValidationError(recipe: EditableRecipe): string | null {
   if (recipe.steps.some((step) => !isLocalizedTextComplete(step.instruction))) {
     return "每个制作步骤都需要填写中文和法文。";
   }
-  if (
-    (recipe.note.zh.trim() || recipe.note.fr.trim()) &&
-    !isLocalizedTextComplete(recipe.note)
-  ) {
+  if ((recipe.note.zh.trim() || recipe.note.fr.trim()) && !isLocalizedTextComplete(recipe.note)) {
     return "备注如需填写，请同时填写中文和法文。";
   }
 
@@ -182,16 +177,18 @@ export default function RecipeManagementPage() {
     () =>
       recipes.filter((recipe) => {
         const query = searchTerm.trim().toLowerCase();
-        const matchesSearch = !query || [
-          recipe.name.zh,
-          recipe.name.fr,
-          recipe.category.zh,
-          recipe.category.fr,
-          ...recipe.tags.flatMap((tag) => [tag.zh, tag.fr]),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(query);
+        const matchesSearch =
+          !query ||
+          [
+            recipe.name.zh,
+            recipe.name.fr,
+            recipe.category.zh,
+            recipe.category.fr,
+            ...recipe.tags.flatMap((tag) => [tag.zh, tag.fr]),
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(query);
         const matchesStatus = statusFilter === "all" || recipe.status === statusFilter;
 
         return matchesSearch && matchesStatus;
@@ -224,9 +221,7 @@ export default function RecipeManagementPage() {
     if (!selectedRecipe) return;
 
     setRecipes((current) =>
-      current.map((recipe) =>
-        recipe.id === selectedRecipe.id ? { ...recipe, ...patch } : recipe,
-      ),
+      current.map((recipe) => (recipe.id === selectedRecipe.id ? { ...recipe, ...patch } : recipe)),
     );
     setSaveError("");
   }
@@ -267,24 +262,25 @@ export default function RecipeManagementPage() {
     if (!selectedRecipe) return;
     updateSelectedRecipe({
       steps: selectedRecipe.steps.map((step, stepIndex) =>
-        stepIndex === index
-          ? { instruction: { ...step.instruction, [language]: value } }
-          : step,
+        stepIndex === index ? { instruction: { ...step.instruction, [language]: value } } : step,
       ),
     });
   }
 
   function updateTags(language: "zh" | "fr", value: string): void {
     if (!selectedRecipe) return;
-    const texts = value.split(",").map((tag) => tag.trim()).filter(Boolean);
+    const texts = value
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean);
 
     setRecipes((current) =>
       current.map((recipe) => {
         if (recipe.id !== selectedRecipe.id) return recipe;
 
         const tags = texts.map((text, index) => ({
-          zh: language === "zh" ? text : recipe.tags[index]?.zh ?? "",
-          fr: language === "fr" ? text : recipe.tags[index]?.fr ?? "",
+          zh: language === "zh" ? text : (recipe.tags[index]?.zh ?? ""),
+          fr: language === "fr" ? text : (recipe.tags[index]?.fr ?? ""),
         }));
 
         return { ...recipe, tags };
@@ -350,9 +346,10 @@ export default function RecipeManagementPage() {
       setIsSaving(true);
       setSaveError("");
       const payload = toSaveRequest(recipeToSave);
-      const savedRecipe = typeof recipeToSave.id === "number"
-        ? await updateRecipe(recipeToSave.id, payload)
-        : await createRecipe(payload);
+      const savedRecipe =
+        typeof recipeToSave.id === "number"
+          ? await updateRecipe(recipeToSave.id, payload)
+          : await createRecipe(payload);
       const nextRecipe = toEditableRecipe(savedRecipe);
       setRecipes((current) =>
         current.map((recipe) => (recipe.id === recipeToSave.id ? nextRecipe : recipe)),
@@ -376,11 +373,17 @@ export default function RecipeManagementPage() {
             aria-expanded={menuOpen}
             aria-label={menuOpen ? menuLabels.close : menuLabels.open}
           >
-            <span className={styles.menuToggleIcon} aria-hidden="true"><span /><span /><span /></span>
+            <span className={styles.menuToggleIcon} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
             {menuOpen ? menuLabels.close : menuLabels.open}
           </button>
           <div className={styles.topIndex}>
-            <span><span className={styles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY</span>
+            <span>
+              <span className={styles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY
+            </span>
             <span>食谱 · RECIPE LIBRARY</span>
           </div>
         </div>
@@ -388,38 +391,426 @@ export default function RecipeManagementPage() {
           {DASHBOARD_LANGUAGES.map((option, index) => (
             <Fragment key={option.value}>
               {index > 0 ? <span className={styles.topLangSep}>/</span> : null}
-              <button type="button" className={`${styles.topLangBtn} ${lang === option.value ? styles.topLangActive : ""}`} onClick={() => setLang(option.value as DashboardLanguage)}>{option.label}</button>
+              <button
+                type="button"
+                className={`${styles.topLangBtn} ${lang === option.value ? styles.topLangActive : ""}`}
+                onClick={() => setLang(option.value as DashboardLanguage)}
+              >
+                {option.label}
+              </button>
             </Fragment>
           ))}
         </div>
       </header>
 
-      <motion.section className={styles.workspace} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+      <motion.section
+        className={styles.workspace}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+      >
         <div className={styles.heading}>
-          <div><p className={styles.kicker}><span /> 全门店共用 · 岗位内容库</p><h1>食谱<span>管理</span></h1><p>保存后，已发布食谱会按分配岗位同步给手机端成员。</p></div>
-          <button type="button" className={styles.primaryButton} onClick={handleNewRecipe}>新建食谱 <span>＋</span></button>
+          <div>
+            <p className={styles.kicker}>
+              <span /> 全门店共用 · 岗位内容库
+            </p>
+            <h1>
+              食谱<span>管理</span>
+            </h1>
+            <p>保存后，已发布食谱会按分配岗位同步给手机端成员。</p>
+          </div>
+          <button type="button" className={styles.primaryButton} onClick={handleNewRecipe}>
+            新建食谱 <span>＋</span>
+          </button>
         </div>
 
         <div className={styles.layout}>
           <aside className={styles.recipeList}>
             <div className={styles.listToolbar}>
-              <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="搜索名称、分类或标签" aria-label="搜索食谱" />
-              <div className={styles.statusFilters}>{[["all", "全部"], ["published", "已发布"], ["draft", "草稿"]].map(([value, label]) => <button type="button" key={value} className={statusFilter === value ? styles.statusActive : ""} onClick={() => setStatusFilter(value as "all" | RecipeStatus)}>{label}</button>)}</div>
+              <input
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="搜索名称、分类或标签"
+                aria-label="搜索食谱"
+              />
+              <div className={styles.statusFilters}>
+                {[
+                  ["all", "全部"],
+                  ["published", "已发布"],
+                  ["draft", "草稿"],
+                ].map(([value, label]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={statusFilter === value ? styles.statusActive : ""}
+                    onClick={() => setStatusFilter(value as "all" | RecipeStatus)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
             <p className={styles.listSummary}>{visibleRecipes.length} 道食谱</p>
             {loadError ? <p className={styles.empty}>{loadError}</p> : null}
-            <div className={styles.recipeRows}>{visibleRecipes.map((recipe) => <button type="button" key={recipe.id} className={`${styles.recipeRow} ${selectedRecipe?.id === recipe.id ? styles.recipeRowActive : ""}`} onClick={() => { setSelectedId(recipe.id); setSaveError(""); setImageError(""); }}><img src={recipe.coverImageUrl ? resolveRecipeImageUrl(recipe.coverImageUrl) : FALLBACK_IMAGE} alt="" /><span className={styles.recipeRowBody}><span className={styles.recipeRowTop}><em>{recipe.status === "published" ? "已发布" : "草稿"}</em><small>{localizedLabel(recipe.category, "zh")} / {localizedLabel(recipe.category, "fr")}</small></span><strong>{localizedLabel(recipe.name, "zh")} / {localizedLabel(recipe.name, "fr")}</strong><small>{roleNames(recipe.jobRoles) || "未分配岗位"}</small></span></button>)}</div>
+            <div className={styles.recipeRows}>
+              {visibleRecipes.map((recipe) => (
+                <button
+                  type="button"
+                  key={recipe.id}
+                  className={`${styles.recipeRow} ${selectedRecipe?.id === recipe.id ? styles.recipeRowActive : ""}`}
+                  onClick={() => {
+                    setSelectedId(recipe.id);
+                    setSaveError("");
+                    setImageError("");
+                  }}
+                >
+                  <img
+                    src={
+                      recipe.coverImageUrl
+                        ? resolveRecipeImageUrl(recipe.coverImageUrl)
+                        : FALLBACK_IMAGE
+                    }
+                    alt=""
+                  />
+                  <span className={styles.recipeRowBody}>
+                    <span className={styles.recipeRowTop}>
+                      <em>{recipe.status === "published" ? "已发布" : "草稿"}</em>
+                      <small>
+                        {localizedLabel(recipe.category, "zh")} /{" "}
+                        {localizedLabel(recipe.category, "fr")}
+                      </small>
+                    </span>
+                    <strong>
+                      {localizedLabel(recipe.name, "zh")} / {localizedLabel(recipe.name, "fr")}
+                    </strong>
+                    <small>{roleNames(recipe.jobRoles) || "未分配岗位"}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
           </aside>
 
           {selectedRecipe ? (
             <section className={styles.editor}>
-              <div className={styles.editorHead}><div><p>正在编辑</p><h2>{localizedLabel(selectedRecipe.name, "zh")} / {localizedLabel(selectedRecipe.name, "fr")}</h2></div><div className={styles.editorActions}>{saveError ? <span className={styles.saveError}>{saveError}</span> : null}<button type="button" className={styles.outlineButton} disabled={isSaving || uploadingImage !== null} onClick={() => void saveRecipe(selectedRecipe.status === "published" ? "draft" : "published")}>{selectedRecipe.status === "published" ? "转为草稿并保存" : "发布"}</button><button type="button" className={styles.primaryButton} disabled={isSaving || uploadingImage !== null} onClick={() => void saveRecipe()}>{isSaving ? "保存中" : "保存更改"}</button></div></div>
-              <div className={styles.editorGrid}><label className={styles.field}><span>食谱名称（中文）</span><input value={selectedRecipe.name.zh} onChange={(event) => updateSelectedRecipe({ name: { ...selectedRecipe.name, zh: event.target.value } })} /></label><label className={styles.field}><span>Nom de la recette (FR)</span><input value={selectedRecipe.name.fr} onChange={(event) => updateSelectedRecipe({ name: { ...selectedRecipe.name, fr: event.target.value } })} /></label><label className={styles.field}><span>分类（中文）</span><input value={selectedRecipe.category.zh} onChange={(event) => updateSelectedRecipe({ category: { ...selectedRecipe.category, zh: event.target.value } })} /></label><label className={styles.field}><span>Catégorie (FR)</span><input value={selectedRecipe.category.fr} onChange={(event) => updateSelectedRecipe({ category: { ...selectedRecipe.category, fr: event.target.value } })} /></label><label className={styles.field}><span>标签（中文，以逗号分隔）</span><input value={tagsToText(selectedRecipe.tags, "zh")} onChange={(event) => updateTags("zh", event.target.value)} /></label><label className={styles.field}><span>Tags (FR, séparés par des virgules)</span><input value={tagsToText(selectedRecipe.tags, "fr")} onChange={(event) => updateTags("fr", event.target.value)} /></label><label className={styles.field}><span>基础份数</span><input type="number" min="1" value={selectedRecipe.servings} onChange={(event) => updateSelectedRecipe({ servings: Number(event.target.value) })} /></label><label className={styles.field}><span>准备 / 烹饪时间（分钟）</span><div className={styles.timeFields}><input type="number" min="0" value={selectedRecipe.preparationMinutes} onChange={(event) => updateSelectedRecipe({ preparationMinutes: Number(event.target.value) })} /><input type="number" min="0" value={selectedRecipe.cookingMinutes} onChange={(event) => updateSelectedRecipe({ cookingMinutes: Number(event.target.value) })} /></div></label><label className={styles.field}><span>备注（中文）</span><input value={selectedRecipe.note.zh} onChange={(event) => updateSelectedRecipe({ note: { ...selectedRecipe.note, zh: event.target.value } })} /></label><label className={styles.field}><span>Note (FR)</span><input value={selectedRecipe.note.fr} onChange={(event) => updateSelectedRecipe({ note: { ...selectedRecipe.note, fr: event.target.value } })} /></label></div>
-              <section className={styles.assignment}><div><p>岗位可见范围</p><span>手机端成员只会看到已发布且分配给其岗位的食谱。</span></div><div className={styles.roleChoices}>{RECIPE_ROLE_OPTIONS.map((role) => <button type="button" key={role.value} className={selectedRecipe.jobRoles.includes(role.value) ? styles.roleChoiceActive : ""} onClick={() => toggleRole(role.value)}>{role.label}</button>)}</div></section>
-              <div className={styles.contentColumns}><section><div className={styles.sectionHeading}><h3>食材及用量</h3><button type="button" onClick={() => updateSelectedRecipe({ ingredients: [...selectedRecipe.ingredients, { name: { zh: "", fr: "" }, quantity: 0, unit: { zh: "g", fr: "g" } }] })}>添加食材</button></div><div className={styles.ingredients}>{selectedRecipe.ingredients.map((ingredient, index) => <div className={styles.ingredientRow} key={`${selectedRecipe.id}-${index}`}><input value={ingredient.name.zh} placeholder="食材（中文）" onChange={(event) => updateIngredientText(index, "name", "zh", event.target.value)} /><input value={ingredient.name.fr} placeholder="Ingrédient (FR)" onChange={(event) => updateIngredientText(index, "name", "fr", event.target.value)} /><input type="number" value={ingredient.quantity} onChange={(event) => updateIngredientQuantity(index, event.target.value)} /><input value={ingredient.unit.zh} placeholder="单位" onChange={(event) => updateIngredientText(index, "unit", "zh", event.target.value)} /><input value={ingredient.unit.fr} placeholder="Unité" onChange={(event) => updateIngredientText(index, "unit", "fr", event.target.value)} /></div>)}</div></section><section><div className={styles.sectionHeading}><h3>制作步骤</h3><button type="button" onClick={() => updateSelectedRecipe({ steps: [...selectedRecipe.steps, { instruction: { zh: "", fr: "" } }] })}>添加步骤</button></div><ol className={styles.steps}>{selectedRecipe.steps.map((step, index) => <li key={`${selectedRecipe.id}-${index}`}><div className={styles.stepTranslations}><textarea value={step.instruction.zh} placeholder="步骤（中文）" onChange={(event) => updateStep(index, "zh", event.target.value)} aria-label={`步骤 ${index + 1}（中文）`} /><textarea value={step.instruction.fr} placeholder="Étape (FR)" onChange={(event) => updateStep(index, "fr", event.target.value)} aria-label={`步骤 ${index + 1}（法文）`} /></div></li>)}</ol></section></div>
-              <section className={styles.images}><div className={styles.imageField}><span>封面图</span><div className={styles.imagePreview}><img src={selectedRecipe.coverImageUrl ? resolveRecipeImageUrl(selectedRecipe.coverImageUrl) : FALLBACK_IMAGE} alt="食谱封面预览" /></div><label className={styles.imageUploadButton}><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingImage !== null} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void uploadRecipeImageFile("cover", file); }} />{uploadingImage === "cover" ? "上传中…" : "上传封面图"}</label></div><div className={styles.imageField}><span>成品图</span><div className={styles.imagePreview}><img src={selectedRecipe.finishedImageUrl ? resolveRecipeImageUrl(selectedRecipe.finishedImageUrl) : FALLBACK_IMAGE} alt="成品图预览" /></div><label className={styles.imageUploadButton}><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingImage !== null} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void uploadRecipeImageFile("finished", file); }} />{uploadingImage === "finished" ? "上传中…" : "上传成品图"}</label></div>{imageError ? <p className={styles.imageError}>{imageError}</p> : null}</section>
+              <div className={styles.editorHead}>
+                <div>
+                  <p>正在编辑</p>
+                  <h2>
+                    {localizedLabel(selectedRecipe.name, "zh")} /{" "}
+                    {localizedLabel(selectedRecipe.name, "fr")}
+                  </h2>
+                </div>
+                <div className={styles.editorActions}>
+                  {saveError ? <span className={styles.saveError}>{saveError}</span> : null}
+                  <button
+                    type="button"
+                    className={styles.outlineButton}
+                    disabled={isSaving || uploadingImage !== null}
+                    onClick={() =>
+                      void saveRecipe(selectedRecipe.status === "published" ? "draft" : "published")
+                    }
+                  >
+                    {selectedRecipe.status === "published" ? "转为草稿并保存" : "发布"}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.primaryButton}
+                    disabled={isSaving || uploadingImage !== null}
+                    onClick={() => void saveRecipe()}
+                  >
+                    {isSaving ? "保存中" : "保存更改"}
+                  </button>
+                </div>
+              </div>
+              <div className={styles.editorGrid}>
+                <label className={styles.field}>
+                  <span>食谱名称（中文）</span>
+                  <input
+                    value={selectedRecipe.name.zh}
+                    onChange={(event) =>
+                      updateSelectedRecipe({
+                        name: { ...selectedRecipe.name, zh: event.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>Nom de la recette (FR)</span>
+                  <input
+                    value={selectedRecipe.name.fr}
+                    onChange={(event) =>
+                      updateSelectedRecipe({
+                        name: { ...selectedRecipe.name, fr: event.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>分类（中文）</span>
+                  <input
+                    value={selectedRecipe.category.zh}
+                    onChange={(event) =>
+                      updateSelectedRecipe({
+                        category: { ...selectedRecipe.category, zh: event.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>Catégorie (FR)</span>
+                  <input
+                    value={selectedRecipe.category.fr}
+                    onChange={(event) =>
+                      updateSelectedRecipe({
+                        category: { ...selectedRecipe.category, fr: event.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>标签（中文，以逗号分隔）</span>
+                  <input
+                    value={tagsToText(selectedRecipe.tags, "zh")}
+                    onChange={(event) => updateTags("zh", event.target.value)}
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>Tags (FR, séparés par des virgules)</span>
+                  <input
+                    value={tagsToText(selectedRecipe.tags, "fr")}
+                    onChange={(event) => updateTags("fr", event.target.value)}
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>基础份数</span>
+                  <input
+                    type="number"
+                    min="1"
+                    value={selectedRecipe.servings}
+                    onChange={(event) =>
+                      updateSelectedRecipe({ servings: Number(event.target.value) })
+                    }
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>准备 / 烹饪时间（分钟）</span>
+                  <div className={styles.timeFields}>
+                    <input
+                      type="number"
+                      min="0"
+                      value={selectedRecipe.preparationMinutes}
+                      onChange={(event) =>
+                        updateSelectedRecipe({ preparationMinutes: Number(event.target.value) })
+                      }
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      value={selectedRecipe.cookingMinutes}
+                      onChange={(event) =>
+                        updateSelectedRecipe({ cookingMinutes: Number(event.target.value) })
+                      }
+                    />
+                  </div>
+                </label>
+                <label className={styles.field}>
+                  <span>备注（中文）</span>
+                  <input
+                    value={selectedRecipe.note.zh}
+                    onChange={(event) =>
+                      updateSelectedRecipe({
+                        note: { ...selectedRecipe.note, zh: event.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span>Note (FR)</span>
+                  <input
+                    value={selectedRecipe.note.fr}
+                    onChange={(event) =>
+                      updateSelectedRecipe({
+                        note: { ...selectedRecipe.note, fr: event.target.value },
+                      })
+                    }
+                  />
+                </label>
+              </div>
+              <section className={styles.assignment}>
+                <div>
+                  <p>岗位可见范围</p>
+                  <span>手机端成员只会看到已发布且分配给其岗位的食谱。</span>
+                </div>
+                <div className={styles.roleChoices}>
+                  {RECIPE_ROLE_OPTIONS.map((role) => (
+                    <button
+                      type="button"
+                      key={role.value}
+                      className={
+                        selectedRecipe.jobRoles.includes(role.value) ? styles.roleChoiceActive : ""
+                      }
+                      onClick={() => toggleRole(role.value)}
+                    >
+                      {role.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+              <div className={styles.contentColumns}>
+                <section>
+                  <div className={styles.sectionHeading}>
+                    <h3>食材及用量</h3>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSelectedRecipe({
+                          ingredients: [
+                            ...selectedRecipe.ingredients,
+                            { name: { zh: "", fr: "" }, quantity: 0, unit: { zh: "g", fr: "g" } },
+                          ],
+                        })
+                      }
+                    >
+                      添加食材
+                    </button>
+                  </div>
+                  <div className={styles.ingredients}>
+                    {selectedRecipe.ingredients.map((ingredient, index) => (
+                      <div className={styles.ingredientRow} key={`${selectedRecipe.id}-${index}`}>
+                        <input
+                          value={ingredient.name.zh}
+                          placeholder="食材（中文）"
+                          onChange={(event) =>
+                            updateIngredientText(index, "name", "zh", event.target.value)
+                          }
+                        />
+                        <input
+                          value={ingredient.name.fr}
+                          placeholder="Ingrédient (FR)"
+                          onChange={(event) =>
+                            updateIngredientText(index, "name", "fr", event.target.value)
+                          }
+                        />
+                        <input
+                          type="number"
+                          value={ingredient.quantity}
+                          onChange={(event) => updateIngredientQuantity(index, event.target.value)}
+                        />
+                        <input
+                          value={ingredient.unit.zh}
+                          placeholder="单位"
+                          onChange={(event) =>
+                            updateIngredientText(index, "unit", "zh", event.target.value)
+                          }
+                        />
+                        <input
+                          value={ingredient.unit.fr}
+                          placeholder="Unité"
+                          onChange={(event) =>
+                            updateIngredientText(index, "unit", "fr", event.target.value)
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+                <section>
+                  <div className={styles.sectionHeading}>
+                    <h3>制作步骤</h3>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSelectedRecipe({
+                          steps: [...selectedRecipe.steps, { instruction: { zh: "", fr: "" } }],
+                        })
+                      }
+                    >
+                      添加步骤
+                    </button>
+                  </div>
+                  <ol className={styles.steps}>
+                    {selectedRecipe.steps.map((step, index) => (
+                      <li key={`${selectedRecipe.id}-${index}`}>
+                        <div className={styles.stepTranslations}>
+                          <textarea
+                            value={step.instruction.zh}
+                            placeholder="步骤（中文）"
+                            onChange={(event) => updateStep(index, "zh", event.target.value)}
+                            aria-label={`步骤 ${index + 1}（中文）`}
+                          />
+                          <textarea
+                            value={step.instruction.fr}
+                            placeholder="Étape (FR)"
+                            onChange={(event) => updateStep(index, "fr", event.target.value)}
+                            aria-label={`步骤 ${index + 1}（法文）`}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              </div>
+              <section className={styles.images}>
+                <div className={styles.imageField}>
+                  <span>封面图</span>
+                  <div className={styles.imagePreview}>
+                    <img
+                      src={
+                        selectedRecipe.coverImageUrl
+                          ? resolveRecipeImageUrl(selectedRecipe.coverImageUrl)
+                          : FALLBACK_IMAGE
+                      }
+                      alt="食谱封面预览"
+                    />
+                  </div>
+                  <label className={styles.imageUploadButton}>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingImage !== null}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        void uploadRecipeImageFile("cover", file);
+                      }}
+                    />
+                    {uploadingImage === "cover" ? "上传中…" : "上传封面图"}
+                  </label>
+                </div>
+                <div className={styles.imageField}>
+                  <span>成品图</span>
+                  <div className={styles.imagePreview}>
+                    <img
+                      src={
+                        selectedRecipe.finishedImageUrl
+                          ? resolveRecipeImageUrl(selectedRecipe.finishedImageUrl)
+                          : FALLBACK_IMAGE
+                      }
+                      alt="成品图预览"
+                    />
+                  </div>
+                  <label className={styles.imageUploadButton}>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingImage !== null}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        void uploadRecipeImageFile("finished", file);
+                      }}
+                    />
+                    {uploadingImage === "finished" ? "上传中…" : "上传成品图"}
+                  </label>
+                </div>
+                {imageError ? <p className={styles.imageError}>{imageError}</p> : null}
+              </section>
             </section>
-          ) : <section className={styles.editor}><p className={styles.empty}>暂无食谱。点击“新建食谱”后即可录入真实数据。</p></section>}
+          ) : (
+            <section className={styles.editor}>
+              <p className={styles.empty}>暂无食谱。点击“新建食谱”后即可录入真实数据。</p>
+            </section>
+          )}
         </div>
       </motion.section>
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} lang={lang} />

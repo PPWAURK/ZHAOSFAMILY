@@ -66,9 +66,7 @@ export default function TrainingUploadQueueItem({
           </span>
         </div>
         <div className={styles.cardStatus}>
-          <span className={getStatusClassName(item.status)}>
-            {STATUS_LABELS[item.status]}
-          </span>
+          <span className={getStatusClassName(item.status)}>{STATUS_LABELS[item.status]}</span>
           <button
             type="button"
             onClick={() => onRemove(item.id)}

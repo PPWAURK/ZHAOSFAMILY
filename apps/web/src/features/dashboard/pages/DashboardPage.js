@@ -155,7 +155,6 @@ export default function DashboardPage() {
         </h1>
 
         <p className={styles.lede}>{t.lede}</p>
-
       </motion.section>
 
       <DashboardNewsModule lang={lang} copy={newsCopy} />

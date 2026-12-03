@@ -39,9 +39,7 @@ function hasStartedMaterial(material: TrainingPlanMaterial): boolean {
   );
 }
 
-export function buildTrainingGuidedFlow(
-  plan: TrainingPlan,
-): TrainingGuidedFlowState {
+export function buildTrainingGuidedFlow(plan: TrainingPlan): TrainingGuidedFlowState {
   const required = plan.required;
   const optional = plan.optional;
   const hasRequiredMaterials = required.length > 0;
@@ -85,8 +83,7 @@ export function buildTrainingGuidedFlow(
     hasRequiredMaterials,
     hasStartedRequiredMaterials,
     completedAllRequired,
-    currentMaterial:
-      currentRequiredIndex === -1 ? null : required[currentRequiredIndex] ?? null,
+    currentMaterial: currentRequiredIndex === -1 ? null : (required[currentRequiredIndex] ?? null),
     requiredTotal: required.length,
     requiredCompleted,
     optionalTotal: optional.length,
@@ -100,10 +97,7 @@ export function isRequiredMaterialLocked(
   flow: TrainingGuidedFlowState,
   materialId: number,
 ): boolean {
-  return (
-    flow.requiredStates.find((state) => state.materialId === materialId)?.isLocked ??
-    false
-  );
+  return flow.requiredStates.find((state) => state.materialId === materialId)?.isLocked ?? false;
 }
 
 export type RequiredMaterialGroupItem = {

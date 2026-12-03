@@ -31,9 +31,7 @@ export function buildCreateOrderItems(quantities: QuantityMap): CreateOrderItem[
       return {
         productId,
         quantity: parsedQuantity,
-        ...(Number.isInteger(specificationSlot)
-          ? { specificationSlot }
-          : {}),
+        ...(Number.isInteger(specificationSlot) ? { specificationSlot } : {}),
       };
     })
     .filter(

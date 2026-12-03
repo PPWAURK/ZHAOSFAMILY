@@ -4,8 +4,7 @@ export function isImageMaterial(material: TrainingPlanMaterial | null): boolean 
   if (!material) return false;
 
   return (
-    material.type.toLowerCase() === "image" ||
-    material.mimeType.toLowerCase().startsWith("image/")
+    material.type.toLowerCase() === "image" || material.mimeType.toLowerCase().startsWith("image/")
   );
 }
 
@@ -13,8 +12,7 @@ export function isVideoMaterial(material: TrainingPlanMaterial | null): boolean 
   if (!material) return false;
 
   return (
-    material.type.toLowerCase() === "video" ||
-    material.mimeType.toLowerCase().startsWith("video/")
+    material.type.toLowerCase() === "video" || material.mimeType.toLowerCase().startsWith("video/")
   );
 }
 
@@ -22,8 +20,7 @@ export function isPdfMaterial(material: TrainingPlanMaterial | null): boolean {
   if (!material) return false;
 
   return (
-    material.type.toLowerCase() === "pdf" ||
-    material.mimeType.toLowerCase() === "application/pdf"
+    material.type.toLowerCase() === "pdf" || material.mimeType.toLowerCase() === "application/pdf"
   );
 }
 

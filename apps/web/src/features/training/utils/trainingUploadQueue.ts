@@ -13,12 +13,7 @@ export const MEDIA_TYPE_OPTIONS = [
   { value: "OTHER", label: "其他" },
 ] as const;
 
-export type UploadStatus =
-  | "ready"
-  | "uploading"
-  | "creating"
-  | "uploaded"
-  | "failed";
+export type UploadStatus = "ready" | "uploading" | "creating" | "uploaded" | "failed";
 
 export type QueuedTrainingFile = {
   id: string;
@@ -47,9 +42,7 @@ export function getMediaTypeForFile(file: Pick<File, "type">): string {
 }
 
 export function resolveMediaType(item: QueuedTrainingFile): string {
-  return item.mediaType === AUTO_MEDIA_TYPE
-    ? getMediaTypeForFile(item.file)
-    : item.mediaType;
+  return item.mediaType === AUTO_MEDIA_TYPE ? getMediaTypeForFile(item.file) : item.mediaType;
 }
 
 export function formatFileSize(size: number): string {
@@ -106,15 +99,11 @@ export function isPendingItem(item: QueuedTrainingFile): boolean {
   return item.status === "ready" || item.status === "failed";
 }
 
-export function getPendingItems(
-  items: QueuedTrainingFile[],
-): QueuedTrainingFile[] {
+export function getPendingItems(items: QueuedTrainingFile[]): QueuedTrainingFile[] {
   return items.filter(isPendingItem);
 }
 
 /** Pending materials that still have no position selected. */
-export function getItemsMissingPositions(
-  items: QueuedTrainingFile[],
-): QueuedTrainingFile[] {
+export function getItemsMissingPositions(items: QueuedTrainingFile[]): QueuedTrainingFile[] {
   return getPendingItems(items).filter((item) => item.positionIds.length === 0);
 }

@@ -59,9 +59,7 @@ export default function TrainingUploadPositionPicker({
     >
       <div className={styles.positionPickerHeader}>
         <span>适用岗位（可多选）</span>
-        <strong>
-          {selectedCodes.length > 0 ? `已选 ${selectedCodes.length} 个` : "尚未选择"}
-        </strong>
+        <strong>{selectedCodes.length > 0 ? `已选 ${selectedCodes.length} 个` : "尚未选择"}</strong>
       </div>
       <input
         type="search"
