@@ -2,11 +2,7 @@ import React from "react";
 import ReactTestRenderer from "react-test-renderer";
 import InventoryPage from "@/features/inventory/pages/InventoryPage";
 import OrderStatsPage from "@/features/order-history/pages/OrderStatsPage";
-import {
-  fetchInventory,
-  fetchMovements,
-  fetchRecords,
-} from "@/features/inventory/services/inventoryApi";
+import { fetchOverview } from "@/features/inventory/services/bureauInventoryApi";
 import { fetchRestaurants } from "@/features/stores/services/restaurantsApi";
 import { fetchProductOrderStats } from "@/features/orders/services/ordersApi";
 
@@ -36,20 +32,12 @@ jest.mock("@/features/dashboard/components/Sidebar", () => ({
   default: () => null,
 }));
 
-jest.mock("@/features/inventory/components/InventoryRow", () => ({
-  __esModule: true,
-  default: () => null,
-}));
-
 jest.mock("@/shared/hooks/usePreferredLanguage", () => ({
   usePreferredLanguage: () => ["zh", jest.fn()],
 }));
 
-jest.mock("@/features/inventory/services/inventoryApi", () => ({
-  createMovement: jest.fn(),
-  fetchInventory: jest.fn(),
-  fetchMovements: jest.fn(),
-  fetchRecords: jest.fn(),
+jest.mock("@/features/inventory/services/bureauInventoryApi", () => ({
+  fetchOverview: jest.fn(),
 }));
 
 jest.mock("@/features/stores/services/restaurantsApi", () => ({
@@ -62,9 +50,7 @@ jest.mock("@/features/orders/services/ordersApi", () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  fetchInventory.mockResolvedValue([]);
-  fetchMovements.mockResolvedValue([]);
-  fetchRecords.mockResolvedValue({ month: "2026-11", records: [] });
+  fetchOverview.mockResolvedValue({ supplierId: 8, year: 2026, lines: [] });
   fetchRestaurants.mockResolvedValue([]);
   fetchProductOrderStats.mockRejectedValue(new Error("offline"));
 });
@@ -79,13 +65,9 @@ async function renderPage(page) {
 }
 
 test("starts inventory and order statistics loading effects", async () => {
-  await renderPage(<InventoryPage supplierId="supplier-1" />);
+  await renderPage(<InventoryPage supplierId={6} tab="overview" onNavigate={jest.fn()} />);
   await renderPage(<OrderStatsPage />);
 
-  expect(fetchInventory).toHaveBeenCalledWith("supplier-1");
-  expect(fetchMovements).toHaveBeenCalledWith({
-    supplierId: "supplier-1",
-    limit: 50,
-  });
+  expect(fetchOverview).toHaveBeenCalledWith(6, expect.any(Number));
   expect(fetchProductOrderStats).toHaveBeenCalledTimes(1);
 });

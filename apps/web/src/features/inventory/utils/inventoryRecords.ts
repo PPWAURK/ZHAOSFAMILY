@@ -1,9 +1,6 @@
 import { buildCsv, type CsvValue } from "@/shared/utils/csv";
 import type { InventoryRecordsCopy } from "@/features/inventory/constants/inventory-records-copy";
-import type {
-  InventoryRecord,
-  InventoryRecordType,
-} from "@/features/inventory/types/inventory";
+import type { InventoryRecord } from "@/features/inventory/types/inventory";
 
 const PARIS_TIME_ZONE = "Europe/Paris";
 
@@ -29,15 +26,6 @@ export function getParisMonth(now: Date = new Date()): string {
   return getParisToday(now).slice(0, 7);
 }
 
-export function countRecordsByType(
-  records: readonly InventoryRecord[],
-): Record<InventoryRecordType, number> {
-  return records.reduce(
-    (acc, record) => ({ ...acc, [record.type]: acc[record.type] + 1 }),
-    { in: 0, out: 0, store_order: 0 } as Record<InventoryRecordType, number>,
-  );
-}
-
 function toCsvLine(
   record: InventoryRecord,
   copy: InventoryRecordsCopy,
@@ -45,6 +33,7 @@ function toCsvLine(
 ): CsvValue[] {
   return [
     copy.types[record.type],
+    copy.sources[record.source] ?? record.source,
     toParisDate(record.date),
     supplierNames[record.supplierId] ?? `#${record.supplierId}`,
     record.restaurantName,
@@ -72,6 +61,7 @@ export function buildInventoryRecordsCsv(
   const c = copy.columns;
   const header: CsvValue[] = [
     c.type,
+    c.source,
     c.date,
     c.supplier,
     c.store,

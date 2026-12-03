@@ -1,0 +1,84 @@
+/*
+ * Colour coding of the office inventory tables.
+ * Classes are doubled (.x.x) so they win over the base table cell rules.
+ */
+
+/* ── Columns: opening / in / out / adjustment ── */
+
+.opening.opening {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.incoming.incoming {
+  background: #e8f6ed;
+  color: #0b6b35;
+}
+
+.outgoing.outgoing {
+  background: #fdf1e0;
+  color: #9a5b00;
+}
+
+.adjust.adjust {
+  background: #f1ecfb;
+  color: #5b3ba8;
+}
+
+/* ── Remaining stock ── */
+
+.stockOk.stockOk {
+  background: #d3eedc;
+  color: #08522a;
+}
+
+.stockZero.stockZero {
+  background: #eceef0;
+  color: #6b7280;
+}
+
+.stockNegative.stockNegative {
+  background: #f9d7d7;
+  color: #9b1111;
+}
+
+/* ── Grid cells ── */
+
+.filled.filled {
+  background: #fdf1e0;
+}
+
+.platform.platform {
+  background: #e6eefb;
+}
+
+.total.total {
+  background: #f3f4f6;
+}
+
+.grandTotal.grandTotal {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+/* ── Legend ── */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(10, 10, 10, 0.12);
+}

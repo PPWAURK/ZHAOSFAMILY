@@ -2,33 +2,6 @@ import type { InventoryRecordType } from "@/features/inventory/types/inventory";
 
 export type InventoryLang = "zh" | "en" | "fr";
 
-export type InventoryEntryCopy = {
-  heading: string;
-  hint: string;
-  typeLabel: string;
-  typeIn: string;
-  typeOut: string;
-  product: string;
-  productPlaceholder: string;
-  date: string;
-  quantity: string;
-  store: string;
-  storeNone: string;
-  note: string;
-  notePlaceholder: string;
-  handler: string;
-  handlerValue: string;
-  submit: string;
-  submitting: string;
-  saved: string;
-  errors: {
-    productRequired: string;
-    qtyInvalid: string;
-    dateRequired: string;
-    saveFailed: string;
-  };
-};
-
 export type InventoryRecordsCopy = {
   heading: string;
   hint: string;
@@ -43,8 +16,11 @@ export type InventoryRecordsCopy = {
   loadError: string;
   summary: (counts: Record<InventoryRecordType, number>) => string;
   types: Record<InventoryRecordType, string>;
+  /** Labels of movement sources (purchase, monthly, opening…). */
+  sources: Record<string, string>;
   columns: {
     type: string;
+    source: string;
     date: string;
     supplier: string;
     store: string;
@@ -63,87 +39,6 @@ export type InventoryRecordsCopy = {
   };
 };
 
-export const INVENTORY_ENTRY_COPY: Record<InventoryLang, InventoryEntryCopy> = {
-  zh: {
-    heading: "入库 / 出库登记",
-    hint: "提交后系统自动生成记录并更新库存。",
-    typeLabel: "类型",
-    typeIn: "入库",
-    typeOut: "出库",
-    product: "商品",
-    productPlaceholder: "选择商品",
-    date: "日期",
-    quantity: "数量",
-    store: "去向门店（可选）",
-    storeNone: "不指定门店",
-    note: "备注",
-    notePlaceholder: "如：供应商送货、损耗、门店调拨…",
-    handler: "经手人",
-    handlerValue: "当前登录账号（自动记录）",
-    submit: "提交记录",
-    submitting: "提交中…",
-    saved: "已保存",
-    errors: {
-      productRequired: "请选择商品",
-      qtyInvalid: "数量必须为正整数",
-      dateRequired: "请选择日期",
-      saveFailed: "保存失败，请重试",
-    },
-  },
-  en: {
-    heading: "Stock in / out entry",
-    hint: "Submitting creates the record and updates stock automatically.",
-    typeLabel: "Type",
-    typeIn: "Stock in",
-    typeOut: "Stock out",
-    product: "Product",
-    productPlaceholder: "Select a product",
-    date: "Date",
-    quantity: "Quantity",
-    store: "Destination store (optional)",
-    storeNone: "No store",
-    note: "Note",
-    notePlaceholder: "e.g. supplier delivery, loss, store transfer…",
-    handler: "Handled by",
-    handlerValue: "Signed-in account (recorded automatically)",
-    submit: "Save record",
-    submitting: "Saving…",
-    saved: "Saved",
-    errors: {
-      productRequired: "Select a product",
-      qtyInvalid: "Quantity must be a positive whole number",
-      dateRequired: "Select a date",
-      saveFailed: "Could not save, please retry",
-    },
-  },
-  fr: {
-    heading: "Saisie entrée / sortie",
-    hint: "L'enregistrement crée le mouvement et met à jour le stock automatiquement.",
-    typeLabel: "Type",
-    typeIn: "Entrée",
-    typeOut: "Sortie",
-    product: "Produit",
-    productPlaceholder: "Choisir un produit",
-    date: "Date",
-    quantity: "Quantité",
-    store: "Magasin destinataire (facultatif)",
-    storeNone: "Aucun magasin",
-    note: "Remarque",
-    notePlaceholder: "ex. livraison fournisseur, perte, transfert magasin…",
-    handler: "Saisi par",
-    handlerValue: "Compte connecté (enregistré automatiquement)",
-    submit: "Enregistrer",
-    submitting: "Enregistrement…",
-    saved: "Enregistré",
-    errors: {
-      productRequired: "Choisissez un produit",
-      qtyInvalid: "La quantité doit être un entier positif",
-      dateRequired: "Choisissez une date",
-      saveFailed: "Échec de l'enregistrement, réessayez",
-    },
-  },
-};
-
 export const INVENTORY_RECORDS_COPY: Record<InventoryLang, InventoryRecordsCopy> = {
   zh: {
     heading: "月度记录 · 导出",
@@ -159,8 +54,17 @@ export const INVENTORY_RECORDS_COPY: Record<InventoryLang, InventoryRecordsCopy>
     loadError: "记录加载失败（可能没有库存管理权限）",
     summary: (c) => `入库 ${c.in} 条 · 出库 ${c.out} 条 · 门店订购 ${c.store_order} 条`,
     types: { in: "入库", out: "出库", store_order: "门店订购" },
+    sources: {
+      manual: "手动",
+      monthly: "月度领用",
+      purchase: "进货",
+      opening: "期初",
+      adjustment: "盘点调整",
+      order: "门店订单",
+    },
     columns: {
       type: "记录类型",
+      source: "来源",
       date: "日期",
       supplier: "供应商",
       store: "门店",
@@ -192,8 +96,17 @@ export const INVENTORY_RECORDS_COPY: Record<InventoryLang, InventoryRecordsCopy>
     loadError: "Could not load records (inventory permission may be missing)",
     summary: (c) => `${c.in} in · ${c.out} out · ${c.store_order} store order lines`,
     types: { in: "Stock in", out: "Stock out", store_order: "Store order" },
+    sources: {
+      manual: "Manual",
+      monthly: "Monthly withdrawal",
+      purchase: "Purchase",
+      opening: "Opening",
+      adjustment: "Stocktake adjustment",
+      order: "Store order",
+    },
     columns: {
       type: "Record type",
+      source: "Source",
       date: "Date",
       supplier: "Supplier",
       store: "Store",
@@ -226,7 +139,16 @@ export const INVENTORY_RECORDS_COPY: Record<InventoryLang, InventoryRecordsCopy>
     summary: (c) =>
       `${c.in} entrées · ${c.out} sorties · ${c.store_order} lignes de commande magasin`,
     types: { in: "Entrée", out: "Sortie", store_order: "Commande magasin" },
+    sources: {
+      manual: "Manuel",
+      monthly: "Sortie mensuelle",
+      purchase: "Achat",
+      opening: "Stock initial",
+      adjustment: "Ajustement inventaire",
+      order: "Commande magasin",
+    },
     columns: {
+      source: "Origine",
       type: "Type",
       date: "Date",
       supplier: "Fournisseur",
