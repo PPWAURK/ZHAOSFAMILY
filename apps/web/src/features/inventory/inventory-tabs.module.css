@@ -1,0 +1,457 @@
+/* Office inventory tabs. Colour variables come from .page (inventory-page.module.css). */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0 0;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--ink-20);
+}
+
+.segment {
+  padding: 8px 18px;
+  border: 0;
+  background: transparent;
+  font: 600 13px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-60);
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--ink-20);
+}
+
+.segmentActive {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 0;
+  border-bottom: 1px solid var(--ink-20);
+  overflow-x: auto;
+}
+
+.tabButton {
+  padding: 12px 18px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  font: 600 15px/1.2 var(--zh-serif);
+  color: var(--ink-60);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabButtonActive {
+  border-bottom-color: var(--red);
+  color: var(--ink);
+}
+
+.tab {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-60);
+  font-size: 13px;
+}
+
+.status {
+  margin-left: auto;
+  min-height: 1em;
+  font: 12px/1.4 var(--mono);
+  color: var(--ink-60);
+}
+
+.empty {
+  padding: 40px 0;
+  color: var(--ink-60);
+  text-align: center;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.field input,
+.field select {
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  font: 14px/1 var(--serif);
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--red-soft-2);
+  border-color: var(--red);
+}
+
+.fieldWide {
+  flex: 1 1 220px;
+}
+
+.quickAdd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--ink-10);
+  background: var(--red-soft);
+}
+
+.formError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--red);
+  font-size: 13px;
+}
+
+.primaryButton,
+.secondaryButton {
+  height: 36px;
+  padding: 0 18px;
+  font: 600 13px/1 var(--mono);
+  cursor: pointer;
+}
+
+.primaryButton {
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: var(--paper);
+}
+
+.secondaryButton {
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.linkButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 600 12px/1 var(--mono);
+  color: var(--red);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--ink-10);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ink-10);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  font: 600 11px/1.3 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right !important;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.date {
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.remaining {
+  font-weight: 700;
+}
+
+.negative {
+  color: var(--red);
+}
+
+.countForm {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.countInput {
+  width: 80px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--red);
+  font: 14px/1 var(--mono);
+  text-align: right;
+}
+
+.productName {
+  display: grid;
+  gap: 2px;
+  font-family: var(--zh-serif);
+  font-weight: 600;
+}
+
+.productSub {
+  font: 400 12px/1.3 var(--serif);
+  color: var(--ink-60);
+}
+
+.hiddenTag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--ink-20);
+  font: 600 10px/1.4 var(--mono);
+  color: var(--ink-60);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.monthPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pill {
+  min-width: 40px;
+  height: 32px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  font: 600 13px/1 var(--mono);
+  cursor: pointer;
+}
+
+.pillActive {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ── Matrix (months, year summary) ── */
+
+.matrix th,
+.matrix td {
+  padding: 6px 8px;
+  border-right: 1px solid var(--ink-10);
+}
+
+.stickyCol {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 180px;
+  background: var(--paper);
+  box-shadow: 1px 0 0 var(--ink-10);
+}
+
+.matrix thead .stickyCol {
+  z-index: 3;
+}
+
+.storeHead {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center !important;
+}
+
+.matrixCell {
+  position: relative;
+  min-width: 72px;
+  padding: 0 !important;
+}
+
+.cellInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  font: 14px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink);
+}
+
+.cellInput:focus {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+  background: var(--paper);
+}
+
+.cellSaving {
+  background: rgba(10, 10, 10, 0.04);
+}
+
+.cellSaved {
+  background: var(--green-soft);
+  transition: background 1.2s ease;
+}
+
+.cellError {
+  background: var(--red-soft-2);
+}
+
+.platformBadge {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  padding: 0 4px;
+  background: #e6eefb;
+  color: #1d4ed8;
+  font: 600 9px/1.5 var(--mono);
+  pointer-events: none;
+}
+
+.totalCell {
+  font-weight: 700;
+  background: rgba(10, 10, 10, 0.03);
+}
+
+.matrix tfoot th,
+.matrix tfoot td {
+  border-top: 2px solid var(--ink-20);
+}
+
+@media (max-width: 720px) {
+  .stickyCol {
+    min-width: 132px;
+  }
+}
+
+/*
+ * From 840px up the grid breaks out of the page column and shares the whole
+ * window between its columns: no scrolling inside the table, the page scrolls.
+ */
+@media (min-width: 840px) {
+  .matrixWrap {
+    width: calc(100vw - 32px);
+    margin-left: calc(50% - 50vw + 16px);
+    overflow: visible;
+  }
+
+  .matrix {
+    table-layout: fixed;
+  }
+
+  .matrix th,
+  .matrix td {
+    padding: 6px 4px;
+  }
+
+  .matrix .stickyCol {
+    width: 144px;
+    min-width: 0;
+    padding: 6px 8px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Column headers stay under the page's sticky top bar while scrolling. */
+  .matrix thead th {
+    top: 55px;
+  }
+
+  .matrix thead .storeHead {
+    max-width: none;
+    padding: 8px 2px;
+    font: 600 10px/1.25 var(--serif);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: bottom;
+  }
+
+  .matrix .matrixCell {
+    min-width: 0;
+  }
+
+  .matrix .matrixCell span {
+    left: 1px;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+
+  .matrix .cellInput {
+    height: 46px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .matrix .stickyCol {
+    width: 200px;
+  }
+
+  .matrix thead .storeHead {
+    font-size: 11px;
+  }
+
+  .matrix .cellInput {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+}

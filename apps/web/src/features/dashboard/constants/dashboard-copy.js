@@ -144,8 +144,8 @@ export const DASHBOARD_NAV = [
         zh: "ZHAO Bureau 库存",
         en: "ZHAO Bureau stock",
         fr: "Stock ZHAO Bureau",
-        // 仅总部（holding）可见，区域经理等其他岗位不显示此入口。
-        visibleForJobRoles: ["holding"],
+        // 仅持有办公室库存权限的账号可见。
+        requiredPermission: "inventory.bureau.manage",
       },
     ],
   },

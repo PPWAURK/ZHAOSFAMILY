@@ -14,7 +14,7 @@ import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BASELINE = 111;
+const BASELINE = 107;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIRS = ["src", "app"];
 const SKIP_DIRS = new Set(["node_modules", ".next", "out"]);
