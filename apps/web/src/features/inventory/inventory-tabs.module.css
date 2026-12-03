@@ -386,36 +386,40 @@
  * window between its columns: no scrolling inside the table, the page scrolls.
  */
 @media (min-width: 840px) {
+  /* 93% of the window, centred, so the frame fits the scaled grid exactly. */
   .matrixWrap {
-    width: calc(100vw - 32px);
-    margin-left: calc(50% - 50vw + 16px);
+    width: calc((100vw - 32px) * 0.93);
+    margin-left: calc(50% - (100vw - 32px) * 0.465);
     overflow: visible;
   }
 
+  /* The grid's text, rows and cells are drawn 7% smaller. */
   .matrix {
+    width: 100%;
     table-layout: fixed;
+    zoom: 0.93;
   }
 
   .matrix th,
   .matrix td {
-    padding: 6px 4px;
+    padding: 4.25px 4px;
   }
 
   .matrix .stickyCol {
     width: 144px;
     min-width: 0;
-    padding: 6px 8px;
+    padding: 4.25px 8px;
     overflow-wrap: anywhere;
   }
 
   /* Column headers stay under the page's sticky top bar while scrolling. */
   .matrix thead th {
-    top: 55px;
+    top: calc(55px / 0.93);
   }
 
   .matrix thead .storeHead {
     max-width: none;
-    padding: 8px 2px;
+    padding: 6.25px 2px;
     font: 600 10px/1.25 var(--serif);
     letter-spacing: 0;
     text-transform: none;
@@ -435,7 +439,7 @@
   }
 
   .matrix .cellInput {
-    height: 46px;
+    height: 42.5px;
     padding: 0 4px;
     font-size: 13px;
   }
