@@ -137,7 +137,18 @@ type OrderFileSnapshot = {
   items: OrderFileItemSnapshot[];
 };
 
+// Suppliers whose orders block on insufficient stock.
 const STOCK_ENFORCED_SUPPLIER_IDS = new Set([8]);
+// Suppliers whose orders are booked as inventory movements (office inventory tabs).
+const STOCK_TRACKED_SUPPLIER_IDS = new Set([8, 6]);
+
+/** Store and business date written on every order-generated stock movement. */
+type OrderStockContext = {
+  orderId: number;
+  restaurantId: number;
+  occurredAt: Date;
+  userId: number;
+};
 const ORDER_CREATION_JOB_ROLES = new Set<string>(
   ORDER_CREATION_JOB_ROLE_VALUES,
 );
@@ -242,11 +253,15 @@ export class OrdersService {
           })),
         });
 
-        if (this.isStockEnforcedSupplier(supplierId)) {
+        if (this.isStockTrackedSupplier(supplierId)) {
           await this.createOrderInventoryMovements(
             tx,
-            draftOrder.id,
-            actor.id,
+            {
+              orderId: draftOrder.id,
+              restaurantId: actor.restaurantId,
+              occurredAt: draftOrder.createdAt,
+              userId: actor.id,
+            },
             selectedItems,
           );
         }
@@ -683,11 +698,15 @@ export class OrdersService {
           })),
         });
 
-        if (this.isStockEnforcedSupplier(supplierId)) {
+        if (this.isStockTrackedSupplier(supplierId)) {
           await this.createOrderUpdateInventoryMovements(
             tx,
-            orderId,
-            actor.id,
+            {
+              orderId,
+              restaurantId: order.restaurantId,
+              occurredAt: order.createdAt,
+              userId: actor.id,
+            },
             order.items,
             selectedItems,
           );
@@ -998,7 +1017,7 @@ export class OrdersService {
     await this.prismaService.$transaction(async (tx) => {
       await tx.purchaseOrder.delete({ where: { id: orderId } });
 
-      if (!this.isStockEnforcedSupplier(order.supplierId)) {
+      if (!this.isStockTrackedSupplier(order.supplierId)) {
         return;
       }
 
@@ -1015,6 +1034,8 @@ export class OrdersService {
           source: 'order-delete',
           sourceId: String(orderId),
           userId: actor.id,
+          restaurantId: order.restaurantId,
+          occurredAt: order.createdAt,
         })),
       });
     });
@@ -1151,10 +1172,19 @@ export class OrdersService {
     supplierId: number,
     selectedItems: PreparedOrderItem[],
   ): Promise<PreparedOrderItem[]> {
-    const products = await this.prismaService.product.findMany({
-      where: { supplierId },
-      orderBy: { id: 'asc' },
-    });
+    const selectedProductIds = new Set(
+      selectedItems.map((item) => item.product.id.toString()),
+    );
+    // Hidden (inactive) products stay out of order documents unless ordered.
+    const products = (
+      await this.prismaService.product.findMany({
+        where: { supplierId },
+        orderBy: { id: 'asc' },
+      })
+    ).filter(
+      (product) =>
+        product.isActive || selectedProductIds.has(product.id.toString()),
+    );
     const selectedByKey = new Map(
       selectedItems.map((item) => [
         this.buildOrderItemKey(Number(item.product.id), item.specificationSlot),
@@ -1261,8 +1291,7 @@ export class OrdersService {
 
   private async createOrderInventoryMovements(
     tx: Prisma.TransactionClient,
-    orderId: number,
-    userId: number,
+    context: OrderStockContext,
     selectedItems: PreparedOrderItem[],
   ): Promise<void> {
     const requestedByProductId = this.sumQuantitiesByProductId(selectedItems);
@@ -1274,8 +1303,10 @@ export class OrdersService {
           delta: -quantity,
           reason: 'Purchase order created',
           source: 'order',
-          sourceId: String(orderId),
-          userId,
+          sourceId: String(context.orderId),
+          userId: context.userId,
+          restaurantId: context.restaurantId,
+          occurredAt: context.occurredAt,
         }),
       ),
     });
@@ -1283,8 +1314,7 @@ export class OrdersService {
 
   private async createOrderUpdateInventoryMovements(
     tx: Prisma.TransactionClient,
-    orderId: number,
-    userId: number,
+    context: OrderStockContext,
     originalItems: ExistingOrderItemQuantity[],
     selectedItems: PreparedOrderItem[],
   ): Promise<void> {
@@ -1302,8 +1332,10 @@ export class OrdersService {
           (requestedByProductId.get(productId) ?? 0),
         reason: 'Purchase order updated',
         source: 'order-update',
-        sourceId: String(orderId),
-        userId,
+        sourceId: String(context.orderId),
+        userId: context.userId,
+        restaurantId: context.restaurantId,
+        occurredAt: context.occurredAt,
       }))
       .filter((movement) => movement.delta !== 0);
 
@@ -1686,6 +1718,10 @@ export class OrdersService {
 
   private isStockEnforcedSupplier(supplierId: number): boolean {
     return STOCK_ENFORCED_SUPPLIER_IDS.has(supplierId);
+  }
+
+  private isStockTrackedSupplier(supplierId: number): boolean {
+    return STOCK_TRACKED_SUPPLIER_IDS.has(supplierId);
   }
 
   private normalizeText(value: string | null | undefined): string | null {

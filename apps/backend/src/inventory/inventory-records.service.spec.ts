@@ -34,6 +34,8 @@ function movement(id: bigint, delta: number, day: string, extra = {}) {
     reason: null,
     userId: 42,
     restaurantId: null,
+    source: 'manual',
+    totalPriceHt: null,
     occurredAt: new Date(`${day}T12:00:00.000Z`),
     product: PRODUCT,
     ...extra,
@@ -64,6 +66,38 @@ function orderItem() {
 }
 
 describe('InventoryRecordsService.listMonthlyRecords', () => {
+  it('exposes the source and the purchase price of office movements', async () => {
+    const { prisma, service } = buildService();
+    prisma.inventoryMovement.findMany.mockResolvedValue([
+      movement(3n, 40, '2026-11-05', {
+        source: 'purchase',
+        totalPriceHt: new Prisma.Decimal('100'),
+      }),
+      movement(4n, -6, '2026-11-01', { source: 'monthly', restaurantId: 3 }),
+    ]);
+    prisma.purchaseOrderItem.findMany.mockResolvedValue([]);
+    prisma.user.findMany.mockResolvedValue([]);
+    prisma.restaurant.findMany.mockResolvedValue([]);
+
+    const { records } = await service.listMonthlyRecords({
+      month: '2026-11',
+      supplierIds: [8],
+    });
+
+    const purchase = records.find((r) => r.source === 'purchase');
+    expect(purchase).toMatchObject({
+      type: 'in',
+      quantity: 40,
+      unitPriceHt: '2.50',
+      lineTotal: '100.00',
+    });
+    expect(records.find((r) => r.source === 'monthly')).toMatchObject({
+      type: 'out',
+      quantity: 6,
+      unitPriceHt: null,
+    });
+  });
+
   it('merges manual movements and store order lines for the Paris month', async () => {
     const { prisma, service } = buildService();
     prisma.inventoryMovement.findMany.mockResolvedValue([
@@ -106,9 +140,15 @@ describe('InventoryRecordsService.listMonthlyRecords', () => {
 
     const movementWhere = prisma.inventoryMovement.findMany.mock
       .calls[0][0] as {
-      where: { source: string; occurredAt: { gte: Date; lt: Date } };
+      where: { source: { in: string[] }; occurredAt: { gte: Date; lt: Date } };
     };
-    expect(movementWhere.where.source).toBe('manual');
+    expect(movementWhere.where.source.in).toEqual([
+      'manual',
+      'monthly',
+      'purchase',
+      'opening',
+      'adjustment',
+    ]);
     // November in Paris starts at 23:00 UTC on Oct 31 (UTC+1).
     expect(movementWhere.where.occurredAt.gte.toISOString()).toBe(
       '2026-10-31T23:00:00.000Z',

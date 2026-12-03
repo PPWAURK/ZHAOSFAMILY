@@ -65,6 +65,7 @@ export const CATALOG_PERMISSIONS = {
 
 export const INVENTORY_PERMISSIONS = {
   createMovement: 'inventory.movement.create',
+  manageBureau: 'inventory.bureau.manage',
 } as const;
 
 export const RECIPE_PERMISSIONS = {

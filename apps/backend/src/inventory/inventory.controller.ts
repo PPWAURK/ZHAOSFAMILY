@@ -53,7 +53,7 @@ export class InventoryController {
   /** Monthly inbound / outbound / store-order records (CSV export source). */
   @Get('records')
   @UseGuards(PermissionGuard)
-  @RequirePermissions(INVENTORY_PERMISSIONS.createMovement)
+  @RequirePermissions(INVENTORY_PERMISSIONS.manageBureau)
   listRecords(
     @Query() query: ListRecordsQueryDto,
   ): Promise<InventoryRecordsResult> {

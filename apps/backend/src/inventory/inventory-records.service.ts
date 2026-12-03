@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createPlatformMonthRange } from '../analytics/platform-month-range';
 import { PrismaService } from '../prisma/prisma.service';
+import { OFFICE_RECORD_SOURCES } from './inventory-bureau.constants';
 import { fixMojibake } from './inventory-text';
 import type {
   InventoryRecordItem,
@@ -15,8 +16,6 @@ export type ListRecordsOptions = {
 
 type DateRange = { gte: Date; lt: Date };
 type NameLookup = Map<number, string>;
-
-const MANUAL_SOURCE = 'manual';
 
 const PRODUCT_SELECT = {
   supplierId: true,
@@ -43,9 +42,10 @@ export class InventoryRecordsService {
   constructor(private readonly prismaService: PrismaService) {}
 
   /**
-   * One month of bureau activity: manual inbound/outbound movements plus
-   * store purchase-order lines. Order-generated stock movements are left out
-   * so each order is counted once (as a store_order line).
+   * One month of office inventory activity: office-recorded movements
+   * (purchases, monthly withdrawals, stocktakes, manual entries) plus store
+   * purchase-order lines. Order-generated stock movements are left out so each
+   * order is counted once (as a store_order line).
    */
   async listMonthlyRecords(
     options: ListRecordsOptions,
@@ -54,7 +54,7 @@ export class InventoryRecordsService {
     const dateRange = { gte: range.startsAt, lt: range.endsAt };
 
     const [movements, orderItems] = await Promise.all([
-      this.findManualMovements(options, dateRange),
+      this.findOfficeMovements(options, dateRange),
       this.findStoreOrderItems(options, dateRange),
     ]);
 
@@ -81,10 +81,10 @@ export class InventoryRecordsService {
     return { month: range.month, records };
   }
 
-  private findManualMovements(options: ListRecordsOptions, range: DateRange) {
+  private findOfficeMovements(options: ListRecordsOptions, range: DateRange) {
     return this.prismaService.inventoryMovement.findMany({
       where: {
-        source: MANUAL_SOURCE,
+        source: { in: OFFICE_RECORD_SOURCES },
         occurredAt: range,
         product: { supplierId: { in: options.supplierIds } },
         ...(options.restaurantId !== undefined
@@ -126,7 +126,7 @@ export class InventoryRecordsService {
 
   private toMovementRecord(
     m: Awaited<
-      ReturnType<InventoryRecordsService['findManualMovements']>
+      ReturnType<InventoryRecordsService['findOfficeMovements']>
     >[number],
     users: NameLookup,
     restaurants: NameLookup,
@@ -134,6 +134,7 @@ export class InventoryRecordsService {
     return {
       id: `mv-${m.id.toString()}`,
       type: m.delta > 0 ? 'in' : 'out',
+      source: m.source,
       date: m.occurredAt.toISOString(),
       supplierId: m.product.supplierId,
       productId: m.productId.toString(),
@@ -150,8 +151,11 @@ export class InventoryRecordsService {
           : null,
       orderNumber: null,
       deliveryDate: null,
-      unitPriceHt: null,
-      lineTotal: null,
+      unitPriceHt:
+        m.totalPriceHt && m.delta !== 0
+          ? m.totalPriceHt.dividedBy(Math.abs(m.delta)).toFixed(2)
+          : null,
+      lineTotal: m.totalPriceHt ? m.totalPriceHt.toFixed(2) : null,
       handlerName: m.userId !== null ? (users.get(m.userId) ?? null) : null,
       note: fixMojibake(m.reason),
     };
@@ -168,6 +172,7 @@ export class InventoryRecordsService {
     return {
       id: `po-${i.id}`,
       type: 'store_order',
+      source: 'order',
       date: order.createdAt.toISOString(),
       supplierId: i.supplierId,
       productId: i.productId.toString(),
