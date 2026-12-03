@@ -1,3 +1,5 @@
+// Keep first: Sentry must be initialised before the rest of the app is loaded.
+import './instrument';
 import { json, urlencoded } from 'express';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -5,6 +7,9 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { AllExceptionsFilter } from './observability/all-exceptions.filter';
+import { RequestIdLogger } from './observability/request-id.logger';
+import { requestIdMiddleware } from './observability/request-id.middleware';
 
 function parseCorsOrigins(corsOrigin: string | undefined): string[] {
   if (!corsOrigin) {
@@ -18,7 +23,9 @@ function parseCorsOrigins(corsOrigin: string | undefined): string[] {
 }
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: new RequestIdLogger(),
+  });
   // Derriere un reverse proxy (nginx) qui termine le TLS : sans cela req.protocol
   // vaut "http" et les URL generees (PDF de commande) partent en http://, ce qui
   // fait echouer le telechargement cote mobile (ATS iOS) et degrade le partage.
@@ -32,6 +39,8 @@ async function bootstrap(): Promise<void> {
       configService.get<string>('CORS_ORIGIN'),
   );
 
+  // First middleware: every later log line / error gets the request id.
+  app.use(requestIdMiddleware);
   app.use(
     helmet({
       crossOriginResourcePolicy: false,
@@ -52,9 +61,10 @@ async function bootstrap(): Promise<void> {
   app.setGlobalPrefix(apiPrefix);
   app.enableCors({
     credentials: true,
-    exposedHeaders: ['Content-Disposition'],
+    exposedHeaders: ['Content-Disposition', 'X-Request-Id'],
     origin: corsOrigins,
   });
+  app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
