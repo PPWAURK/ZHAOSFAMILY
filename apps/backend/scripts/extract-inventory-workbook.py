@@ -5,9 +5,10 @@ Standard library only. Run isolated, writing outside the repository:
 
     python3 -I scripts/extract-inventory-workbook.py <workbook.xlsx> <out.json>
 
-Only the sheets the importer reads are kept (achat, Base, the twelve month
-sheets) and, on month sheets, only rows 1-21: rows from 22 down hold store
-marketing fees, which are out of scope and never read.
+Only the sheets the importers read are kept (achat, Base, the twelve month
+sheets). Month sheets are split: "sheets" holds rows 1-21 (stock withdrawals)
+and "marketing" holds the header row plus rows from 22 down (store marketing
+fees).
 """
 
 import json
@@ -27,6 +28,7 @@ MONTH_SHEETS = [
 ]
 KEPT_SHEETS = {"achat", "Base", *MONTH_SHEETS}
 MONTH_LAST_ROW = 21
+HEADER_ROW = 2
 CELL_REF = re.compile(r"^([A-Z]+)(\d+)$")
 
 
@@ -72,13 +74,13 @@ def cell_value(cell, strings):
     return int(number) if number.is_integer() else number
 
 
-def read_sheet(archive, path, strings, last_row):
+def read_sheet(archive, path, strings):
     root = ET.fromstring(archive.read(path))
     cells = {}
     for cell in root.iter(f"{{{NS['m']}}}c"):
         ref = cell.get("r")
         match = CELL_REF.match(ref or "")
-        if not match or (last_row and int(match.group(2)) > last_row):
+        if not match:
             continue
         formula = cell.find("m:f", NS)
         value = cell_value(cell, strings)
@@ -91,22 +93,44 @@ def read_sheet(archive, path, strings, last_row):
     return cells
 
 
+def row_of(ref):
+    return int(CELL_REF.match(ref).group(2))
+
+
+def split_month(cells):
+    stock = {k: v for k, v in cells.items() if row_of(k) <= MONTH_LAST_ROW}
+    marketing = {
+        k: v
+        for k, v in cells.items()
+        if row_of(k) == HEADER_ROW or row_of(k) > MONTH_LAST_ROW
+    }
+    return stock, marketing
+
+
 def main(argv):
     if len(argv) != 3:
         sys.exit("usage: extract-inventory-workbook.py <workbook.xlsx> <out.json>")
     with zipfile.ZipFile(argv[1]) as archive:
         strings = shared_strings(archive)
         sheets = {}
+        marketing = {}
         for name, path in sheet_paths(archive).items():
             if name not in KEPT_SHEETS:
                 continue
-            last_row = MONTH_LAST_ROW if name in MONTH_SHEETS else None
-            sheets[name] = read_sheet(archive, path, strings, last_row)
+            cells = read_sheet(archive, path, strings)
+            if name in MONTH_SHEETS:
+                cells, marketing[name] = split_month(cells)
+            sheets[name] = cells
     missing = KEPT_SHEETS - sheets.keys()
     if missing:
         sys.exit(f"missing sheets: {sorted(missing)}")
     with open(argv[2], "w", encoding="utf-8") as out:
-        json.dump({"sheets": sheets}, out, ensure_ascii=False, indent=1)
+        json.dump(
+            {"sheets": sheets, "marketing": marketing},
+            out,
+            ensure_ascii=False,
+            indent=1,
+        )
     print(f"wrote {len(sheets)} sheets to {argv[2]}")
 
 
