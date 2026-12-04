@@ -21,11 +21,29 @@ const RESULT_INCLUDE = {
   restaurant: { select: { id: true, name: true } },
 } as const;
 
+/**
+ * The list needs only these scalars. Selecting them keeps the heavy JSON
+ * columns (snapshot, answers, results) out of the sorted rows: with them the
+ * MySQL filesort ran out of sort memory on production.
+ */
+const RESULT_LIST_SELECT = {
+  id: true,
+  templateId: true,
+  status: true,
+  score: true,
+  passed: true,
+  correctCount: true,
+  totalCount: true,
+  startedAt: true,
+  submittedAt: true,
+  ...RESULT_INCLUDE,
+} as const;
+
 /** Per-question rates use the most recent attempts only, to bound memory. */
 const QUESTION_STATS_ATTEMPT_LIMIT = 2000;
 
 type ResultRow = Prisma.ExamAttemptGetPayload<{
-  include: typeof RESULT_INCLUDE;
+  select: typeof RESULT_LIST_SELECT;
 }>;
 
 export function buildResultsWhere(
@@ -92,8 +110,8 @@ export class ExamResultsService {
     const [rows, total] = await Promise.all([
       this.prisma.examAttempt.findMany({
         where,
-        include: RESULT_INCLUDE,
-        orderBy: { submittedAt: 'desc' },
+        select: RESULT_LIST_SELECT,
+        orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
         skip,
         take: pageSize,
       }),
