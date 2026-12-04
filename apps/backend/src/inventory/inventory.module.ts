@@ -4,6 +4,8 @@ import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { InventoryBureauController } from './inventory-bureau.controller';
 import { InventoryController } from './inventory.controller';
+import { InventoryMarketingController } from './inventory-marketing.controller';
+import { InventoryMarketingService } from './inventory-marketing.service';
 import { InventoryOfficeCatalogService } from './inventory-office-catalog.service';
 import { InventoryOverviewService } from './inventory-overview.service';
 import { InventoryPurchasesService } from './inventory-purchases.service';
@@ -13,7 +15,11 @@ import { InventoryService } from './inventory.service';
 
 @Module({
   imports: [PrismaModule, forwardRef(() => AuthModule)],
-  controllers: [InventoryController, InventoryBureauController],
+  controllers: [
+    InventoryController,
+    InventoryBureauController,
+    InventoryMarketingController,
+  ],
   providers: [
     InventoryService,
     InventoryRecordsService,
@@ -21,6 +27,7 @@ import { InventoryService } from './inventory.service';
     InventoryOverviewService,
     InventoryWithdrawalsService,
     InventoryPurchasesService,
+    InventoryMarketingService,
   ],
 })
 export class InventoryModule {}

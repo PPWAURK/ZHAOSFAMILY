@@ -224,6 +224,8 @@ model Restaurant {
   supplierAvailabilities SupplierRestaurantAvailability[]
   examAttempts        ExamAttempt[]
   inventoryMovements  InventoryMovement[]
+  marketingQuantities MarketingQuantity[]
+  marketingAdFees     MarketingAdFee[]
 
   @@map("restaurants")
 }
@@ -1517,4 +1519,45 @@ model ExamSessionRegistration {
   @@unique([sessionId, userId])
   @@index([userId])
   @@map("exam_session_registrations")
+}
+
+// Office marketing expenses (lower half of the monthly sheets).
+model MarketingItem {
+  id        Int      @id @default(autoincrement())
+  month     String   @db.Char(7)
+  name      String   @db.VarChar(120)
+  // "unit" = price is per piece; "total" = price is the invoice total.
+  priceMode String   @default("unit") @map("price_mode") @db.VarChar(5)
+  price     Decimal? @db.Decimal(12, 6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  quantities MarketingQuantity[]
+
+  @@unique([month, name])
+  @@map("marketing_items")
+}
+
+model MarketingQuantity {
+  itemId       Int @map("item_id")
+  restaurantId Int @map("restaurant_id")
+  quantity     Int
+
+  item       MarketingItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  restaurant Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, restaurantId])
+  @@index([restaurantId])
+  @@map("marketing_quantities")
+}
+
+model MarketingAdFee {
+  month        String  @db.Char(7)
+  restaurantId Int     @map("restaurant_id")
+  amount       Decimal @db.Decimal(10, 2)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@id([month, restaurantId])
+  @@index([restaurantId])
+  @@map("marketing_ad_fees")
 }
