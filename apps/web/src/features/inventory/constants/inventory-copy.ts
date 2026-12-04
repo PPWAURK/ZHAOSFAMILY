@@ -50,6 +50,7 @@ export type InventoryCopy = {
     quantity: string;
     totalHt: string;
     unitHt: string;
+    unitHtInput: string;
     note: string;
     handler: string;
     add: string;
@@ -123,6 +124,7 @@ const zh: InventoryCopy = {
     quantity: "数量",
     totalHt: "总价 HT（€）",
     unitHt: "单价 HT",
+    unitHtInput: "单价 HT（€）",
     note: "备注",
     handler: "经手人",
     add: "添加进货",
@@ -133,7 +135,7 @@ const zh: InventoryCopy = {
     allProducts: "全部商品",
     choose: "选择商品",
     invalid: "请选择商品、日期，并填写正整数数量。",
-    hint: "一行录入一次进货：日期、商品、数量、发票总价（不含税）。",
+    hint: "一行录入一次进货：日期、商品、数量，价格（不含税）填单价或总价，另一个自动计算。",
   },
   withdrawals: {
     month: "月份",
@@ -200,6 +202,7 @@ const en: InventoryCopy = {
     quantity: "Quantity",
     totalHt: "Total HT (€)",
     unitHt: "Unit HT",
+    unitHtInput: "Unit HT (€)",
     note: "Note",
     handler: "Handled by",
     add: "Add purchase",
@@ -210,7 +213,7 @@ const en: InventoryCopy = {
     allProducts: "All products",
     choose: "Choose a product",
     invalid: "Choose a product and a date, and enter a whole quantity.",
-    hint: "One line per purchase: date, product, quantity and invoice total (excl. VAT).",
+    hint: "One line per purchase: date, product and quantity; enter the unit price or the total (excl. VAT), the other is computed.",
   },
   withdrawals: {
     month: "Month",
@@ -277,6 +280,7 @@ const fr: InventoryCopy = {
     quantity: "Quantité",
     totalHt: "Total HT (€)",
     unitHt: "Prix unitaire HT",
+    unitHtInput: "Prix unitaire HT (€)",
     note: "Note",
     handler: "Saisi par",
     add: "Ajouter l'achat",
@@ -287,7 +291,7 @@ const fr: InventoryCopy = {
     allProducts: "Tous les produits",
     choose: "Choisir un produit",
     invalid: "Choisissez un produit et une date, et une quantité entière.",
-    hint: "Une ligne par achat : date, produit, quantité et total de la facture HT.",
+    hint: "Une ligne par achat : date, produit et quantité ; saisissez le prix unitaire ou le total HT, l’autre est calculé.",
   },
   withdrawals: {
     month: "Mois",

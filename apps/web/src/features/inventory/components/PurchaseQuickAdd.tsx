@@ -6,6 +6,7 @@ import type { InventoryCopy } from "@/features/inventory/constants/inventory-cop
 import { createPurchase } from "@/features/inventory/services/bureauInventoryApi";
 import type { OfficeProduct } from "@/features/inventory/types/bureau";
 import { getParisToday } from "@/features/inventory/utils/inventoryRecords";
+import { resolvePrices, type PriceInput } from "@/features/inventory/utils/purchasePrice";
 import styles from "@/features/inventory/inventory-tabs.module.css";
 
 type Props = {
@@ -14,28 +15,23 @@ type Props = {
   onCreated: () => void;
 };
 
-const PRICE_PATTERN = /^\d+([.,]\d{1,2})?$/;
+const NO_PRICE: PriceInput = { field: "total", text: "" };
 
-/** One-line purchase entry: date, product, quantity, invoice total HT. */
+/** One-line purchase entry: date, product, quantity, and unit price or total HT. */
 export default function PurchaseQuickAdd({ copy, products, onCreated }: Props) {
   const t = copy.purchases;
   const [productId, setProductId] = useState("");
   const [date, setDate] = useState(getParisToday());
   const [quantity, setQuantity] = useState("");
-  const [total, setTotal] = useState("");
+  const [price, setPrice] = useState<PriceInput>(NO_PRICE);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const prices = resolvePrices(price, quantity);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    const priceText = total.trim();
-    if (
-      !productId ||
-      !date ||
-      !/^[1-9]\d*$/.test(quantity.trim()) ||
-      (priceText && !PRICE_PATTERN.test(priceText))
-    ) {
+    if (!productId || !date || !/^[1-9]\d*$/.test(quantity.trim()) || !prices.isValid) {
       setError(t.invalid);
       return;
     }
@@ -46,11 +42,11 @@ export default function PurchaseQuickAdd({ copy, products, onCreated }: Props) {
         productId: Number(productId),
         occurredOn: date,
         quantity: Number(quantity.trim()),
-        ...(priceText ? { totalPriceHt: Number(priceText.replace(",", ".")) } : {}),
+        ...(prices.totalValue === undefined ? {} : { totalPriceHt: prices.totalValue }),
         ...(note.trim() ? { note: note.trim() } : {}),
       });
       setQuantity("");
-      setTotal("");
+      setPrice(NO_PRICE);
       setNote("");
       onCreated();
     } catch (err) {
@@ -82,8 +78,20 @@ export default function PurchaseQuickAdd({ copy, products, onCreated }: Props) {
         <input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
       </label>
       <label className={styles.field}>
+        <span>{t.unitHtInput}</span>
+        <input
+          inputMode="decimal"
+          value={prices.unit}
+          onChange={(e) => setPrice({ field: "unit", text: e.target.value })}
+        />
+      </label>
+      <label className={styles.field}>
         <span>{t.totalHt}</span>
-        <input inputMode="decimal" value={total} onChange={(e) => setTotal(e.target.value)} />
+        <input
+          inputMode="decimal"
+          value={prices.total}
+          onChange={(e) => setPrice({ field: "total", text: e.target.value })}
+        />
       </label>
       <label className={`${styles.field} ${styles.fieldWide}`}>
         <span>{t.note}</span>
