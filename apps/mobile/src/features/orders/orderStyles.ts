@@ -682,6 +682,20 @@ export const orderStyles = StyleSheet.create(
       fontSize: 13,
       fontWeight: "600",
     },
+    uniformNote: {
+      color: "#1d4ed8",
+      fontFamily: "monospace",
+      fontSize: 12,
+      fontWeight: "600",
+      lineHeight: 17,
+    },
+    uniformWarning: {
+      color: authControlStyles.colors.red,
+      fontFamily: "monospace",
+      fontSize: 12,
+      fontWeight: "600",
+      lineHeight: 17,
+    },
     variantText: {
       color: authControlStyles.colors.ink60,
       fontFamily: "monospace",

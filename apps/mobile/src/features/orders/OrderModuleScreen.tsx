@@ -15,6 +15,7 @@ import {
 import type { ShareAction } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ordersQueryKeys } from "@zhao/api";
+import { describeUniformProduct, uniformQuotaUnavailable } from "@zhao/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Sharing from "expo-sharing";
 import { useProgressiveList } from "@/lib/useProgressiveList";
@@ -33,6 +34,7 @@ import {
   fetchOrderProducts,
   fetchOrderReturnDraft,
   fetchOrderSuppliers,
+  getOrderProductVariants,
   resolveOrderPdfUrl,
   supplierEnforcesStock,
   updatePurchaseOrder,
@@ -49,6 +51,8 @@ import {
   SummaryRows,
 } from "@/features/orders/OrderModuleParts";
 import { orderStyles as styles } from "@/features/orders/orderStyles";
+import { buildQuantitiesFromOrderDetail } from "@/features/orders/uniformCart";
+import { UNIFORM_QUOTA_QUERY_KEY, useUniformQuota } from "@/features/orders/useUniformQuota";
 import { isTablet } from "@/lib/responsive";
 import {
   filterProducts,
@@ -408,9 +412,16 @@ export function OrderModuleScreen({
     Object.values(returnQuantities).some((quantity) => Number(quantity) > 0) ||
     isSubmitting ||
     isSubmittingReturn;
+  const uniformQuota = useUniformQuota({
+    isActive,
+    supplierId: selectedSupplierId,
+    editOrderId: editingOrder?.id,
+    products,
+    quantities,
+  });
   const estimatedTotal = selectedLines.reduce(
     (sum, line) => sum + line.orderedQuantity * (line.variant.price ?? 0),
-    0,
+    uniformQuota.preview.extra,
   );
   const isStockEnforced = supplierEnforcesStock(selectedSupplierId);
   const stockViolation = isStockEnforced
@@ -470,6 +481,7 @@ export function OrderModuleScreen({
         : await createPurchaseOrder(deliveryDate, quantities);
       setCreatedOrder(order);
       await queryClient.invalidateQueries({ queryKey: ordersQueryKeys.history() });
+      void queryClient.invalidateQueries({ queryKey: UNIFORM_QUOTA_QUERY_KEY });
       setStep("complete");
     } catch (error) {
       setErrorMessage(
@@ -1161,6 +1173,9 @@ export function OrderModuleScreen({
             </View>
           ) : null}
           <SectionTitle label={copy.products} />
+          {uniformQuota.failed ? (
+            <Text style={styles.errorText}>{uniformQuotaUnavailable(language)}</Text>
+          ) : null}
           {isLoadingProducts ? <StateRow label={copy.loadingProducts} /> : null}
           {!isLoadingProducts && selectedSupplierId && products.length === 0 ? (
             <Text style={styles.stateText}>{copy.emptyProducts}</Text>
@@ -1176,6 +1191,13 @@ export function OrderModuleScreen({
                 language={language}
                 product={product}
                 quantities={quantities}
+                uniformNote={describeUniformProduct(
+                  uniformQuota.status,
+                  uniformQuota.preview,
+                  product.id,
+                  getOrderProductVariants(product).map((variant) => variant.id),
+                  language,
+                )}
                 showStock={isStockEnforced}
                 stockMap={availableStockMap}
                 inStockLabel={copy.inStock}
@@ -1198,7 +1220,10 @@ export function OrderModuleScreen({
             supplierName={selectedSupplier?.name || editingOrder?.supplierName || "-"}
             totalItems={totalItems}
           />
-          <SelectedLinesList language={language} lines={selectedLines} />
+          {uniformQuota.failed ? (
+            <Text style={styles.errorText}>{uniformQuotaUnavailable(language)}</Text>
+          ) : null}
+          <SelectedLinesList language={language} lines={selectedLines} uniform={uniformQuota} />
           {visibleErrorMessage ? <Text style={styles.errorText}>{visibleErrorMessage}</Text> : null}
           <PrimaryButton
             disabled={isSubmitting}
@@ -1315,14 +1340,6 @@ function buildHistorySupplierOptions(
   return Array.from(supplierById.entries())
     .map(([id, name]) => ({ id, name }))
     .sort((left, right) => left.name.localeCompare(right.name));
-}
-
-function buildQuantitiesFromOrderDetail(order: OrderDetail): QuantityMap {
-  return order.items.reduce<QuantityMap>((nextQuantities, item) => {
-    const slot = item.specificationSlot ?? 1;
-    nextQuantities[`${item.productId}:${slot}`] = String(item.quantity);
-    return nextQuantities;
-  }, {});
 }
 
 function buildOriginalStockMap(order: OrderDetail): OrderStockMap {

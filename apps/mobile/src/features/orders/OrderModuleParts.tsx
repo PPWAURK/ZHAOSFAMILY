@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import type { ImageSource } from "expo-image";
-import { convertOrderQuantityToCases } from "@zhao/utils";
+import { convertOrderQuantityToCases, describeUniformProduct } from "@zhao/utils";
 import { ZhaoLoadingIndicator } from "@/components/ZhaoLoadingIndicator";
 import { AppImage } from "@/components/RemoteImage";
 import { TrackingText, authControlStyles } from "@/features/auth/AuthFormControls";
@@ -11,6 +11,7 @@ import type { OrderCopy } from "@/features/orders/orderCopy";
 import { orderStyles as styles } from "@/features/orders/orderStyles";
 import { isTablet } from "@/lib/responsive";
 import type { SelectedOrderLine } from "@/features/orders/orderFlow";
+import type { UniformQuotaView } from "@/features/orders/useUniformQuota";
 import type { OrderProduct, OrderStockMap, QuantityMap } from "@/features/orders/orderTypes";
 import { MOBILE_API_URL } from "@/lib/env";
 import type { AppImageLoadPriority } from "@/lib/imagePriority";
@@ -161,6 +162,7 @@ function ProductQuantityRowBase({
   imageLoadPriority = "important",
   outOfStockLabel,
   stockMap,
+  uniformNote,
   onChangeQuantity,
 }: {
   language: AuthLanguage;
@@ -171,6 +173,8 @@ function ProductQuantityRowBase({
   imageLoadPriority?: AppImageLoadPriority;
   outOfStockLabel: string;
   stockMap: OrderStockMap;
+  /** Remaining uniform pieces of the store; absent for other products. */
+  uniformNote?: { summary: string; warning: string } | null;
   onChangeQuantity: (variantId: string, value: string) => void;
 }) {
   const productName = getOrderProductName(product, language);
@@ -224,6 +228,14 @@ function ProductQuantityRowBase({
           ) : null}
         </View>
       </View>
+      {uniformNote ? (
+        <View>
+          <Text style={styles.uniformNote}>{uniformNote.summary}</Text>
+          {uniformNote.warning ? (
+            <Text style={styles.uniformWarning}>{uniformNote.warning}</Text>
+          ) : null}
+        </View>
+      ) : null}
       {variants.map((variant) => {
         const totalMessage = getTotalMessage(
           Number(quantities[variant.id]) || 0,
@@ -301,12 +313,36 @@ function ProductQuantityRowBase({
   );
 }
 
+function UniformLineWarning({
+  language,
+  line,
+  uniform,
+}: {
+  language: AuthLanguage;
+  line: SelectedOrderLine;
+  uniform?: UniformQuotaView;
+}) {
+  const warning = uniform
+    ? describeUniformProduct(
+        uniform.status,
+        uniform.preview,
+        line.product.id,
+        [line.variant.id],
+        language,
+      )?.warning
+    : "";
+
+  return warning ? <Text style={styles.uniformWarning}>{warning}</Text> : null;
+}
+
 export function SelectedLinesList({
   language,
   lines,
+  uniform,
 }: {
   language: AuthLanguage;
   lines: SelectedOrderLine[];
+  uniform?: UniformQuotaView;
 }) {
   return (
     <View style={styles.selectedList}>
@@ -323,6 +359,7 @@ export function SelectedLinesList({
               true,
             )}
           </Text>
+          <UniformLineWarning language={language} line={line} uniform={uniform} />
         </View>
       ))}
     </View>
@@ -409,7 +446,9 @@ function areProductRowsEqual(
     previous.outOfStockLabel !== next.outOfStockLabel ||
     previous.imageLoadPriority !== next.imageLoadPriority ||
     previous.onChangeQuantity !== next.onChangeQuantity ||
-    previous.stockMap[next.product.id] !== next.stockMap[next.product.id]
+    previous.stockMap[next.product.id] !== next.stockMap[next.product.id] ||
+    previous.uniformNote?.summary !== next.uniformNote?.summary ||
+    previous.uniformNote?.warning !== next.uniformNote?.warning
   ) {
     return false;
   }

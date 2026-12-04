@@ -1,5 +1,6 @@
 import { Directory, File, Paths } from "expo-file-system";
 import { getAccessToken } from "@zhao/api";
+import type { UniformQuotaStatus } from "@zhao/utils";
 import { mobileApiClient } from "@/lib/api";
 import { MOBILE_API_URL } from "@/lib/env";
 import { secureTokenStorage } from "@/lib/tokenStorage";
@@ -162,6 +163,16 @@ export async function fetchOrderInventory(supplierId: string): Promise<OrderStoc
         return stockMap;
       }, {})
     : {};
+}
+
+/** Remaining uniform pieces of the signed-in user's store. */
+export async function fetchUniformQuota(
+  editOrderId?: number | string,
+): Promise<UniformQuotaStatus> {
+  const query =
+    editOrderId === undefined ? "" : `?orderId=${encodeURIComponent(String(editOrderId))}`;
+
+  return mobileApiClient.get<UniformQuotaStatus>(`/uniform-quota/store${query}`);
 }
 
 export async function createPurchaseOrder(
