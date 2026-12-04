@@ -9,6 +9,7 @@ import { renameSync } from 'fs';
 import { ORDER_CREATION_JOB_ROLE_VALUES } from '../auth/job-roles';
 import { PrismaService } from '../prisma/prisma.service';
 import { SuppliersService } from '../suppliers/suppliers.service';
+import { UniformQuotaService } from '../uniform-quota/uniform-quota.service';
 import { OrdersDocumentService } from './orders-document.service';
 import { OrderQuantityConversionService } from './order-quantity-conversion.service';
 import type { CreateOrderReturnDto } from './dto/create-order-return.dto';
@@ -92,6 +93,8 @@ type PreparedOrderItem = {
   unitPrice: number;
   lineTotal: number;
   caseSize: number | null;
+  /** Uniform pieces above the store's yearly quota. */
+  overQuota?: boolean;
 };
 
 type ExistingOrderItemQuantity = {
@@ -121,6 +124,7 @@ type OrderFileItemSnapshot = {
   quantity: number;
   unitPriceHt: Prisma.Decimal | number;
   lineTotal: Prisma.Decimal | number;
+  overQuota?: boolean;
 };
 
 type OrderFileSnapshot = {
@@ -136,6 +140,8 @@ type OrderFileSnapshot = {
   restaurant: { name: string };
   items: OrderFileItemSnapshot[];
 };
+
+const OVER_QUOTA_LABEL = '超额 Hors quota x2';
 
 // Suppliers whose orders block on insufficient stock.
 const STOCK_ENFORCED_SUPPLIER_IDS = new Set([8]);
@@ -160,6 +166,7 @@ export class OrdersService {
     private readonly suppliersService: SuppliersService,
     private readonly ordersDocumentService: OrdersDocumentService,
     private readonly orderQuantityConversionService: OrderQuantityConversionService,
+    private readonly uniformQuotaService: UniformQuotaService,
   ) {}
 
   async createOrder(
@@ -193,17 +200,23 @@ export class OrdersService {
     );
     await this.assertStockAvailable(supplierId, selectedItems);
 
-    const orderItems = supplier.includeAllProductsInOrder
+    const documentItems = supplier.includeAllProductsInOrder
       ? await this.prepareSupplierCatalogItems(supplierId, selectedItems)
       : selectedItems;
-    const totals = this.calculateTotals(orderItems);
-    const pdfItems = orderItems.flatMap((item) =>
-      this.toOrderDocumentItems(item),
-    );
     let generatedOrderFilePath: string | null = null;
 
     try {
       const createdOrder = await this.prismaService.$transaction(async (tx) => {
+        const orderItems = await this.uniformQuotaService.priceOrderLines(
+          tx,
+          {
+            supplierId,
+            restaurantId: actor.restaurantId,
+            orderDate: new Date(),
+          },
+          documentItems,
+        );
+        const totals = this.calculateTotals(orderItems);
         const draftOrder = await tx.purchaseOrder.create({
           data: {
             number: `PO-TMP-${Date.now()}`,
@@ -250,6 +263,7 @@ export class OrdersService {
             unit: item.unit,
             caseSize: item.caseSize,
             category: item.product.category,
+            overQuota: item.overQuota ?? false,
           })),
         });
 
@@ -276,7 +290,7 @@ export class OrdersService {
           restaurantName: restaurant.name,
           deliveryDate: dto.deliveryDate,
           deliveryAddress: restaurant.address,
-          items: pdfItems,
+          items: orderItems.flatMap((item) => this.toOrderDocumentItems(item)),
           totalItems: totals.totalItems,
           totalAmount: totals.totalAmount,
         });
@@ -285,6 +299,7 @@ export class OrdersService {
           id: draftOrder.id,
           number: orderNumber,
           createdAt: draftOrder.createdAt,
+          totals,
         };
       });
 
@@ -302,8 +317,8 @@ export class OrdersService {
         restaurantName: restaurant.name,
         deliveryDate: dto.deliveryDate,
         deliveryAddress: restaurant.address,
-        totalItems: totals.totalItems,
-        totalAmount: totals.totalAmount,
+        totalItems: createdOrder.totals.totalItems,
+        totalAmount: createdOrder.totals.totalAmount,
         commandeUrl,
         bonUrl: commandeUrl,
         createdAt: createdOrder.createdAt.toISOString(),
@@ -589,9 +604,7 @@ export class OrdersService {
         caseSize: item.caseSize,
         nameZh: this.ordersDocumentService.sanitizeLabel(item.nameZh),
         nameFr: this.ordersDocumentService.sanitizeLabel(item.nameFr),
-        specification: this.ordersDocumentService.sanitizeLabel(
-          item.specification,
-        ),
+        specification: this.documentSpecification(item),
         unit: this.ordersDocumentService.sanitizeLabel(item.unit),
         category: item.category,
       })),
@@ -643,13 +656,9 @@ export class OrdersService {
       order.items,
     );
 
-    const orderItems = order.supplier.includeAllProductsInOrder
+    const documentItems = order.supplier.includeAllProductsInOrder
       ? await this.prepareSupplierCatalogItems(supplierId, selectedItems)
       : selectedItems;
-    const totals = this.calculateTotals(orderItems);
-    const pdfItems = orderItems.flatMap((item) =>
-      this.toOrderDocumentItems(item),
-    );
     const oldOrderFilePath = this.ordersDocumentService.buildOrderFilePath(
       order.bonFileName,
     );
@@ -664,7 +673,24 @@ export class OrdersService {
     let generatedOrderFilePath: string | null = null;
 
     try {
-      await this.prismaService.$transaction(async (tx) => {
+      const totals = await this.prismaService.$transaction(async (tx) => {
+        const orderItems = await this.uniformQuotaService.priceOrderLines(
+          tx,
+          {
+            supplierId,
+            restaurantId: order.restaurantId,
+            orderDate: order.createdAt,
+            excludeOrderId: orderId,
+          },
+          documentItems,
+        );
+        // Re-read inside the transaction: a concurrent edit may have changed
+        // the items since the snapshot above.
+        const currentItems = await tx.purchaseOrderItem.findMany({
+          where: { purchaseOrderId: orderId },
+          select: { productId: true, quantity: true },
+        });
+        const totals = this.calculateTotals(orderItems);
         await tx.purchaseOrder.update({
           where: { id: orderId },
           data: {
@@ -695,6 +721,7 @@ export class OrdersService {
             unit: item.unit,
             caseSize: item.caseSize,
             category: item.product.category,
+            overQuota: item.overQuota ?? false,
           })),
         });
 
@@ -707,7 +734,7 @@ export class OrdersService {
               occurredAt: order.createdAt,
               userId: actor.id,
             },
-            order.items,
+            currentItems,
             selectedItems,
           );
         }
@@ -720,12 +747,13 @@ export class OrdersService {
           restaurantName: order.restaurant.name,
           deliveryDate: dto.deliveryDate,
           deliveryAddress: order.restaurant.address,
-          items: pdfItems,
+          items: orderItems.flatMap((item) => this.toOrderDocumentItems(item)),
           totalItems: totals.totalItems,
           totalAmount: totals.totalAmount,
         });
         renameSync(temporaryOrderFilePath, newOrderFilePath);
         generatedOrderFilePath = newOrderFilePath;
+        return totals;
       });
 
       if (oldOrderFilePath !== newOrderFilePath) {
@@ -856,9 +884,7 @@ export class OrdersService {
           category: item.category,
           nameZh: this.ordersDocumentService.sanitizeLabel(item.nameZh),
           nameFr: this.ordersDocumentService.sanitizeLabel(item.nameFr),
-          specification: this.ordersDocumentService.sanitizeLabel(
-            item.specification,
-          ),
+          specification: this.documentSpecification(item),
           unit: this.ordersDocumentService.sanitizeLabel(item.unit),
           orderedQuantity: item.quantity,
           returnedQuantity,
@@ -1065,6 +1091,7 @@ export class OrdersService {
             quantity: true,
             unitPriceHt: true,
             lineTotal: true,
+            overQuota: true,
           },
         },
       },
@@ -1488,9 +1515,7 @@ export class OrdersService {
         {
           nameFr,
           nameZh: this.ordersDocumentService.sanitizeLabel(item.product.nameCn),
-          specification: this.ordersDocumentService.sanitizeLabel(
-            item.specification,
-          ),
+          specification: this.documentSpecification(item),
           unit: this.ordersDocumentService.sanitizeLabel(item.unit),
           quantity: item.quantity,
           unitPrice: item.unitPrice,
@@ -1509,9 +1534,7 @@ export class OrdersService {
         {
           nameZh: this.ordersDocumentService.sanitizeLabel(item.nameZh),
           nameFr: this.ordersDocumentService.sanitizeLabel(item.nameFr),
-          specification: this.ordersDocumentService.sanitizeLabel(
-            item.specification,
-          ),
+          specification: this.documentSpecification(item),
           unit: this.ordersDocumentService.sanitizeLabel(item.unit),
           quantity: item.quantity,
           unitPrice: this.toNumber(item.unitPriceHt),
@@ -1520,6 +1543,18 @@ export class OrdersService {
         item.caseSize,
       ),
     ];
+  }
+
+  private documentSpecification(item: {
+    specification: string | null;
+    overQuota?: boolean;
+  }): string {
+    const label = this.ordersDocumentService.sanitizeLabel(item.specification);
+    if (!item.overQuota) {
+      return label;
+    }
+
+    return label === '-' ? OVER_QUOTA_LABEL : `${label} ${OVER_QUOTA_LABEL}`;
   }
 
   private toSupplierDocumentItem(

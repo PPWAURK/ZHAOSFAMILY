@@ -3,6 +3,7 @@ import { OrdersDocumentService } from './orders-document.service';
 import { OrderQuantityConversionService } from './order-quantity-conversion.service';
 import { OrdersService } from './orders.service';
 import type { SuppliersService } from '../suppliers/suppliers.service';
+import type { UniformQuotaService } from '../uniform-quota/uniform-quota.service';
 
 type ProductFixture = {
   id: bigint;
@@ -37,6 +38,7 @@ type TransactionClientMock = {
   purchaseOrderItem: {
     createMany: AsyncMock;
     deleteMany: AsyncMock;
+    findMany?: AsyncMock;
   };
   inventoryMovement: {
     createMany: AsyncMock;
@@ -143,6 +145,7 @@ describe('OrdersService', () => {
       | 'listOrderableSupplierIds'
     >
   >;
+  let uniformQuotaService: { priceOrderLines: jest.Mock };
   let service: OrdersService;
 
   beforeEach(() => {
@@ -193,6 +196,7 @@ describe('OrdersService', () => {
           purchaseOrderItem: {
             createMany: createAsyncMock(),
             deleteMany: createAsyncMock(),
+            findMany: createAsyncMock().mockResolvedValue([]),
           },
           inventoryMovement: {
             createMany: createAsyncMock(),
@@ -211,6 +215,12 @@ describe('OrdersService', () => {
       resolveExistingOrderFile: jest.fn((fileName) => `/tmp/${fileName}`),
       sanitizeLabel: jest.fn((value) => value?.trim() || '-'),
     };
+    uniformQuotaService = {
+      // No limit configured: lines keep their price.
+      priceOrderLines: jest.fn((_tx, _context, lines) =>
+        Promise.resolve(lines),
+      ),
+    };
     suppliersService = {
       assertSupplierOrderable: jest.fn().mockResolvedValue(undefined),
       isSupplierOrderable: jest.fn().mockResolvedValue(true),
@@ -221,6 +231,7 @@ describe('OrdersService', () => {
       suppliersService as unknown as SuppliersService,
       ordersDocumentService as unknown as OrdersDocumentService,
       new OrderQuantityConversionService(),
+      uniformQuotaService as unknown as UniformQuotaService,
     );
   });
 
@@ -260,6 +271,53 @@ describe('OrdersService', () => {
         supplierName: 'Metro',
         totalItems: 2,
         totalAmount: 5,
+      }),
+    );
+  });
+
+  it('saves and totals the lines priced against the uniform quota', async () => {
+    prismaService.product.findMany.mockResolvedValue([createProduct()]);
+    prismaService.supplier.findUnique.mockResolvedValue({
+      id: 1,
+      name: 'Metro',
+      includeAllProductsInOrder: false,
+    });
+    prismaService.restaurant.findUnique.mockResolvedValue({
+      id: 3,
+      name: 'ZHAO Opera',
+      address: '1 rue test',
+    });
+    uniformQuotaService.priceOrderLines.mockImplementation(
+      (_tx, _context, lines: Array<Record<string, unknown>>) =>
+        Promise.resolve([
+          { ...lines[0], quantity: 1, lineTotal: 2.5 },
+          {
+            ...lines[0],
+            quantity: 1,
+            unitPrice: 5,
+            lineTotal: 5,
+            overQuota: true,
+          },
+        ]),
+    );
+
+    const result = await service.createOrder(
+      ORDER_ACTOR,
+      {
+        deliveryDate: '2026-04-30',
+        items: [{ productId: 11, quantity: 2, specificationSlot: 1 }],
+      },
+      { protocol: 'http', get: () => 'localhost:3002' },
+    );
+
+    expect(result).toMatchObject({ totalItems: 2, totalAmount: 7.5 });
+    expect(ordersDocumentService.generateCommandePdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        totalAmount: 7.5,
+        items: [
+          expect.objectContaining({ specification: '1kg' }),
+          expect.objectContaining({ specification: '1kg 超额 Hors quota x2' }),
+        ],
       }),
     );
   });

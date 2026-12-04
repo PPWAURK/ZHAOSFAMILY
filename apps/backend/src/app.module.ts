@@ -10,6 +10,7 @@ import { DashboardNewsModule } from './dashboard-news/dashboard-news.module';
 import { ExamBankModule } from './exam-bank/exam-bank.module';
 import { HealthModule } from './health/health.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { UniformQuotaModule } from './uniform-quota/uniform-quota.module';
 import { MailModule } from './mail/mail.module';
 import { MediaModule } from './media/media.module';
 import { NotificationsModule } from './notifications/notifications.module';
@@ -54,6 +55,7 @@ import { WaitingQueueModule } from './waiting-queue/waiting-queue.module';
     SuppliersModule,
     OrdersModule,
     InventoryModule,
+    UniformQuotaModule,
     PermissionsModule,
     PresenceModule,
     TrafficModule,

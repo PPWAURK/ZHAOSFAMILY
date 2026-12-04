@@ -226,6 +226,7 @@ model Restaurant {
   inventoryMovements  InventoryMovement[]
   marketingQuantities MarketingQuantity[]
   marketingAdFees     MarketingAdFee[]
+  uniformHeadcount    UniformStoreHeadcount?
 
   @@map("restaurants")
 }
@@ -308,6 +309,7 @@ model Product {
   inventoryMovements  InventoryMovement[]
   purchaseOrderItems  PurchaseOrderItem[]
   purchaseReturnItems PurchaseReturnItem[]
+  uniformItemLink     UniformItemProduct?
 
   @@index([supplierId])
   @@index([supplierId, sortOrder])
@@ -412,6 +414,7 @@ model PurchaseOrderItem {
   unit              String?              @db.VarChar(100)
   caseSize          Int?                 @map("case_size")
   category          String               @db.VarChar(20)
+  overQuota         Boolean              @default(false) @map("over_quota")
   returnItems       PurchaseReturnItem[]
 
   @@index([purchaseOrderId])
@@ -1560,4 +1563,42 @@ model MarketingAdFee {
   @@id([month, restaurantId])
   @@index([restaurantId])
   @@map("marketing_ad_fees")
+}
+
+// ── Uniform quotas (hats, T-shirts, sweatshirts, aprons) ──
+
+model UniformItem {
+  id               Int                  @id @default(autoincrement())
+  nameZh           String               @unique @map("name_zh") @db.VarChar(60)
+  nameFr           String               @map("name_fr") @db.VarChar(60)
+  perPersonPerYear Int?                 @map("per_person_per_year")
+  sortOrder        Int                  @default(0) @map("sort_order")
+  products         UniformItemProduct[]
+
+  @@map("uniform_items")
+}
+
+model UniformItemProduct {
+  productId BigInt      @id @map("product_id") @db.UnsignedBigInt
+  itemId    Int         @map("item_id")
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  item      UniformItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@map("uniform_item_products")
+}
+
+model UniformStoreHeadcount {
+  restaurantId Int        @id @map("restaurant_id")
+  headcount    Int
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@map("uniform_store_headcounts")
+}
+
+model UniformSetting {
+  id              Int @id @default(1)
+  quotaMultiplier Int @default(2) @map("quota_multiplier")
+
+  @@map("uniform_settings")
 }
