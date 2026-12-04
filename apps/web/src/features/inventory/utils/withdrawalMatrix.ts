@@ -1,4 +1,5 @@
 import type { WithdrawalCell } from "@/features/inventory/types/bureau";
+import { getParisMonth } from "@/features/inventory/utils/inventoryRecords";
 
 export function cellKey(productId: string, restaurantId: number, month: string): string {
   return `${productId}:${restaurantId}:${month}`;
@@ -55,4 +56,10 @@ export function parseCellInput(raw: string): number | null {
   if (trimmed === "") return 0;
   if (!/^\d+$/.test(trimmed)) return null;
   return Number(trimmed);
+}
+
+/** Month opened by default: the current one, or December of a past year. */
+export function defaultMonth(year: number): string {
+  const current = getParisMonth();
+  return current.startsWith(String(year)) ? current : `${year}-12`;
 }

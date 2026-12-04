@@ -70,8 +70,8 @@ export default function StockOverviewTab({ copy, supplierId, year }: Props) {
               <th className={`${styles.num} ${colors.outgoing}`}>{t.withdrawn}</th>
               <th className={`${styles.num} ${colors.adjust}`}>{t.adjustment}</th>
               <th className={styles.num}>{t.remaining}</th>
+              <th className={styles.countCol}>{t.countColumn}</th>
               <th className={styles.num}>{t.lastPrice}</th>
-              <th aria-label={t.count} />
             </tr>
           </thead>
           <tbody>
@@ -89,16 +89,16 @@ export default function StockOverviewTab({ copy, supplierId, year }: Props) {
                 <td className={`${styles.num} ${styles.remaining} ${stockColor(line.remaining)}`}>
                   {line.remaining}
                 </td>
-                <td className={styles.num}>
-                  {line.lastUnitPriceHt ? `${line.lastUnitPriceHt} €` : ""}
-                </td>
-                <td className={styles.actions}>
+                <td className={styles.countCol}>
                   <StockCountCell
                     copy={copy}
                     line={line}
                     onCount={(counted) => handleCount(line, counted).catch(() => undefined)}
                     onInvalid={() => setMessage(t.countInvalid)}
                   />
+                </td>
+                <td className={styles.num}>
+                  {line.lastUnitPriceHt ? `${line.lastUnitPriceHt} €` : ""}
                 </td>
               </tr>
             ))}

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 
+import MonthPills from "@/features/inventory/components/MonthPills";
 import WithdrawalMatrix from "@/features/inventory/components/WithdrawalMatrix";
 import type { InventoryCopy } from "@/features/inventory/constants/inventory-copy";
 import {
@@ -26,6 +27,7 @@ import {
 } from "@/features/inventory/utils/inventoryRecords";
 import {
   cellKey,
+  defaultMonth,
   indexCells,
   mergeCells,
   monthsUntil,
@@ -40,11 +42,6 @@ type Props = {
   supplierId: number;
   year: number;
 };
-
-function defaultMonth(year: number): string {
-  const current = getParisMonth();
-  return current.startsWith(String(year)) ? current : `${year}-12`;
-}
 
 /** 月度领用: one month of the products × stores grid, edited in place. */
 export default function WithdrawalsTab({ copy, lang, supplierId, year }: Props) {
@@ -114,18 +111,12 @@ export default function WithdrawalsTab({ copy, lang, supplierId, year }: Props) 
   return (
     <section className={styles.tab}>
       <div className={styles.toolbar}>
-        <div className={styles.monthPills} role="group" aria-label={copy.withdrawals.month}>
-          {months.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={`${styles.pill} ${m === month ? styles.pillActive : ""}`}
-              onClick={() => setMonth(m)}
-            >
-              {m.slice(5)}
-            </button>
-          ))}
-        </div>
+        <MonthPills
+          months={months}
+          month={month}
+          label={copy.withdrawals.month}
+          onSelect={setMonth}
+        />
         <span className={styles.status} role="status">
           {message}
         </span>

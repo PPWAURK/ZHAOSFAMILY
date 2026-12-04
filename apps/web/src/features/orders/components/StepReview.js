@@ -1,6 +1,8 @@
 "use client";
 
 import OrderProductImage from "@/features/orders/components/OrderProductImage";
+import UniformQuotaNote from "@/features/orders/components/UniformQuotaNote";
+import UniformQuotaUnavailable from "@/features/orders/components/UniformQuotaUnavailable";
 import { convertOrderQuantityToCases } from "@zhao/utils";
 import {
   getLocalizedOrderUnit,
@@ -44,6 +46,7 @@ export default function StepReview({
   deliveryDate,
   onChangeDeliveryDate,
   copy,
+  uniformQuota,
 }) {
   const step = copy.steps.find((item) => item.id === "review");
   const supplier = suppliers.find((item) => item.id === supplierId);
@@ -65,6 +68,8 @@ export default function StepReview({
       convertOrderQuantityToCases(item.qty, item.variant.caseSize)?.orderedQuantity ?? item.qty;
     return sum + orderedQuantity * item.variant.price;
   }, 0);
+
+  const grandTotal = total + (uniformQuota?.preview.extra ?? 0);
 
   return (
     <section className={styles.section}>
@@ -95,9 +100,11 @@ export default function StepReview({
         </div>
         <div className={styles.reviewRow}>
           <dt>{copy.reviewTotalLabel}</dt>
-          <dd>{formatMoney(total, copy.currencySymbol)}</dd>
+          <dd>{formatMoney(grandTotal, copy.currencySymbol)}</dd>
         </div>
       </dl>
+
+      {uniformQuota?.failed ? <UniformQuotaUnavailable lang={lang} /> : null}
 
       <p className={styles.listHeading}>{copy.reviewItemsLabel}</p>
 
@@ -109,8 +116,9 @@ export default function StepReview({
             const orderedQuantity =
               convertOrderQuantityToCases(item.qty, item.variant.caseSize)?.orderedQuantity ??
               item.qty;
+            const extra = uniformQuota?.preview.lines.get(item.variant.id)?.extra ?? 0;
             const subtotal = Number.isFinite(item.variant.price)
-              ? orderedQuantity * item.variant.price
+              ? orderedQuantity * item.variant.price + extra
               : null;
             const productName = getOrderProductName(item, lang);
             const variantLabel =
@@ -128,6 +136,12 @@ export default function StepReview({
                 <span className={styles.reviewItemNameCell}>
                   <span>{productName}</span>
                   <span className={styles.reviewItemVariant}>{variantLabel}</span>
+                  <UniformQuotaNote
+                    quota={uniformQuota}
+                    product={item}
+                    lang={lang}
+                    lineKeys={[item.variant.id]}
+                  />
                 </span>
                 <span className={styles.reviewItemQty}>
                   ×{" "}

@@ -1,4 +1,6 @@
 import type { InventoryLang } from "@/features/inventory/constants/inventory-records-copy";
+import { MARKETING_COPY, type MarketingCopy } from "@/features/inventory/constants/marketing-copy";
+import { UNIFORM_COPY, type UniformCopy } from "@/features/inventory/constants/uniform-copy";
 import type { InventoryTab, OfficeSupplierId } from "@/features/inventory/types/bureau";
 
 export const ZHAO_BUREAU_SUPPLIER_ID: OfficeSupplierId = 8;
@@ -11,7 +13,14 @@ export const INVENTORY_SUPPLIER_NAMES: Record<number, string> = {
   [ZHAO_BUREAU_SUPPLIER_ID]: "ZHAO Bureau",
   [EMBALLAGE_SUPPLIER_ID]: "Emballage",
 };
-export const INVENTORY_TABS: InventoryTab[] = ["overview", "purchases", "withdrawals", "annual"];
+export const INVENTORY_TABS: InventoryTab[] = [
+  "overview",
+  "purchases",
+  "withdrawals",
+  "marketing",
+  "annual",
+  "uniforms",
+];
 
 export type InventoryCopy = {
   topStage: string;
@@ -29,6 +38,8 @@ export type InventoryCopy = {
   product: string;
   total: string;
   hiddenTag: string;
+  marketing: MarketingCopy;
+  uniforms: UniformCopy;
   overview: {
     opening: string;
     purchased: string;
@@ -36,6 +47,7 @@ export type InventoryCopy = {
     adjustment: string;
     remaining: string;
     lastPrice: string;
+    countColumn: string;
     count: string;
     countPrompt: (name: string, stock: number) => string;
     countInvalid: string;
@@ -49,6 +61,7 @@ export type InventoryCopy = {
     quantity: string;
     totalHt: string;
     unitHt: string;
+    unitHtInput: string;
     note: string;
     handler: string;
     add: string;
@@ -76,7 +89,7 @@ export type InventoryCopy = {
     unsaved: string;
     hint: string;
   };
-  annual: { hint: string };
+  annual: { hint: string; marketingTitle: string };
 };
 
 const zh: InventoryCopy = {
@@ -88,7 +101,16 @@ const zh: InventoryCopy = {
   back: "返回首页",
   footer: "Since 2011 — ZHAO's Family Holding",
   year: "年份",
-  tabs: { overview: "库存总览", purchases: "进货", withdrawals: "月度领用", annual: "年度汇总" },
+  tabs: {
+    overview: "库存总览",
+    purchases: "进货",
+    withdrawals: "月度领用",
+    annual: "年度汇总",
+    marketing: "Marketing 开销",
+    uniforms: "工服限量",
+  },
+  marketing: MARKETING_COPY.zh,
+  uniforms: UNIFORM_COPY.zh,
   loading: "加载中…",
   loadError: "加载失败，请重试（可能没有办公室库存权限）。",
   empty: "暂无数据。",
@@ -102,6 +124,7 @@ const zh: InventoryCopy = {
     adjustment: "调整",
     remaining: "剩余",
     lastPrice: "最近进价 HT",
+    countColumn: "实物盘点",
     count: "盘点",
     countPrompt: (name, stock) => `「${name}」实际数量是多少？（系统现有 ${stock}）`,
     confirm: "确认",
@@ -116,6 +139,7 @@ const zh: InventoryCopy = {
     quantity: "数量",
     totalHt: "总价 HT（€）",
     unitHt: "单价 HT",
+    unitHtInput: "单价 HT（€）",
     note: "备注",
     handler: "经手人",
     add: "添加进货",
@@ -126,7 +150,7 @@ const zh: InventoryCopy = {
     allProducts: "全部商品",
     choose: "选择商品",
     invalid: "请选择商品、日期，并填写正整数数量。",
-    hint: "一行录入一次进货：日期、商品、数量、发票总价（不含税）。",
+    hint: "一行录入一次进货：日期、商品、数量，价格（不含税）填单价或总价，另一个自动计算。",
   },
   withdrawals: {
     month: "月份",
@@ -143,7 +167,10 @@ const zh: InventoryCopy = {
     unsaved: "有未保存的修改，确定离开？",
     hint: "像 Excel 一样直接填写格子，离开格子或按回车自动保存。蓝色小标为平台订单，已自动计入。",
   },
-  annual: { hint: "全年每个商品在各门店的领用合计（含平台订单）。" },
+  annual: {
+    hint: "全年每个商品在各门店的领用合计（含平台订单）。",
+    marketingTitle: "Marketing 物料（全年）",
+  },
 };
 
 const en: InventoryCopy = {
@@ -160,7 +187,11 @@ const en: InventoryCopy = {
     purchases: "Purchases",
     withdrawals: "Monthly withdrawals",
     annual: "Year summary",
+    marketing: "Marketing costs",
+    uniforms: "Uniform quotas",
   },
+  marketing: MARKETING_COPY.en,
+  uniforms: UNIFORM_COPY.en,
   loading: "Loading…",
   loadError: "Could not load (office inventory permission may be missing).",
   empty: "No data.",
@@ -174,6 +205,7 @@ const en: InventoryCopy = {
     adjustment: "Adjustment",
     remaining: "Remaining",
     lastPrice: "Last price HT",
+    countColumn: "Stocktake",
     count: "Count",
     countPrompt: (name, stock) => `Counted quantity of "${name}"? (system: ${stock})`,
     confirm: "Save",
@@ -190,6 +222,7 @@ const en: InventoryCopy = {
     quantity: "Quantity",
     totalHt: "Total HT (€)",
     unitHt: "Unit HT",
+    unitHtInput: "Unit HT (€)",
     note: "Note",
     handler: "Handled by",
     add: "Add purchase",
@@ -200,7 +233,7 @@ const en: InventoryCopy = {
     allProducts: "All products",
     choose: "Choose a product",
     invalid: "Choose a product and a date, and enter a whole quantity.",
-    hint: "One line per purchase: date, product, quantity and invoice total (excl. VAT).",
+    hint: "One line per purchase: date, product and quantity; enter the unit price or the total (excl. VAT), the other is computed.",
   },
   withdrawals: {
     month: "Month",
@@ -217,7 +250,10 @@ const en: InventoryCopy = {
     unsaved: "Unsaved changes — leave anyway?",
     hint: "Type in the cells like in Excel; leaving a cell or pressing Enter saves it. The blue tag shows platform orders, already counted.",
   },
-  annual: { hint: "Yearly withdrawals of each product per store (platform orders included)." },
+  annual: {
+    hint: "Yearly withdrawals of each product per store (platform orders included).",
+    marketingTitle: "Marketing items (year)",
+  },
 };
 
 const fr: InventoryCopy = {
@@ -234,7 +270,11 @@ const fr: InventoryCopy = {
     purchases: "Achats",
     withdrawals: "Sorties mensuelles",
     annual: "Résumé de l'année",
+    marketing: "Dépenses marketing",
+    uniforms: "Quotas tenues",
   },
+  marketing: MARKETING_COPY.fr,
+  uniforms: UNIFORM_COPY.fr,
   loading: "Chargement…",
   loadError: "Chargement impossible (droit stock bureau manquant ?).",
   empty: "Aucune donnée.",
@@ -248,6 +288,7 @@ const fr: InventoryCopy = {
     adjustment: "Ajustement",
     remaining: "Reste",
     lastPrice: "Dernier prix HT",
+    countColumn: "Inventaire physique",
     count: "Inventaire",
     countPrompt: (name, stock) => `Quantité comptée pour « ${name} » ? (système : ${stock})`,
     confirm: "Valider",
@@ -264,6 +305,7 @@ const fr: InventoryCopy = {
     quantity: "Quantité",
     totalHt: "Total HT (€)",
     unitHt: "Prix unitaire HT",
+    unitHtInput: "Prix unitaire HT (€)",
     note: "Note",
     handler: "Saisi par",
     add: "Ajouter l'achat",
@@ -274,7 +316,7 @@ const fr: InventoryCopy = {
     allProducts: "Tous les produits",
     choose: "Choisir un produit",
     invalid: "Choisissez un produit et une date, et une quantité entière.",
-    hint: "Une ligne par achat : date, produit, quantité et total de la facture HT.",
+    hint: "Une ligne par achat : date, produit et quantité ; saisissez le prix unitaire ou le total HT, l’autre est calculé.",
   },
   withdrawals: {
     month: "Mois",
@@ -294,6 +336,7 @@ const fr: InventoryCopy = {
   },
   annual: {
     hint: "Sorties de l'année par produit et par magasin (commandes plateforme incluses).",
+    marketingTitle: "Supports marketing (année)",
   },
 };
 

@@ -40,7 +40,7 @@ export default function StockCountCell({ copy, line, onCount, onInvalid }: Props
     return (
       <button
         type="button"
-        className={styles.linkButton}
+        className={styles.countButton}
         onClick={() => setDraft(String(line.stock))}
       >
         {t.count}

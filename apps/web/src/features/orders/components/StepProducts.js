@@ -4,6 +4,8 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { convertOrderQuantityToCases } from "@zhao/utils";
 
 import OrderProductImage from "@/features/orders/components/OrderProductImage";
+import UniformQuotaNote from "@/features/orders/components/UniformQuotaNote";
+import UniformQuotaUnavailable from "@/features/orders/components/UniformQuotaUnavailable";
 import {
   getLocalizedOrderUnit,
   getOrderCaseLabel,
@@ -104,6 +106,7 @@ export default function StepProducts({
   copy,
   stockMap,
   stockEnforced,
+  uniformQuota,
 }) {
   const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
@@ -150,6 +153,8 @@ export default function StepProducts({
       }, 0),
     0,
   );
+
+  const grandTotal = total + (uniformQuota?.preview.extra ?? 0);
 
   useEffect(() => {
     const categoryExists = categoryOptions.some((category) => category.value === selectedCategory);
@@ -392,6 +397,7 @@ export default function StepProducts({
                 <span className={styles.productNameCell}>
                   <span className={styles.productName}>{productName}</span>
                   {productMeta ? <span className={styles.productMeta}>{productMeta}</span> : null}
+                  <UniformQuotaNote quota={uniformQuota} product={product} lang={lang} />
                   {shouldShowStockStatus ? (
                     <span className={isOutOfStock ? styles.productStockOut : styles.productStockOk}>
                       {isOutOfStock ? copy.outOfStock : copy.inStock}
@@ -434,8 +440,9 @@ export default function StepProducts({
                     const qty = Number(quantities[variant.id]) || 0;
                     const orderedQuantity =
                       convertOrderQuantityToCases(qty, variant.caseSize)?.orderedQuantity ?? qty;
+                    const extra = uniformQuota?.preview.lines.get(variant.id)?.extra ?? 0;
                     const subtotal = Number.isFinite(variant.price)
-                      ? orderedQuantity * variant.price
+                      ? orderedQuantity * variant.price + extra
                       : null;
 
                     return (
@@ -467,7 +474,7 @@ export default function StepProducts({
         <div className={styles.productTotal}>
           <span className={styles.productTotalLabel}>{copy.total}</span>
           <span className={styles.productTotalValue}>
-            {formatMoney(total, copy.currencySymbol)}
+            {formatMoney(grandTotal, copy.currencySymbol)}
           </span>
         </div>
       </>
@@ -492,6 +499,8 @@ export default function StepProducts({
         <p className={styles.listHeading}>{copy.productList}</p>
         {renderCategoryFilter()}
       </div>
+
+      {uniformQuota?.failed ? <UniformQuotaUnavailable lang={lang} /> : null}
 
       {renderContent()}
       {renderScrollButtons()}
