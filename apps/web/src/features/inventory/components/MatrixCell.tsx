@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 
 import type { CellStatus } from "@/features/inventory/hooks/useCellAutosave";
 import type { WithdrawalCell } from "@/features/inventory/types/bureau";
+import { handleGridKey } from "@/features/inventory/utils/gridKeys";
 import { cellTotal, parseCellInput } from "@/features/inventory/utils/withdrawalMatrix";
 import colors from "@/features/inventory/inventory-colors.module.css";
 import styles from "@/features/inventory/inventory-tabs.module.css";
@@ -18,20 +19,6 @@ type Props = {
   label: string;
   onCommit: (total: number) => void;
 };
-
-const MOVES: Record<string, [number, number]> = {
-  ArrowUp: [-1, 0],
-  ArrowDown: [1, 0],
-  ArrowLeft: [0, -1],
-  ArrowRight: [0, 1],
-  Enter: [1, 0],
-};
-
-function focusCell(row: number, col: number): void {
-  const target = document.querySelector<HTMLInputElement>(`[data-cell="${row}:${col}"]`);
-  target?.focus();
-  target?.select();
-}
 
 function displayValue(total: number): string {
   return total === 0 ? "" : String(total);
@@ -68,22 +55,9 @@ export default function MatrixCell({
     if (value !== total) onCommit(value);
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    const move = MOVES[event.key];
-    if (event.key === "Escape") {
-      setDraft(displayValue(total));
-      setIsInvalid(false);
-      return;
-    }
-    if (!move) return;
-    const input = event.currentTarget;
-    const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
-    const atEnd = input.selectionStart === input.value.length;
-    if (event.key === "ArrowLeft" && !atStart) return;
-    if (event.key === "ArrowRight" && !atEnd) return;
-    event.preventDefault();
-    commit();
-    focusCell(row + move[0], col + move[1]);
+  function reset(): void {
+    setDraft(displayValue(total));
+    setIsInvalid(false);
   }
 
   const className = [
@@ -109,7 +83,7 @@ export default function MatrixCell({
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
-        onKeyDown={handleKeyDown}
+        onKeyDown={(event) => handleGridKey(event, { row, col, commit, reset })}
         onFocus={(event) => event.target.select()}
       />
       {platform > 0 ? (

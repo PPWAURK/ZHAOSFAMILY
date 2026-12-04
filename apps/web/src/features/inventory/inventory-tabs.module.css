@@ -246,6 +246,24 @@
   color: #fff;
 }
 
+/* Section heading inside a tab (e.g. annual marketing block). */
+.sectionTitle {
+  margin: 28px 0 10px;
+  font: 600 15px/1.3 var(--serif);
+  color: var(--ink);
+}
+
+/* Marketing grid: item name with its delete link; computed price in grey. */
+.itemName {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.cellDerived {
+  color: var(--ink-60);
+  font-style: italic;
+}
+
 .remaining {
   font-weight: 700;
 }

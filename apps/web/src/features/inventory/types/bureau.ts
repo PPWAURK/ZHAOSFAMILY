@@ -2,7 +2,7 @@
 
 export type OfficeSupplierId = 8 | 6;
 
-export type InventoryTab = "overview" | "purchases" | "withdrawals" | "annual";
+export type InventoryTab = "overview" | "purchases" | "withdrawals" | "annual" | "marketing";
 
 export type OfficeProduct = {
   id: string;

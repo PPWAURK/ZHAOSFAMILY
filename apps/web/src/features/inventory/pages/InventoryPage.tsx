@@ -8,6 +8,7 @@ import {
   DASHBOARD_MENU_LABELS,
 } from "@/features/dashboard/constants/dashboard-copy";
 import AnnualSummaryTab from "@/features/inventory/components/AnnualSummaryTab";
+import MarketingTab from "@/features/inventory/components/MarketingTab";
 import PurchasesTab from "@/features/inventory/components/PurchasesTab";
 import StockOverviewTab from "@/features/inventory/components/StockOverviewTab";
 import WithdrawalsTab from "@/features/inventory/components/WithdrawalsTab";
@@ -37,7 +38,7 @@ function yearOptions(): number[] {
   return Array.from({ length: Math.max(1, current - FIRST_YEAR + 1) }, (_, i) => current - i);
 }
 
-/** Office inventory: supplier switch + four tabs that mirror the office workbook. */
+/** Office inventory: supplier switch + tabs that mirror the office workbook. */
 export default function InventoryPage({ supplierId, tab, onNavigate }: Props) {
   const [lang, setLang] = usePreferredLanguage() as [InventoryLang, (lang: InventoryLang) => void];
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,19 +102,23 @@ export default function InventoryPage({ supplierId, tab, onNavigate }: Props) {
         <p className={pageStyles.lede}>{t.lede}</p>
 
         <div className={styles.controls}>
-          <div className={styles.segmented} role="group" aria-label="Supplier">
-            {OFFICE_SUPPLIER_IDS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={id === supplierId}
-                className={`${styles.segment} ${id === supplierId ? styles.segmentActive : ""}`}
-                onClick={() => onNavigate(id, tab)}
-              >
-                {INVENTORY_SUPPLIER_NAMES[id]}
-              </button>
-            ))}
-          </div>
+          {tab === "marketing" ? (
+            <span />
+          ) : (
+            <div className={styles.segmented} role="group" aria-label="Supplier">
+              {OFFICE_SUPPLIER_IDS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={id === supplierId}
+                  className={`${styles.segment} ${id === supplierId ? styles.segmentActive : ""}`}
+                  onClick={() => onNavigate(id, tab)}
+                >
+                  {INVENTORY_SUPPLIER_NAMES[id]}
+                </button>
+              ))}
+            </div>
+          )}
           <label className={styles.field}>
             <span>{t.year}</span>
             <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
@@ -146,6 +151,7 @@ export default function InventoryPage({ supplierId, tab, onNavigate }: Props) {
           {tab === "purchases" ? <PurchasesTab {...tabProps} /> : null}
           {tab === "withdrawals" ? <WithdrawalsTab {...tabProps} lang={lang} /> : null}
           {tab === "annual" ? <AnnualSummaryTab {...tabProps} /> : null}
+          {tab === "marketing" ? <MarketingTab copy={t} year={year} /> : null}
         </div>
 
         <div className={pageStyles.backRow}>

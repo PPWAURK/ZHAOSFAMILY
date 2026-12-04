@@ -2,10 +2,12 @@
 
 import { useCallback, useMemo } from "react";
 
+import AnnualMarketingTable from "@/features/inventory/components/AnnualMarketingTable";
 import ProductName from "@/features/inventory/components/ProductName";
 import type { InventoryCopy } from "@/features/inventory/constants/inventory-copy";
 import { useLoadedData } from "@/features/inventory/hooks/useLoadedData";
 import { fetchWithdrawals } from "@/features/inventory/services/bureauInventoryApi";
+import { fetchMarketingYear } from "@/features/inventory/services/marketingApi";
 import { afterCellSaves } from "@/features/inventory/utils/cellSaveQueue";
 import { annualTotals } from "@/features/inventory/utils/withdrawalMatrix";
 import colors from "@/features/inventory/inventory-colors.module.css";
@@ -17,13 +19,15 @@ type Props = {
   year: number;
 };
 
-/** 年度汇总: yearly withdrawals per product and store (read-only). */
+/** 年度汇总: yearly withdrawals per product and store, then marketing items (read-only). */
 export default function AnnualSummaryTab({ copy, supplierId, year }: Props) {
   const load = useCallback(
     () => afterCellSaves(() => fetchWithdrawals(supplierId, year)),
     [supplierId, year],
   );
+  const loadMarketing = useCallback(() => afterCellSaves(() => fetchMarketingYear(year)), [year]);
   const { data, isLoading, error } = useLoadedData(load);
+  const marketing = useLoadedData(loadMarketing);
   const totals = useMemo(() => annualTotals(data?.cells ?? []), [data]);
 
   if (isLoading) return <div className={styles.empty}>{copy.loading}</div>;
@@ -89,6 +93,14 @@ export default function AnnualSummaryTab({ copy, supplierId, year }: Props) {
           </tfoot>
         </table>
       </div>
+      <h2 className={styles.sectionTitle}>{copy.annual.marketingTitle}</h2>
+      {marketing.isLoading ? (
+        <div className={styles.empty}>{copy.loading}</div>
+      ) : marketing.error || !marketing.data ? (
+        <div className={styles.empty}>{marketing.error || copy.loadError}</div>
+      ) : (
+        <AnnualMarketingTable copy={copy} stores={data.stores} data={marketing.data} />
+      )}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import type { InventoryLang } from "@/features/inventory/constants/inventory-records-copy";
+import { MARKETING_COPY, type MarketingCopy } from "@/features/inventory/constants/marketing-copy";
 import type { InventoryTab, OfficeSupplierId } from "@/features/inventory/types/bureau";
 
 export const ZHAO_BUREAU_SUPPLIER_ID: OfficeSupplierId = 8;
@@ -11,7 +12,13 @@ export const INVENTORY_SUPPLIER_NAMES: Record<number, string> = {
   [ZHAO_BUREAU_SUPPLIER_ID]: "ZHAO Bureau",
   [EMBALLAGE_SUPPLIER_ID]: "Emballage",
 };
-export const INVENTORY_TABS: InventoryTab[] = ["overview", "purchases", "withdrawals", "annual"];
+export const INVENTORY_TABS: InventoryTab[] = [
+  "overview",
+  "purchases",
+  "withdrawals",
+  "marketing",
+  "annual",
+];
 
 export type InventoryCopy = {
   topStage: string;
@@ -29,6 +36,7 @@ export type InventoryCopy = {
   product: string;
   total: string;
   hiddenTag: string;
+  marketing: MarketingCopy;
   overview: {
     opening: string;
     purchased: string;
@@ -78,7 +86,7 @@ export type InventoryCopy = {
     unsaved: string;
     hint: string;
   };
-  annual: { hint: string };
+  annual: { hint: string; marketingTitle: string };
 };
 
 const zh: InventoryCopy = {
@@ -95,7 +103,9 @@ const zh: InventoryCopy = {
     purchases: "进货",
     withdrawals: "月度领用",
     annual: "年度汇总",
+    marketing: "Marketing 开销",
   },
+  marketing: MARKETING_COPY.zh,
   loading: "加载中…",
   loadError: "加载失败，请重试（可能没有办公室库存权限）。",
   empty: "暂无数据。",
@@ -154,6 +164,7 @@ const zh: InventoryCopy = {
   },
   annual: {
     hint: "全年每个商品在各门店的领用合计（含平台订单）。",
+    marketingTitle: "Marketing 物料（全年）",
   },
 };
 
@@ -171,7 +182,9 @@ const en: InventoryCopy = {
     purchases: "Purchases",
     withdrawals: "Monthly withdrawals",
     annual: "Year summary",
+    marketing: "Marketing costs",
   },
+  marketing: MARKETING_COPY.en,
   loading: "Loading…",
   loadError: "Could not load (office inventory permission may be missing).",
   empty: "No data.",
@@ -232,6 +245,7 @@ const en: InventoryCopy = {
   },
   annual: {
     hint: "Yearly withdrawals of each product per store (platform orders included).",
+    marketingTitle: "Marketing items (year)",
   },
 };
 
@@ -249,7 +263,9 @@ const fr: InventoryCopy = {
     purchases: "Achats",
     withdrawals: "Sorties mensuelles",
     annual: "Résumé de l'année",
+    marketing: "Dépenses marketing",
   },
+  marketing: MARKETING_COPY.fr,
   loading: "Chargement…",
   loadError: "Chargement impossible (droit stock bureau manquant ?).",
   empty: "Aucune donnée.",
@@ -311,6 +327,7 @@ const fr: InventoryCopy = {
   },
   annual: {
     hint: "Sorties de l'année par produit et par magasin (commandes plateforme incluses).",
+    marketingTitle: "Supports marketing (année)",
   },
 };
 
