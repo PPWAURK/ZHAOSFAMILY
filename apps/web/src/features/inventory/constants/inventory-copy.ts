@@ -36,6 +36,7 @@ export type InventoryCopy = {
     adjustment: string;
     remaining: string;
     lastPrice: string;
+    countColumn: string;
     count: string;
     countPrompt: (name: string, stock: number) => string;
     countInvalid: string;
@@ -88,7 +89,12 @@ const zh: InventoryCopy = {
   back: "返回首页",
   footer: "Since 2011 — ZHAO's Family Holding",
   year: "年份",
-  tabs: { overview: "库存总览", purchases: "进货", withdrawals: "月度领用", annual: "年度汇总" },
+  tabs: {
+    overview: "库存总览",
+    purchases: "进货",
+    withdrawals: "月度领用",
+    annual: "年度汇总",
+  },
   loading: "加载中…",
   loadError: "加载失败，请重试（可能没有办公室库存权限）。",
   empty: "暂无数据。",
@@ -102,6 +108,7 @@ const zh: InventoryCopy = {
     adjustment: "调整",
     remaining: "剩余",
     lastPrice: "最近进价 HT",
+    countColumn: "实物盘点",
     count: "盘点",
     countPrompt: (name, stock) => `「${name}」实际数量是多少？（系统现有 ${stock}）`,
     confirm: "确认",
@@ -143,7 +150,9 @@ const zh: InventoryCopy = {
     unsaved: "有未保存的修改，确定离开？",
     hint: "像 Excel 一样直接填写格子，离开格子或按回车自动保存。蓝色小标为平台订单，已自动计入。",
   },
-  annual: { hint: "全年每个商品在各门店的领用合计（含平台订单）。" },
+  annual: {
+    hint: "全年每个商品在各门店的领用合计（含平台订单）。",
+  },
 };
 
 const en: InventoryCopy = {
@@ -174,6 +183,7 @@ const en: InventoryCopy = {
     adjustment: "Adjustment",
     remaining: "Remaining",
     lastPrice: "Last price HT",
+    countColumn: "Stocktake",
     count: "Count",
     countPrompt: (name, stock) => `Counted quantity of "${name}"? (system: ${stock})`,
     confirm: "Save",
@@ -217,7 +227,9 @@ const en: InventoryCopy = {
     unsaved: "Unsaved changes — leave anyway?",
     hint: "Type in the cells like in Excel; leaving a cell or pressing Enter saves it. The blue tag shows platform orders, already counted.",
   },
-  annual: { hint: "Yearly withdrawals of each product per store (platform orders included)." },
+  annual: {
+    hint: "Yearly withdrawals of each product per store (platform orders included).",
+  },
 };
 
 const fr: InventoryCopy = {
@@ -248,6 +260,7 @@ const fr: InventoryCopy = {
     adjustment: "Ajustement",
     remaining: "Reste",
     lastPrice: "Dernier prix HT",
+    countColumn: "Inventaire physique",
     count: "Inventaire",
     countPrompt: (name, stock) => `Quantité comptée pour « ${name} » ? (système : ${stock})`,
     confirm: "Valider",
