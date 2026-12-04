@@ -1,5 +1,6 @@
 import type { InventoryLang } from "@/features/inventory/constants/inventory-records-copy";
 import { MARKETING_COPY, type MarketingCopy } from "@/features/inventory/constants/marketing-copy";
+import { UNIFORM_COPY, type UniformCopy } from "@/features/inventory/constants/uniform-copy";
 import type { InventoryTab, OfficeSupplierId } from "@/features/inventory/types/bureau";
 
 export const ZHAO_BUREAU_SUPPLIER_ID: OfficeSupplierId = 8;
@@ -18,6 +19,7 @@ export const INVENTORY_TABS: InventoryTab[] = [
   "withdrawals",
   "marketing",
   "annual",
+  "uniforms",
 ];
 
 export type InventoryCopy = {
@@ -37,6 +39,7 @@ export type InventoryCopy = {
   total: string;
   hiddenTag: string;
   marketing: MarketingCopy;
+  uniforms: UniformCopy;
   overview: {
     opening: string;
     purchased: string;
@@ -104,8 +107,10 @@ const zh: InventoryCopy = {
     withdrawals: "月度领用",
     annual: "年度汇总",
     marketing: "Marketing 开销",
+    uniforms: "工服限量",
   },
   marketing: MARKETING_COPY.zh,
+  uniforms: UNIFORM_COPY.zh,
   loading: "加载中…",
   loadError: "加载失败，请重试（可能没有办公室库存权限）。",
   empty: "暂无数据。",
@@ -183,8 +188,10 @@ const en: InventoryCopy = {
     withdrawals: "Monthly withdrawals",
     annual: "Year summary",
     marketing: "Marketing costs",
+    uniforms: "Uniform quotas",
   },
   marketing: MARKETING_COPY.en,
+  uniforms: UNIFORM_COPY.en,
   loading: "Loading…",
   loadError: "Could not load (office inventory permission may be missing).",
   empty: "No data.",
@@ -264,8 +271,10 @@ const fr: InventoryCopy = {
     withdrawals: "Sorties mensuelles",
     annual: "Résumé de l'année",
     marketing: "Dépenses marketing",
+    uniforms: "Quotas tenues",
   },
   marketing: MARKETING_COPY.fr,
+  uniforms: UNIFORM_COPY.fr,
   loading: "Chargement…",
   loadError: "Chargement impossible (droit stock bureau manquant ?).",
   empty: "Aucune donnée.",

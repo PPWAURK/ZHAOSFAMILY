@@ -1,0 +1,18 @@
+/* Remaining uniform pieces under a product while ordering. */
+.note {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  font: 600 12px/1.4 var(--mono);
+  color: #1d4ed8;
+}
+
+.warning {
+  color: var(--red);
+}
+
+.unavailable {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--red);
+}

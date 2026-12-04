@@ -16,6 +16,7 @@ import OrderToast from "@/features/orders/components/OrderToast";
 import StepProducts from "@/features/orders/components/StepProducts";
 import StepReview from "@/features/orders/components/StepReview";
 import StepSupplier from "@/features/orders/components/StepSupplier";
+import { useUniformQuota } from "@/features/orders/hooks/useUniformQuota";
 import { NEW_ORDER_COPY } from "@/features/orders/constants/orders-copy";
 import {
   fetchOrderInventory,
@@ -90,9 +91,12 @@ function buildQuantitiesFromOrderItems(items) {
 
     const slot = Number(item.specificationSlot) || 1;
 
+    const key = `${productId}:${slot}`;
+
+    // A uniform line split at the quota comes back as two rows.
     return {
       ...nextQuantities,
-      [`${productId}:${slot}`]: quantity,
+      [key]: (nextQuantities[key] || 0) + quantity,
     };
   }, {});
 }
@@ -181,6 +185,14 @@ export default function NewOrderPage() {
       ),
     [products, quantities],
   );
+
+  const uniformQuota = useUniformQuota({
+    supplierId,
+    products,
+    quantities,
+    editOrderId,
+    version: String(latestCreatedOrder?.id ?? ""),
+  });
 
   const stockViolation = useMemo(() => {
     if (!supplierEnforcesStock(supplierId)) return null;
@@ -582,6 +594,7 @@ export default function NewOrderPage() {
               quantities={quantities}
               stockMap={stockMap}
               stockEnforced={supplierEnforcesStock(supplierId)}
+              uniformQuota={uniformQuota}
               onChangeQty={(id, value) => setQuantities((prev) => ({ ...prev, [id]: value }))}
               copy={t}
             />
@@ -597,6 +610,7 @@ export default function NewOrderPage() {
               quantities={quantities}
               stockMap={stockMap}
               stockEnforced={supplierEnforcesStock(supplierId)}
+              uniformQuota={uniformQuota}
               deliveryDate={deliveryDate}
               onChangeDeliveryDate={setDeliveryDate}
               copy={t}
@@ -632,7 +646,7 @@ export default function NewOrderPage() {
                   : t.submit}
               {!submitting && estimatedTotal > 0 ? (
                 <span className={styles.btnTotal}>
-                  {` · ${estimatedTotal.toFixed(2)} ${t.currencySymbol}`}
+                  {` · ${(estimatedTotal + uniformQuota.preview.extra).toFixed(2)} ${t.currencySymbol}`}
                 </span>
               ) : null}
             </button>

@@ -11,6 +11,7 @@ import AnnualSummaryTab from "@/features/inventory/components/AnnualSummaryTab";
 import MarketingTab from "@/features/inventory/components/MarketingTab";
 import PurchasesTab from "@/features/inventory/components/PurchasesTab";
 import StockOverviewTab from "@/features/inventory/components/StockOverviewTab";
+import UniformsTab from "@/features/inventory/components/UniformsTab";
 import WithdrawalsTab from "@/features/inventory/components/WithdrawalsTab";
 import {
   INVENTORY_COPY,
@@ -102,7 +103,7 @@ export default function InventoryPage({ supplierId, tab, onNavigate }: Props) {
         <p className={pageStyles.lede}>{t.lede}</p>
 
         <div className={styles.controls}>
-          {tab === "marketing" ? (
+          {tab === "marketing" || tab === "uniforms" ? (
             <span />
           ) : (
             <div className={styles.segmented} role="group" aria-label="Supplier">
@@ -152,6 +153,7 @@ export default function InventoryPage({ supplierId, tab, onNavigate }: Props) {
           {tab === "withdrawals" ? <WithdrawalsTab {...tabProps} lang={lang} /> : null}
           {tab === "annual" ? <AnnualSummaryTab {...tabProps} /> : null}
           {tab === "marketing" ? <MarketingTab copy={t} year={year} /> : null}
+          {tab === "uniforms" ? <UniformsTab copy={t} year={year} /> : null}
         </div>
 
         <div className={pageStyles.backRow}>

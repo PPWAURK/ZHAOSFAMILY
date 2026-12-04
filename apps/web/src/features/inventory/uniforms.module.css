@@ -1,0 +1,53 @@
+/* Uniform quota tab. */
+.numberInput {
+  width: 132px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  font: 14px/1 var(--mono);
+  text-align: right;
+}
+
+.numberInput:focus {
+  outline: 2px solid var(--red-soft-2);
+  border-color: var(--red);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip,
+.addProduct {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper);
+  font: 12px/1 var(--serif);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.warning {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--red);
+}
+
+.saveRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
