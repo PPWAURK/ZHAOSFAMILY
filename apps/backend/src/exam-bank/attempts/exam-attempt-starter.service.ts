@@ -4,6 +4,7 @@ import type { AuthUser } from '../../auth/auth.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { drawBlueprint } from '../blueprint/blueprint-draw';
 import {
+  isFixedSection,
   readBlueprint,
   sectionQuestionCount,
   type ExamBlueprint,
@@ -143,12 +144,10 @@ export class ExamAttemptStarterService {
     blueprint: ExamBlueprint,
     endsAt: Date | null,
   ): Promise<DrawnPaper> {
-    const [candidates, rules] = await Promise.all([
-      this.blueprints.loadCandidates(blueprint),
+    const [draw, rules] = await Promise.all([
+      this.drawSections(blueprint),
       this.blueprints.ruleLabels(blueprint),
     ]);
-    const draw = drawBlueprint(blueprint, candidates);
-    if (!draw) throw new ConflictException('EXAM_POOL_INSUFFICIENT');
     if (draw.isKnowledgePointRelaxed) {
       this.logger.warn(
         `Template #${template.id}: knowledge points could not all be unique; drew with repeats.`,
@@ -169,6 +168,25 @@ export class ExamAttemptStarterService {
       },
       firstLimitMinutes: blueprint.sections[0].timeLimitMinutes,
     };
+  }
+
+  /** Hand-picked sections are served as written; the rest are drawn. */
+  private async drawSections(
+    blueprint: ExamBlueprint,
+  ): Promise<{ sections: number[][]; isKnowledgePointRelaxed: boolean }> {
+    if (blueprint.sections.every(isFixedSection)) {
+      const sections = blueprint.sections.map((s) => s.fixedQuestionIds ?? []);
+      const approved = await this.prisma.examQuestion.count({
+        where: { id: { in: sections.flat() }, status: 'APPROVED' },
+      });
+      if (approved !== sections.flat().length)
+        throw new ConflictException('EXAM_POOL_INSUFFICIENT');
+      return { sections, isKnowledgePointRelaxed: false };
+    }
+    const candidates = await this.blueprints.loadCandidates(blueprint);
+    const draw = drawBlueprint(blueprint, candidates);
+    if (!draw) throw new ConflictException('EXAM_POOL_INSUFFICIENT');
+    return draw;
   }
 
   private async drawSimpleIds(template: ExamTemplate): Promise<number[]> {
