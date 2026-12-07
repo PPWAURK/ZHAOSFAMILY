@@ -9,7 +9,9 @@ import {
 } from './blueprint-draw';
 import type { ExamBlueprintDto } from './dto/exam-blueprint.dto';
 import {
+  blueprintFixedIds,
   blueprintMaterialIds,
+  isFixedSection,
   validateBlueprint,
   type ExamBlueprint,
   type TypeCounts,
@@ -61,6 +63,7 @@ export function toBlueprint(dto: ExamBlueprintDto): ExamBlueprint {
         multiple: s.typeCounts.multiple,
         boolean: s.typeCounts.boolean,
       },
+      ...(s.fixedQuestionIds ? { fixedQuestionIds: s.fixedQuestionIds } : {}),
       items: s.items.map((i) => ({
         materialId: i.materialId,
         count: i.count,
@@ -90,12 +93,35 @@ export class ExamBlueprintService {
     });
     if (materials !== materialIds.length)
       throw new BadRequestException('EXAM_BLUEPRINT_MATERIAL_INVALID');
+    await this.assertFixedQuestions(blueprint);
     const categoryIds = blueprint.rules.map((r) => r.categoryId);
     const categories = await this.prisma.examCategory.count({
       where: { id: { in: categoryIds } },
     });
     if (categories !== categoryIds.length)
       throw new BadRequestException('EXAM_BLUEPRINT_RULE_INVALID');
+  }
+
+  /** Hand-picked ids must be APPROVED and match each section's type counts. */
+  private async assertFixedQuestions(blueprint: ExamBlueprint): Promise<void> {
+    const ids = blueprintFixedIds(blueprint);
+    if (!ids.length) return;
+    const rows = await this.prisma.examQuestion.findMany({
+      where: { id: { in: ids }, status: 'APPROVED' },
+      select: { id: true, type: true },
+    });
+    if (rows.length !== ids.length)
+      throw new BadRequestException('EXAM_BLUEPRINT_FIXED_INVALID');
+    const typeOf = new Map(rows.map((r) => [r.id, r.type]));
+    for (const section of blueprint.sections) {
+      for (const type of ['single', 'multiple', 'boolean'] as const) {
+        const actual = (section.fixedQuestionIds ?? []).filter(
+          (id) => typeOf.get(id) === type,
+        ).length;
+        if (actual !== section.typeCounts[type])
+          throw new BadRequestException('EXAM_BLUEPRINT_TYPE_MISMATCH');
+      }
+    }
   }
 
   /** APPROVED questions of the blueprint's materials. */
@@ -133,6 +159,13 @@ export class ExamBlueprintService {
     const titles = new Map(materials.map((m) => [m.id, m.title]));
     const byMaterial = groupByMaterial(candidates);
     const sections = blueprint.sections.map((section, index) => {
+      if (isFixedSection(section))
+        return {
+          index,
+          requiredTypes: section.typeCounts,
+          isTypeMixFeasible: true,
+          items: [],
+        };
       const cells = sectionCells(section, byMaterial);
       const items = section.items.map((item) => {
         const own = cells.filter((c) => c.materialId === item.materialId);

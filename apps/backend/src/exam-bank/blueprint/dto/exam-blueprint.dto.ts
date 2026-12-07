@@ -17,6 +17,7 @@ import {
 } from '../../exam-bank.constants';
 
 const MAX_PER_ITEM = 200;
+const MAX_FIXED_QUESTIONS = 300;
 
 export class DifficultyCountsDto {
   @IsInt({ message: 'EXAM_BLUEPRINT_DIFFICULTY_MISMATCH' })
@@ -93,6 +94,15 @@ export class BlueprintSectionDto {
   @ValidateNested({ each: true })
   @Type(() => BlueprintItemDto)
   items!: BlueprintItemDto[];
+
+  /** Hand-picked question ids; see BlueprintSection.fixedQuestionIds. */
+  @IsOptional()
+  @IsArray({ message: 'EXAM_BLUEPRINT_SECTION_EMPTY' })
+  @ArrayMaxSize(MAX_FIXED_QUESTIONS, {
+    message: 'EXAM_BLUEPRINT_TOO_MANY_ITEMS',
+  })
+  @IsInt({ each: true, message: 'EXAM_BLUEPRINT_SECTION_EMPTY' })
+  fixedQuestionIds?: number[];
 }
 
 export class BlueprintRuleDto {

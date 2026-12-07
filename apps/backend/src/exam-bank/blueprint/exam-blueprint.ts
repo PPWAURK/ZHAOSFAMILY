@@ -24,6 +24,11 @@ export type BlueprintSection = {
   /** Exact number of each question type in this section. */
   typeCounts: TypeCounts;
   items: BlueprintItem[];
+  /**
+   * Hand-picked paper: when set, the section serves exactly these questions in
+   * this order and `items` is ignored (kept empty).
+   */
+  fixedQuestionIds?: number[];
 };
 
 /** Fail the paper when more than `maxWrong` questions of the category are wrong. */
@@ -39,6 +44,7 @@ export const sumCounts = (counts: Readonly<Record<string, number>>): number =>
   Object.values(counts).reduce((sum, n) => sum + n, 0);
 
 export function sectionQuestionCount(section: BlueprintSection): number {
+  if (section.fixedQuestionIds) return section.fixedQuestionIds.length;
   return section.items.reduce((sum, item) => sum + item.count, 0);
 }
 
@@ -61,6 +67,14 @@ export function blueprintMaterialIds(blueprint: ExamBlueprint): number[] {
   return blueprint.sections.flatMap((s) => s.items.map((i) => i.materialId));
 }
 
+export const isFixedSection = (section: BlueprintSection): boolean =>
+  section.fixedQuestionIds !== undefined;
+
+/** Every question id hand-picked by the blueprint, in paper order. */
+export function blueprintFixedIds(blueprint: ExamBlueprint): number[] {
+  return blueprint.sections.flatMap((s) => s.fixedQuestionIds ?? []);
+}
+
 function itemError(item: BlueprintItem): string | null {
   if (item.count < 1) return 'EXAM_BLUEPRINT_ITEM_COUNT_INVALID';
   if (item.difficulty && sumCounts(item.difficulty) !== item.count)
@@ -68,9 +82,19 @@ function itemError(item: BlueprintItem): string | null {
   return null;
 }
 
+function fixedSectionError(section: BlueprintSection): string | null {
+  const ids = section.fixedQuestionIds ?? [];
+  if (!ids.length || section.items.length)
+    return 'EXAM_BLUEPRINT_SECTION_EMPTY';
+  return sumCounts(section.typeCounts) === ids.length
+    ? null
+    : 'EXAM_BLUEPRINT_TYPE_MISMATCH';
+}
+
 function sectionError(section: BlueprintSection): string | null {
   if (!section.titleZh.trim() || !section.titleFr.trim())
     return 'EXAM_BLUEPRINT_SECTION_TITLE_REQUIRED';
+  if (section.fixedQuestionIds) return fixedSectionError(section);
   if (!section.items.length) return 'EXAM_BLUEPRINT_SECTION_EMPTY';
   for (const item of section.items) {
     const error = itemError(item);
@@ -94,6 +118,12 @@ export function validateBlueprint(blueprint: ExamBlueprint): string | null {
     const error = sectionError(section);
     if (error) return error;
   }
+  const fixedCount = sections.filter(isFixedSection).length;
+  if (fixedCount !== 0 && fixedCount !== sections.length)
+    return 'EXAM_BLUEPRINT_FIXED_MIXED';
+  const fixedIds = blueprintFixedIds(blueprint);
+  if (new Set(fixedIds).size !== fixedIds.length)
+    return 'EXAM_BLUEPRINT_FIXED_DUPLICATE';
   const materialIds = blueprintMaterialIds(blueprint);
   if (materialIds.length > MAX_BLUEPRINT_ITEMS)
     return 'EXAM_BLUEPRINT_TOO_MANY_ITEMS';
