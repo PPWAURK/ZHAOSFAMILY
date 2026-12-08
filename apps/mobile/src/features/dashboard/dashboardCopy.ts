@@ -20,6 +20,8 @@ export type DashboardMenuItem = {
   id: string;
   icon: string;
   requiredPermission?: string;
+  /** Visible when the user holds any of these permissions. */
+  visibleForPermissions?: readonly string[];
   visibleForJobRoles?: readonly string[];
   label: Record<AuthLanguage, string>;
 };
@@ -92,6 +94,13 @@ export const DASHBOARD_MORE_NAV_GROUPS: DashboardMenuGroup[] = [
       {
         id: "online-exams",
         icon: "考",
+        // Exam candidates, examiners and question-bank admins only.
+        visibleForPermissions: [
+          "exam.online.take",
+          "exam.session.manage",
+          "exam.bank.manage",
+          "exam.result.view",
+        ],
         label: { zh: "在线考试", en: "Online exams", fr: "Examens en ligne" },
       },
       {
