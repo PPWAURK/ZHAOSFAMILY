@@ -34,6 +34,23 @@ describe("PDF training viewer", () => {
     expect(html).toContain("Math.sqrt(8000000/(viewport.width*viewport.height))");
   });
 
+  it("only keeps canvases for pages near the viewport and releases the rest", () => {
+    const html = buildPdfViewerHtml("dGVzdA==");
+
+    expect(html).toContain("rootMargin:'100% 0px'");
+    expect(html).toContain("function releaseCanvas(entry)");
+    expect(html).toContain("if(!entry.isNear){releaseCanvas(entry);return;}");
+  });
+
+  it("does not pre-render every page at load time", () => {
+    const html = buildPdfViewerHtml("dGVzdA==");
+
+    expect(html).not.toContain("return drawPage(entry,baseRatio);");
+    expect(html).toContain(
+      "enqueue(function(){return entry.isNear?drawPage(entry,wanted):null;});",
+    );
+  });
+
   it("re-renders visible pages at a higher ratio after pinch zoom", () => {
     const html = buildPdfViewerHtml("dGVzdA==");
 
