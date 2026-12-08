@@ -3,8 +3,6 @@ import { AuthModule } from '../auth/auth.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { MediaModule } from '../media/media.module';
 import { PrismaModule } from '../prisma/prisma.module';
-import { ExamAccessController } from './access/exam-access.controller';
-import { ExamAccessSettingsService } from './access/exam-access-settings.service';
 import { ExamAttemptExpiryService } from './attempts/exam-attempt-expiry.service';
 import { ExamAttemptGraderService } from './attempts/exam-attempt-grader.service';
 import { ExamAttemptProgressService } from './attempts/exam-attempt-progress.service';
@@ -32,6 +30,8 @@ import { ExamCategoriesService } from './questions/exam-categories.service';
 import { QuestionDedupService } from './questions/question-dedup.service';
 import { QuestionReviewController } from './questions/question-review.controller';
 import { QuestionReviewService } from './questions/question-review.service';
+import { ReviewMaterialsController } from './review-materials/review-materials.controller';
+import { ReviewMaterialsService } from './review-materials/review-materials.service';
 import { ExamResultsController } from './results/exam-results.controller';
 import { ExamResultsService } from './results/exam-results.service';
 import { ExamSessionCloserService } from './sessions/exam-session-closer.service';
@@ -54,14 +54,14 @@ import { ExamWorkerService } from './worker/exam-worker.service';
     ExamResultsController,
     ExamsController,
     ExamSessionsController,
-    ExamAccessController,
+    ReviewMaterialsController,
   ],
   providers: [
     ExamBankConfigService,
-    ExamAccessSettingsService,
     VoyageClient,
     ClaudeBatchClient,
     KnowledgeMaterialsService,
+    ReviewMaterialsService,
     KnowledgeIngestionService,
     PdfOcrClient,
     KnowledgeRetrievalService,

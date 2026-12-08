@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ExamCard } from "@zhao/types";
 
-import ExamShell from "../components/ExamShell";
+import ExamsLayout from "../components/ExamsLayout";
 import JoinSessionPanel from "../components/JoinSessionPanel";
 import MySessionsSection from "../components/MySessionsSection";
 import { EXAM_COPY, type ExamCopy } from "../constants/exam-copy";
@@ -85,10 +84,10 @@ export default function ExamListPage() {
   };
 
   return (
-    <ExamShell
+    <ExamsLayout
+      active="exams"
       lang={lang}
       onLanguageChange={setLang}
-      kicker={copy.kicker}
       title={copy.title}
       subtitle={copy.subtitle}
     >
@@ -98,11 +97,6 @@ export default function ExamListPage() {
         onJoined={(attempt) => router.push(`/dashboard/exams/take?attemptId=${attempt.id}`)}
       />
       <MySessionsSection copy={copy} lang={lang} />
-      <p>
-        <Link className={styles.linkButton} href="/dashboard/exams/history">
-          {copy.history} →
-        </Link>
-      </p>
       {error ? <p className={styles.error}>{error}</p> : null}
       {exams.isLoading ? <p className={styles.muted}>{copy.loading}</p> : null}
       {exams.error ? <p className={styles.error}>{copy.loadError}</p> : null}
@@ -119,6 +113,6 @@ export default function ExamListPage() {
           />
         ))}
       </div>
-    </ExamShell>
+    </ExamsLayout>
   );
 }

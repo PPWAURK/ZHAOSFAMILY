@@ -77,6 +77,10 @@ const PERMISSIONS = [
     description: 'Open proctored exam sessions and follow their participants',
   },
   {
+    key: 'exam.online.take',
+    description: 'Access online exams and review materials (exam candidates)',
+  },
+  {
     key: 'training.title.manage',
     description: 'Assign and revoke employee training titles',
   },
@@ -1127,12 +1131,18 @@ const ROLES = [
       'exam.bank.manage',
       'exam.result.view',
       'exam.session.manage',
+      'exam.online.take',
     ],
   },
   {
     name: 'examiner',
     description: 'Opens exam sessions with a join code and follows them live',
-    permissions: ['exam.session.manage'],
+    permissions: ['exam.session.manage', 'exam.online.take'],
+  },
+  {
+    name: 'exam-candidate',
+    description: 'Exam candidate: may access online exams and review materials',
+    permissions: ['exam.online.take'],
   },
   {
     name: 'training-viewer',

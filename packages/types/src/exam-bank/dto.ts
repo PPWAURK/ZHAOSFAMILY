@@ -120,7 +120,7 @@ export type ExamResultQuery = {
   pageSize?: number;
 };
 
-export type ExamAccessSettingsInput = {
-  isRestricted: boolean;
-  allowedRoleIds: number[];
+export type UpdateExamReviewMaterialInput = {
+  title?: string;
+  description?: string | null;
 };

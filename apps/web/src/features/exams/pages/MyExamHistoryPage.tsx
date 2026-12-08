@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import ExamShell from "../components/ExamShell";
+import ExamsLayout from "../components/ExamsLayout";
 import StatusBadge from "../components/StatusBadge";
 import { EXAM_COPY } from "../constants/exam-copy";
 import { defaultContentLanguage, pickText } from "../constants/exam-languages";
@@ -19,12 +19,7 @@ export default function MyExamHistoryPage() {
   const history = useAsyncData(fetchMyExamAttempts, []);
 
   return (
-    <ExamShell lang={lang} onLanguageChange={setLang} kicker={copy.kicker} title={copy.history}>
-      <p>
-        <Link className={styles.linkButton} href="/dashboard/exams">
-          ← {copy.backToList}
-        </Link>
-      </p>
+    <ExamsLayout active="history" lang={lang} onLanguageChange={setLang} title={copy.history}>
       {history.isLoading ? <p className={styles.muted}>{copy.loading}</p> : null}
       {history.error ? <p className={styles.error}>{copy.loadError}</p> : null}
       {history.data?.length === 0 ? <p className={styles.muted}>{copy.noExams}</p> : null}
@@ -75,6 +70,6 @@ export default function MyExamHistoryPage() {
           </table>
         </div>
       ) : null}
-    </ExamShell>
+    </ExamsLayout>
   );
 }

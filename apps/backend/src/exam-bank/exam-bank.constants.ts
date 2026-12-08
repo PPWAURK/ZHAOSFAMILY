@@ -77,6 +77,11 @@ export const KNOWLEDGE_MIME_TYPES: Readonly<
   'text/plain': 'txt',
 };
 
+export const REVIEW_MATERIALS_FOLDER = 'exam-review-materials';
+export const REVIEW_MATERIAL_MAX_BYTES = 50 * 1024 * 1024;
+/** Signed view URLs stay short-lived: candidates read online, no download. */
+export const REVIEW_MATERIAL_URL_TTL_SECONDS = 10 * 60;
+
 export const MAX_GENERATION_ROUNDS = 3;
 export const MAX_QUESTIONS_PER_REQUEST = 6;
 export const DUPLICATE_SIMILARITY = 0.92;
