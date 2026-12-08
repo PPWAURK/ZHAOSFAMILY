@@ -40,6 +40,12 @@ export const DASHBOARD_NAV = [
         zh: "在线考试",
         en: "Online exams",
         fr: "Examens en ligne",
+        visibleForPermissions: [
+          "exam.online.take",
+          "exam.session.manage",
+          "exam.bank.manage",
+          "exam.result.view",
+        ],
       },
       {
         id: "exam-bank",

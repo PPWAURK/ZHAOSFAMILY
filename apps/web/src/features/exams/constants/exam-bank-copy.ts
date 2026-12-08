@@ -37,27 +37,6 @@ const ZH = {
     CANCELING: "取消中",
     CANCELED: "已取消",
   },
-  access: {
-    title: "在线考试开放范围",
-    hint: "关闭时所有人都能参加在线考试。开启后只有勾选的角色,以及拥有考试权限的考官可以考试。",
-    restrict: "限制在线考试",
-    rolesTitle: "开放给以下角色",
-    roleUsers: (n: number) => `${n} 人`,
-    examinersNote: "拥有题库、场次或成绩权限的考官始终可以考试。",
-    status: (isRestricted: boolean): string => (isRestricted ? "当前:已限制" : "当前:对所有人开放"),
-    saved: "已保存",
-    roleInfo: {
-      "super-admin": { label: "超级管理员", description: "系统全部管理权限" },
-      "store-manager": { label: "店长", description: "门店基础权限" },
-      "training-admin": { label: "培训管理员", description: "管理培训资料" },
-      "training-viewer": { label: "培训学员", description: "查看和学习培训资料" },
-      "marketing-admin": { label: "市场部", description: "填写 ABC 市场评分" },
-      "operations-admin": { label: "运营部", description: "填写 ABC 稽核评分、上传报告" },
-      "inspection-admin": { label: "巡检", description: "记录 ABC 巡检等级与报告" },
-      "store-manager-partner": { label: "店长伙伴", description: "门店运营只读权限" },
-      examiner: { label: "考官", description: "开场次、凭口令带考并实时跟进" },
-    } as Record<string, { label: string; description: string }>,
-  },
   overview: {
     subtitle: "知识库材料 → AI 生成草稿 → 人工审核 → 进入抽题池 → 按试卷模板随机组卷。",
     approvedPool: "抽题池(已通过)",
@@ -296,34 +275,6 @@ const EN: ExamBankCopy = {
     FAILED: "Failed",
     CANCELING: "Canceling",
     CANCELED: "Canceled",
-  },
-  access: {
-    title: "Who can take online exams",
-    hint: "When off, everyone can take online exams. When on, only the ticked roles and examiners (users with an exam permission) can.",
-    restrict: "Restrict online exams",
-    rolesTitle: "Open to these roles",
-    roleUsers: (n: number) => `${n} users`,
-    examinersNote: "Examiners with a bank, session or results permission can always take exams.",
-    status: (isRestricted: boolean): string =>
-      isRestricted ? "Now: restricted" : "Now: open to everyone",
-    saved: "Saved",
-    roleInfo: {
-      "super-admin": { label: "Super admin", description: "Full system administration" },
-      "store-manager": { label: "Store manager", description: "Store baseline access" },
-      "training-admin": { label: "Training admin", description: "Manages training materials" },
-      "training-viewer": { label: "Trainee", description: "Views and plays training materials" },
-      "marketing-admin": { label: "Marketing", description: "Fills ABC marketing scores" },
-      "operations-admin": {
-        label: "Operations",
-        description: "Fills ABC audit scores, uploads reports",
-      },
-      "inspection-admin": { label: "Inspection", description: "Records ABC inspection grades" },
-      "store-manager-partner": {
-        label: "Store partner",
-        description: "Read-only store operations",
-      },
-      examiner: { label: "Examiner", description: "Opens sessions with a join code" },
-    } as Record<string, { label: string; description: string }>,
   },
   overview: {
     subtitle: "Knowledge base → AI drafts → human review → draw pool → randomly built exams.",
@@ -579,38 +530,6 @@ const FR: ExamBankCopy = {
     FAILED: "Échec",
     CANCELING: "Annulation",
     CANCELED: "Annulé",
-  },
-  access: {
-    title: "Qui peut passer les examens en ligne",
-    hint: "Désactivé : tout le monde peut passer les examens en ligne. Activé : seuls les rôles cochés et les examinateurs (avec une permission d'examen) le peuvent.",
-    restrict: "Restreindre les examens en ligne",
-    rolesTitle: "Ouvert à ces rôles",
-    roleUsers: (n: number) => `${n} utilisateurs`,
-    examinersNote:
-      "Les examinateurs avec une permission de banque, de session ou de résultats peuvent toujours passer les examens.",
-    status: (isRestricted: boolean): string =>
-      isRestricted ? "Actuellement : restreint" : "Actuellement : ouvert à tous",
-    saved: "Enregistré",
-    roleInfo: {
-      "super-admin": { label: "Super admin", description: "Administration complète du système" },
-      "store-manager": { label: "Responsable de magasin", description: "Accès de base au magasin" },
-      "training-admin": { label: "Admin formation", description: "Gère les supports de formation" },
-      "training-viewer": { label: "Apprenant", description: "Consulte les supports de formation" },
-      "marketing-admin": { label: "Marketing", description: "Saisit les scores ABC marketing" },
-      "operations-admin": {
-        label: "Opérations",
-        description: "Saisit les audits ABC, dépose les rapports",
-      },
-      "inspection-admin": {
-        label: "Inspection",
-        description: "Enregistre les notes d'inspection ABC",
-      },
-      "store-manager-partner": {
-        label: "Partenaire magasin",
-        description: "Opérations magasin en lecture seule",
-      },
-      examiner: { label: "Examinateur", description: "Ouvre des sessions avec un code" },
-    } as Record<string, { label: string; description: string }>,
   },
   overview: {
     subtitle:

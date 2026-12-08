@@ -11,6 +11,7 @@ import {
 } from "@/features/exams/services/examQuestionsApi";
 
 const push = jest.fn();
+let mockAuth = { user: { permissions: ["exam.online.take"] }, isLoading: false };
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: jest.fn() }),
@@ -28,6 +29,7 @@ jest.mock("@/features/exams/components/ExamBankLayout", () => {
   const { EXAM_BANK_COPY: copy } = jest.requireActual("@/features/exams/constants/exam-bank-copy");
   return { __esModule: true, default: ({ children }) => children({ lang: "zh", copy: copy.zh }) };
 });
+jest.mock("@/features/auth/context/AuthContext", () => ({ useAuth: () => mockAuth }));
 jest.mock("@/shared/components/confirm/ConfirmProvider", () => ({
   useConfirm: () => jest.fn().mockResolvedValue(true),
 }));
@@ -103,6 +105,7 @@ const buttonWithText = (renderer, text) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockAuth = { user: { permissions: ["exam.online.take"] }, isLoading: false };
 });
 
 test("exam list starts a new attempt and opens the taking page", async () => {
@@ -123,6 +126,15 @@ test("exam list disables exams without attempts left", async () => {
   fetchAvailableExams.mockResolvedValue([exam({ attemptsUsed: 3 })]);
   const renderer = await render(<ExamListPage />);
   expect(buttonWithText(renderer, "次数已用完").props.disabled).toBe(true);
+});
+
+test("exam list is closed to users who are neither candidates nor examiners", async () => {
+  mockAuth = { user: { permissions: ["recipe.manage"] }, isLoading: false };
+  fetchAvailableExams.mockResolvedValue([exam()]);
+  const renderer = await render(<ExamListPage />);
+  const text = JSON.stringify(renderer.toJSON());
+  expect(text).toContain("只有考生或考官可以进入在线考试");
+  expect(buttonWithText(renderer, "开始考试")).toBeUndefined();
 });
 
 test("review page filters by job and bulk approves the selected page", async () => {

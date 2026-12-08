@@ -4,8 +4,14 @@ type ErrorCopy = Record<string, string>;
 
 const ZH: ErrorCopy = {
   EXAM_NOT_REGISTERED: "你不在这场考试的考生名单里，请联系考官。",
-  EXAM_ONLINE_LOCKED: "考试暂未开放，目前仅限考官使用。",
-  EXAM_ACCESS_ROLE_INVALID: "所选角色不存在,请刷新后重试。",
+  EXAM_ONLINE_LOCKED: "只有考生或考官可以进入在线考试，请联系管理员分配「考生」角色。",
+  REVIEW_FILE_REQUIRED: "请选择一个 PDF 文件。",
+  REVIEW_FILE_TYPE_NOT_ALLOWED: "复习材料只支持 PDF 文件。",
+  REVIEW_FILE_TOO_LARGE: "文件超过 50 MB。",
+  REVIEW_TITLE_REQUIRED: "请填写标题。",
+  REVIEW_TITLE_TOO_LONG: "标题最多 200 个字符。",
+  REVIEW_DESCRIPTION_TOO_LONG: "说明最多 1000 个字符。",
+  REVIEW_MATERIAL_NOT_FOUND: "该复习材料已被删除，请刷新。",
   EXAM_REGISTRATION_HAS_ATTEMPT: "该考生已经进场，不能移除。",
   EXAM_REGISTRATION_NOT_FOUND: "名单里没有这位考生。",
   EXAM_REGISTRATION_USER_NOT_FOUND: "有考生账号不存在或未通过审核。",
@@ -59,8 +65,15 @@ const ZH: ErrorCopy = {
 
 const EN: ErrorCopy = {
   EXAM_NOT_REGISTERED: "You are not on this exam's roster. Contact the examiner.",
-  EXAM_ONLINE_LOCKED: "Exams are not open yet; only examiners can use them for now.",
-  EXAM_ACCESS_ROLE_INVALID: "A selected role no longer exists. Refresh and retry.",
+  EXAM_ONLINE_LOCKED:
+    "Online exams are open to exam candidates and examiners only. Ask an admin for the candidate role.",
+  REVIEW_FILE_REQUIRED: "Choose a PDF file.",
+  REVIEW_FILE_TYPE_NOT_ALLOWED: "Review materials must be PDF files.",
+  REVIEW_FILE_TOO_LARGE: "The file is larger than 50 MB.",
+  REVIEW_TITLE_REQUIRED: "Enter a title.",
+  REVIEW_TITLE_TOO_LONG: "The title is limited to 200 characters.",
+  REVIEW_DESCRIPTION_TOO_LONG: "The description is limited to 1000 characters.",
+  REVIEW_MATERIAL_NOT_FOUND: "This review material was deleted. Refresh the page.",
   EXAM_REGISTRATION_HAS_ATTEMPT: "This examinee already joined and cannot be removed.",
   EXAM_REGISTRATION_NOT_FOUND: "This examinee is not on the roster.",
   EXAM_REGISTRATION_USER_NOT_FOUND: "Some accounts do not exist or are not approved.",
@@ -118,8 +131,14 @@ const EN: ErrorCopy = {
 const FR: ErrorCopy = {
   EXAM_NOT_REGISTERED: "Vous n'êtes pas sur la liste de cet examen. Contactez l'examinateur.",
   EXAM_ONLINE_LOCKED:
-    "Les examens ne sont pas encore ouverts ; seuls les examinateurs peuvent les utiliser pour l'instant.",
-  EXAM_ACCESS_ROLE_INVALID: "Un rôle sélectionné n'existe plus. Actualisez et réessayez.",
+    "Les examens en ligne sont réservés aux candidats et examinateurs. Demandez le rôle candidat à un administrateur.",
+  REVIEW_FILE_REQUIRED: "Choisissez un fichier PDF.",
+  REVIEW_FILE_TYPE_NOT_ALLOWED: "Les supports de révision doivent être des PDF.",
+  REVIEW_FILE_TOO_LARGE: "Le fichier dépasse 50 Mo.",
+  REVIEW_TITLE_REQUIRED: "Saisissez un titre.",
+  REVIEW_TITLE_TOO_LONG: "Le titre est limité à 200 caractères.",
+  REVIEW_DESCRIPTION_TOO_LONG: "La description est limitée à 1000 caractères.",
+  REVIEW_MATERIAL_NOT_FOUND: "Ce support a été supprimé. Actualisez la page.",
   EXAM_REGISTRATION_HAS_ATTEMPT: "Ce candidat est déjà entré et ne peut pas être retiré.",
   EXAM_REGISTRATION_NOT_FOUND: "Ce candidat n'est pas sur la liste.",
   EXAM_REGISTRATION_USER_NOT_FOUND: "Certains comptes n'existent pas ou ne sont pas validés.",

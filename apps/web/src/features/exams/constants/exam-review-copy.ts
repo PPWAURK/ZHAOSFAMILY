@@ -1,0 +1,96 @@
+import type { ExamUiLanguage } from "./exam-languages";
+
+const ZH = {
+  title: "复习材料",
+  subtitle: "考前复习用的 PDF 资料，只能在线阅读。",
+  empty: "还没有复习材料。",
+  loading: "加载中…",
+  loadError: "复习材料加载失败。",
+  open: "在线阅读",
+  close: "关闭",
+  viewerLoading: "正在打开 PDF…",
+  viewerError: "PDF 打开失败，请重试。",
+  uploadedAt: (date: string) => `上传于 ${date}`,
+  upload: {
+    title: "上传复习材料",
+    hint: "仅支持 PDF，单个文件不超过 50 MB。考生只能在线阅读，不提供下载。",
+    dropMain: "点击选择 PDF 文件",
+    selected: (name: string) => `已选择：${name}`,
+    fieldFile: "PDF 文件",
+    fieldTitle: "标题（留空则使用文件名）",
+    fieldDescription: "说明（可选）",
+    submit: "上传",
+    submitting: "上传中…",
+  },
+  edit: "编辑",
+  save: "保存",
+  cancel: "取消",
+  remove: "删除",
+  removeConfirm: (title: string) => `删除复习材料「${title}」？删除后无法恢复。`,
+};
+
+export type ExamReviewCopy = typeof ZH;
+
+const EN: ExamReviewCopy = {
+  title: "Review materials",
+  subtitle: "PDF study material for exam preparation, readable online only.",
+  empty: "No review materials yet.",
+  loading: "Loading…",
+  loadError: "Could not load the review materials.",
+  open: "Read online",
+  close: "Close",
+  viewerLoading: "Opening the PDF…",
+  viewerError: "Could not open the PDF. Please try again.",
+  uploadedAt: (date) => `Uploaded ${date}`,
+  upload: {
+    title: "Upload review material",
+    hint: "PDF only, up to 50 MB per file. Candidates can only read it online; there is no download.",
+    dropMain: "Click to choose a PDF file",
+    selected: (name) => `Selected: ${name}`,
+    fieldFile: "PDF file",
+    fieldTitle: "Title (defaults to the file name)",
+    fieldDescription: "Description (optional)",
+    submit: "Upload",
+    submitting: "Uploading…",
+  },
+  edit: "Edit",
+  save: "Save",
+  cancel: "Cancel",
+  remove: "Delete",
+  removeConfirm: (title) => `Delete the review material “${title}”? This cannot be undone.`,
+};
+
+const FR: ExamReviewCopy = {
+  title: "Supports de révision",
+  subtitle: "Documents PDF pour préparer l'examen, consultables en ligne uniquement.",
+  empty: "Aucun support de révision pour l'instant.",
+  loading: "Chargement…",
+  loadError: "Impossible de charger les supports de révision.",
+  open: "Lire en ligne",
+  close: "Fermer",
+  viewerLoading: "Ouverture du PDF…",
+  viewerError: "Impossible d'ouvrir le PDF. Réessayez.",
+  uploadedAt: (date) => `Ajouté le ${date}`,
+  upload: {
+    title: "Ajouter un support de révision",
+    hint: "PDF uniquement, 50 Mo maximum par fichier. Les candidats le lisent en ligne, sans téléchargement.",
+    dropMain: "Cliquez pour choisir un fichier PDF",
+    selected: (name) => `Sélectionné : ${name}`,
+    fieldFile: "Fichier PDF",
+    fieldTitle: "Titre (nom du fichier par défaut)",
+    fieldDescription: "Description (facultative)",
+    submit: "Ajouter",
+    submitting: "Envoi…",
+  },
+  edit: "Modifier",
+  save: "Enregistrer",
+  cancel: "Annuler",
+  remove: "Supprimer",
+  removeConfirm: (title) => `Supprimer le support « ${title} » ? Cette action est définitive.`,
+};
+
+export const EXAM_REVIEW_COPY: Record<ExamUiLanguage, ExamReviewCopy> = {
+  zh: ZH,
+  en: EN,
+  fr: FR,
+};

@@ -5,6 +5,8 @@ const ZH = {
   title: "在线考试",
   subtitle: "试卷从题库中随机抽题,每次作答题目不同。",
   history: "我的考试记录",
+  tabs: { exams: "考试", materials: "复习材料", history: "我的记录" },
+  noAccess: "只有考生或考官可以进入在线考试,请联系管理员分配「考生」角色。",
   join: {
     title: "输入考试编号",
     hint: "参加考官组织的考试：输入考官告诉你的 6 位编号。",
@@ -110,6 +112,9 @@ const EN: ExamCopy = {
   title: "Online exams",
   subtitle: "Each paper is drawn at random from the question bank.",
   history: "My exam history",
+  tabs: { exams: "Exams", materials: "Review materials", history: "My history" },
+  noAccess:
+    "Online exams are open to exam candidates and examiners only. Ask an admin for the candidate role.",
   join: {
     title: "Enter an exam code",
     hint: "For an exam run by an examiner: enter the 6-digit code you were given.",
@@ -212,6 +217,9 @@ const FR: ExamCopy = {
   title: "Examens en ligne",
   subtitle: "Chaque copie est tirée au hasard dans la banque de questions.",
   history: "Mes examens",
+  tabs: { exams: "Examens", materials: "Supports de révision", history: "Mon historique" },
+  noAccess:
+    "Les examens en ligne sont réservés aux candidats et examinateurs. Demandez le rôle candidat à un administrateur.",
   join: {
     title: "Saisir un code d'examen",
     hint: "Pour un examen organisé par un examinateur : saisissez le code à 6 chiffres reçu.",

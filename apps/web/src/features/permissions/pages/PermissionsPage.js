@@ -60,6 +60,11 @@ const ROLE_LABELS = {
     en: "Examiner",
     fr: "Examinateur",
   },
+  "exam-candidate": {
+    zh: "考生",
+    en: "Exam candidate",
+    fr: "Candidat",
+  },
 };
 
 const PERMISSION_LABELS = {
@@ -77,6 +82,11 @@ const PERMISSION_LABELS = {
     zh: "开考试场次(考官)",
     en: "Run exam sessions (examiner)",
     fr: "Organiser des sessions d'examen (examinateur)",
+  },
+  "exam.online.take": {
+    zh: "参加在线考试与查看复习材料(考生)",
+    en: "Take online exams and read review materials (candidate)",
+    fr: "Passer les examens en ligne et lire les supports de révision (candidat)",
   },
   "system.permission.manage": {
     zh: "管理系统权限",
