@@ -23,11 +23,11 @@ import { JoinExamSessionDto } from '../sessions/dto/exam-session.dto';
 import type { MyExamSessionView } from '../sessions/exam-session.view';
 import { ExamSessionRegistrationsService } from '../sessions/exam-session-registrations.service';
 import { ExamSessionJoinService } from '../sessions/exam-session-join.service';
-import { ExamAccessSettingsService } from '../access/exam-access-settings.service';
+import { canTakeExams } from '../access/exam-access';
 
 /**
- * Employee routes: any signed-in user may take active exams, unless
- * EXAM_EXAMINERS_ONLY limits them to users holding an exam permission.
+ * Candidate routes: open to exam candidates, examiners and question-bank
+ * admins (see canTakeExams).
  */
 @Controller()
 export class ExamsController {
@@ -36,101 +36,95 @@ export class ExamsController {
     private readonly attempts: ExamAttemptsService,
     private readonly sessionJoin: ExamSessionJoinService,
     private readonly registrations: ExamSessionRegistrationsService,
-    private readonly access: ExamAccessSettingsService,
   ) {}
 
-  private isOpenFor(request: AuthenticatedRequest): Promise<boolean> {
-    const user = request.user!;
-    return this.access.canTake(user.id, user.permissions ?? []);
+  private isOpenFor(request: AuthenticatedRequest): boolean {
+    return canTakeExams(request.user!.permissions ?? []);
   }
 
   /** Lists answer with nothing while locked; actions are refused. */
-  private async assertOpen(request: AuthenticatedRequest): Promise<void> {
-    if (!(await this.isOpenFor(request)))
+  private assertOpen(request: AuthenticatedRequest): void {
+    if (!this.isOpenFor(request))
       throw new ForbiddenException('EXAM_ONLINE_LOCKED');
   }
 
   /** Enter the examiner's 6-digit code to start or resume that session's paper. */
   @Post('exams/sessions/join')
-  async joinSession(
+  joinSession(
     @Req() request: AuthenticatedRequest,
     @Body() dto: JoinExamSessionDto,
   ): Promise<ExamAttemptView> {
-    await this.assertOpen(request);
+    this.assertOpen(request);
     return this.sessionJoin.join(request.user!, dto.code);
   }
 
   /** Sessions the examiner put the signed-in user on, not yet closed. */
   @Get('exams/sessions/mine')
-  async listMySessions(
+  listMySessions(
     @Req() request: AuthenticatedRequest,
   ): Promise<MyExamSessionView[]> {
-    if (!(await this.isOpenFor(request))) return [];
+    if (!this.isOpenFor(request)) return Promise.resolve([]);
     return this.registrations.listMine(request.user!.id);
   }
 
   @Get('exams')
-  async listExams(
-    @Req() request: AuthenticatedRequest,
-  ): Promise<ExamCardView[]> {
-    if (!(await this.isOpenFor(request))) return [];
+  listExams(@Req() request: AuthenticatedRequest): Promise<ExamCardView[]> {
+    if (!this.isOpenFor(request)) return Promise.resolve([]);
     return this.catalog.listAvailable(request.user!.id);
   }
 
   @Post('exams/:templateId/attempts')
-  async start(
+  start(
     @Req() request: AuthenticatedRequest,
     @Param('templateId', ParseIntPipe) templateId: number,
   ): Promise<ExamAttemptView> {
-    await this.assertOpen(request);
+    this.assertOpen(request);
     return this.attempts.start(request.user!, templateId);
   }
 
   @Get('exam-attempts/mine')
-  async listMine(
-    @Req() request: AuthenticatedRequest,
-  ): Promise<MyAttemptView[]> {
-    if (!(await this.isOpenFor(request))) return [];
+  listMine(@Req() request: AuthenticatedRequest): Promise<MyAttemptView[]> {
+    if (!this.isOpenFor(request)) return Promise.resolve([]);
     return this.catalog.listMine(request.user!.id);
   }
 
   @Get('exam-attempts/:id')
-  async get(
+  get(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ExamAttemptView> {
-    await this.assertOpen(request);
+    this.assertOpen(request);
     return this.attempts.get(request.user!, id);
   }
 
   @Put('exam-attempts/:id/answers')
-  async saveAnswers(
+  saveAnswers(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ExamAnswersDto,
   ): Promise<{ savedAt: string }> {
-    await this.assertOpen(request);
+    this.assertOpen(request);
     return this.attempts.saveAnswers(request.user!, id, dto);
   }
 
   @Post('exam-attempts/:id/submit')
-  async submit(
+  submit(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: SubmitExamAnswersDto,
   ): Promise<ExamAttemptView> {
-    await this.assertOpen(request);
+    this.assertOpen(request);
     return this.attempts.submit(request.user!, id, dto);
   }
 
   /** Sectioned papers: skip the rest of the break and start the next section. */
   @Post('exam-attempts/:id/sections/start')
-  async startSection(
+  startSection(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: StartExamSectionDto,
   ): Promise<ExamAttemptView> {
-    await this.assertOpen(request);
+    this.assertOpen(request);
     return this.attempts.startSection(request.user!, id, dto.sectionIndex);
   }
 }

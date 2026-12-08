@@ -1387,16 +1387,21 @@ model ExamGenerationRequest {
   @@map("exam_generation_requests")
 }
 
-/// Single row (id = 1): who may take online exams. Users holding an exam
-/// permission (examiners) always may.
-model ExamAccessSetting {
-  id              Int      @id
-  isRestricted    Boolean  @default(false) @map("is_restricted")
-  allowedRoleIds  Json     @map("allowed_role_ids")
-  updatedByUserId Int?     @map("updated_by_user_id")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+/// PDF review material candidates read online before an exam (no download).
+model ExamReviewMaterial {
+  id               Int      @id @default(autoincrement())
+  title            String   @db.VarChar(200)
+  description      String?  @db.VarChar(1000)
+  bucket           String   @db.VarChar(100)
+  objectKey        String   @unique @map("object_key") @db.VarChar(255)
+  originalName     String   @map("original_name") @db.VarChar(255)
+  sizeBytes        Int      @map("size_bytes")
+  uploadedByUserId Int?     @map("uploaded_by_user_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
-  @@map("exam_access_settings")
+  @@index([createdAt])
+  @@map("exam_review_materials")
 }
 
 model ExamTemplate {

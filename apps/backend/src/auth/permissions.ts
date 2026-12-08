@@ -32,6 +32,7 @@ export const EXAM_PERMISSIONS = {
   manageBank: 'exam.bank.manage',
   viewResults: 'exam.result.view',
   manageSessions: 'exam.session.manage',
+  takeOnline: 'exam.online.take',
 } as const;
 
 export const SCREEN_SECURITY_PERMISSIONS = {
