@@ -470,16 +470,18 @@ export type ExamSessionTemplateOption = {
   isActive: boolean;
 };
 
-export type ExamAccessRole = {
+/** PDF review material candidates read online (no download link). */
+export type ExamReviewMaterial = {
   id: number;
-  name: string;
+  title: string;
   description: string | null;
-  userCount: number;
+  originalName: string;
+  sizeBytes: number;
+  createdAt: string;
+  updatedAt: string;
 };
 
-/** Who may take online exams; examiners (exam permission holders) always may. */
-export type ExamAccessSettings = {
-  isRestricted: boolean;
-  allowedRoleIds: number[];
-  roles: ExamAccessRole[];
+export type ExamReviewMaterialViewUrl = {
+  url: string;
+  expiresInSeconds: number;
 };
