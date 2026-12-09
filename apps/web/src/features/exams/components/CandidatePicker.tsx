@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import type { ExamSessionCandidate } from "@zhao/types";
 
+import { Checkbox, Field, Select, TextField } from "@/shared/ui";
+
 import { fetchRestaurants } from "@/features/stores/services/restaurantsApi";
 
 import { describeExamError } from "../constants/exam-errors-copy";
@@ -86,25 +88,22 @@ export default function CandidatePicker({ sessionId, copy, lang, onAdded }: Cand
     <div className={roster.picker}>
       <h3>{text.addTitle}</h3>
       <form className={roster.searchRow} onSubmit={(event) => void search(event)}>
-        <label className={styles.field}>
-          {text.allStores}
-          <select value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)}>
+        <Field label={text.allStores}>
+          <Select value={restaurantId} onChange={setRestaurantId}>
             <option value="">{text.allStores}</option>
             {(stores.data ?? []).map((store) => (
               <option key={store.id} value={store.id}>
                 {store.name}
               </option>
             ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {text.searchRole}
-          <input value={jobRole} onChange={(e) => setJobRole(e.target.value)} />
-        </label>
-        <label className={styles.field}>
-          {text.searchName}
-          <input value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
+          </Select>
+        </Field>
+        <Field label={text.searchRole}>
+          <TextField value={jobRole} onChange={(e) => setJobRole(e.target.value)} />
+        </Field>
+        <Field label={text.searchName}>
+          <TextField value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
         <button type="submit" className={styles.button} disabled={isBusy}>
           {text.search}
         </button>
@@ -134,9 +133,16 @@ export default function CandidatePicker({ sessionId, copy, lang, onAdded }: Cand
                   ? roster.resultSelected
                   : "";
               return (
-                <label key={c.id} className={`${roster.resultRow} ${rowClass}`}>
-                  <input
-                    type="checkbox"
+                <div
+                  key={c.id}
+                  className={`${roster.resultRow} ${rowClass}`}
+                  onClick={(event) => {
+                    // The whole row toggles; the checkbox's own label handles itself.
+                    if (c.isRegistered || (event.target as HTMLElement).closest("label")) return;
+                    toggle(c.id);
+                  }}
+                >
+                  <Checkbox
                     aria-label={c.name}
                     disabled={c.isRegistered}
                     checked={isOn}
@@ -146,7 +152,7 @@ export default function CandidatePicker({ sessionId, copy, lang, onAdded }: Cand
                   <span>{c.restaurant.name}</span>
                   <span className={roster.position}>{c.jobRole ?? "—"}</span>
                   <span className={styles.muted}>{c.isRegistered ? text.alreadyAdded : ""}</span>
-                </label>
+                </div>
               );
             })}
           </div>

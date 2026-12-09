@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Checkbox, Field, TextArea, TextField } from "@/shared/ui";
 import styles from "@/features/suppliers/suppliers-page.module.css";
 
 function toInitial(initial) {
@@ -50,46 +51,36 @@ export default function SupplierForm({ initial, copy, submitting, onCancel, onSu
       </div>
 
       <div className={styles.formGrid}>
-        <div className={`${styles.field} ${styles.fieldFull}`}>
-          <label className={styles.fieldLabel}>{copy.fieldName} *</label>
-          <input
-            className={styles.input}
+        <Field label={`${copy.fieldName} *`} className={styles.fieldFull}>
+          <TextField
             value={form.name}
             onChange={(e) => patch("name", e.target.value)}
             placeholder={copy.namePlaceholder}
             disabled={submitting}
           />
-        </div>
+        </Field>
 
-        <div className={styles.field}>
-          <label className={styles.fieldLabel}>{copy.fieldSortOrder}</label>
-          <input
+        <Field label={copy.fieldSortOrder}>
+          <TextField
             type="number"
-            className={styles.input}
             value={form.sortOrder}
             onChange={(e) => patch("sortOrder", e.target.value)}
             min="0"
             disabled={submitting}
           />
-        </div>
+        </Field>
 
         <div className={`${styles.field} ${styles.fieldFull}`}>
-          <label className={styles.checkboxRow}>
-            <input
-              type="checkbox"
-              className={styles.checkbox}
-              checked={!!form.includeAllProductsInOrder}
-              onChange={(e) => patch("includeAllProductsInOrder", e.target.checked)}
-              disabled={submitting}
-            />
-            {copy.fieldIncludeAll}
-          </label>
+          <Checkbox
+            label={copy.fieldIncludeAll}
+            checked={!!form.includeAllProductsInOrder}
+            onChange={(checked) => patch("includeAllProductsInOrder", checked)}
+            disabled={submitting}
+          />
         </div>
 
-        <div className={`${styles.field} ${styles.fieldFull}`}>
-          <label className={styles.fieldLabel}>{copy.fieldOrderNotice}</label>
-          <textarea
-            className={styles.textarea}
+        <Field label={copy.fieldOrderNotice} className={styles.fieldFull}>
+          <TextArea
             value={form.orderNotice}
             onChange={(e) => patch("orderNotice", e.target.value)}
             placeholder={copy.orderNoticePlaceholder}
@@ -97,12 +88,10 @@ export default function SupplierForm({ initial, copy, submitting, onCancel, onSu
             maxLength={2000}
             disabled={submitting}
           />
-        </div>
+        </Field>
 
-        <div className={`${styles.field} ${styles.fieldFull}`}>
-          <label className={styles.fieldLabel}>{copy.fieldOrderNoticeFr}</label>
-          <textarea
-            className={styles.textarea}
+        <Field label={copy.fieldOrderNoticeFr} className={styles.fieldFull}>
+          <TextArea
             value={form.orderNoticeFr}
             onChange={(e) => patch("orderNoticeFr", e.target.value)}
             placeholder={copy.orderNoticeFrPlaceholder}
@@ -110,7 +99,7 @@ export default function SupplierForm({ initial, copy, submitting, onCancel, onSu
             maxLength={2000}
             disabled={submitting}
           />
-        </div>
+        </Field>
       </div>
 
       {error ? <span className={styles.formError}>{error}</span> : null}

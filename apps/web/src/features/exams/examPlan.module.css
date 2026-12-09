@@ -17,8 +17,10 @@
   font-size: 16px;
 }
 
-.narrowField {
+/* Doubled selectors below beat the form kit's own width/min-width/padding. */
+.narrowField.narrowField {
   width: 120px;
+  min-width: 0;
 }
 
 .modeSwitch {
@@ -50,27 +52,13 @@
 
 .compactInput {
   max-width: 260px;
-  min-height: 30px;
-  padding: 2px 6px;
-  border: 1px solid var(--control-border, var(--ink-20));
-  background: var(--paper);
-  color: var(--ink);
-  font: 13px var(--ui-sans);
 }
 
-.numberInput {
+.numberInput.numberInput {
   width: 56px;
   min-height: 30px;
   padding: 2px 6px;
-  border: 1px solid var(--control-border, var(--ink-20));
-  background: var(--paper);
-  color: var(--ink);
-  font: 13px var(--ui-sans);
-  box-sizing: border-box;
-}
-
-.numberInput:disabled {
-  opacity: 0.4;
+  font-size: 13px;
 }
 
 .cellOk,

@@ -9,7 +9,7 @@
   --ink-20: rgba(10, 10, 10, 0.2);
   --ink-10: rgba(10, 10, 10, 0.1);
   --paper: #ffffff;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -575,40 +575,13 @@
   color: var(--ink-40);
 }
 
+/* Skin comes from the shared TextField/Select; only layout lives here. */
 .input {
-  width: 100%;
-  padding: 9px 11px;
   margin-top: 2px;
-  border: 1px solid var(--red-soft-2);
-  background: var(--paper);
-  font: inherit;
-  font-family: var(--zh-serif);
-  font-size: 15px;
-  color: var(--ink);
-  transition: border-color 0.15s ease;
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--red);
 }
 
 .select {
-  padding: 9px 11px;
-  border: 1px solid var(--red-soft-2);
-  background: var(--paper);
-  font: inherit;
-  font-family: var(--zh-serif);
-  font-size: 15px;
-  color: var(--ink);
-  cursor: pointer;
-  transition: border-color 0.15s ease;
   min-width: 180px;
-}
-
-.select:focus {
-  outline: none;
-  border-color: var(--red);
 }
 
 /* Actions */

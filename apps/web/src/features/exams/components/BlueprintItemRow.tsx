@@ -1,5 +1,6 @@
 import type { ExamBlueprintItem, KnowledgeMaterial } from "@zhao/types";
 
+import { Checkbox, Select, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamBlueprintCopy } from "../constants/exam-blueprint-copy";
 import styles from "../exams.module.css";
@@ -65,11 +66,11 @@ export default function BlueprintItemRow({
   return (
     <tr>
       <td>
-        <select
+        <Select
           className={planStyles.compactInput}
           aria-label={labels.columns.material}
           value={item.materialId}
-          onChange={(e) => onChange({ materialId: Number(e.target.value) })}
+          onChange={(value) => onChange({ materialId: Number(value) })}
         >
           <option value={UNSET_ID}>{labels.chooseMaterial}</option>
           {isKnown ? null : (
@@ -80,10 +81,10 @@ export default function BlueprintItemRow({
               {m.title}
             </option>
           ))}
-        </select>
+        </Select>
       </td>
       <td>
-        <input
+        <TextField
           type="number"
           min={1}
           max={200}
@@ -94,22 +95,19 @@ export default function BlueprintItemRow({
         />
       </td>
       <td>
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label={labels.columns.split}
           checked={split !== null}
-          onChange={(e) =>
+          onChange={(isChecked) =>
             onChange({
-              difficulty: e.target.checked
-                ? splitByRatio(item.count, DIFFICULTY_PROFILES.balanced)
-                : null,
+              difficulty: isChecked ? splitByRatio(item.count, DIFFICULTY_PROFILES.balanced) : null,
             })
           }
         />
       </td>
       {EXAM_DIFFICULTIES.map((d) => (
         <td key={d}>
-          <input
+          <TextField
             type="number"
             min={0}
             max={200}

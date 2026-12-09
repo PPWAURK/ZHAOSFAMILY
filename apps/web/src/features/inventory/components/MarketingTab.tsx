@@ -9,6 +9,7 @@ import { useMarketingMonth } from "@/features/inventory/hooks/useMarketingMonth"
 import { getParisMonth } from "@/features/inventory/utils/inventoryRecords";
 import { formatEuro, monthSummary } from "@/features/inventory/utils/marketingTotals";
 import { defaultMonth, monthsUntil } from "@/features/inventory/utils/withdrawalMatrix";
+import { Field, TextField } from "@/shared/ui";
 import styles from "@/features/inventory/inventory-tabs.module.css";
 
 type Props = { copy: InventoryCopy; year: number };
@@ -35,15 +36,14 @@ function MarketingMonthView({ copy, month }: MonthProps) {
   return (
     <>
       <form className={styles.quickAdd} onSubmit={(event) => void handleAdd(event)}>
-        <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>{t.item}</span>
-          <input
+        <Field label={t.item} className={styles.fieldWide}>
+          <TextField
             value={name}
             maxLength={120}
             placeholder={t.itemName}
             onChange={(event) => setName(event.target.value)}
           />
-        </label>
+        </Field>
         <button type="submit" className={styles.primaryButton}>
           {t.addItem}
         </button>

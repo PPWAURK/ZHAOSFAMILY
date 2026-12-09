@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import type { ExamCategory } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
+
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
@@ -73,33 +75,30 @@ export default function CategoryManager({
         ))}
       </ul>
       <form className={ui.categoryForm} onSubmit={submit}>
-        <label className={styles.field}>
-          {copy.review.categoryCode}
-          <input
+        <Field label={copy.review.categoryCode}>
+          <TextField
             value={code}
             pattern="[a-z0-9_-]{1,40}"
             required
             onChange={(e) => setCode(e.target.value)}
           />
-        </label>
-        <label className={styles.field}>
-          {copy.review.categoryNameZh}
-          <input
+        </Field>
+        <Field label={copy.review.categoryNameZh}>
+          <TextField
             value={nameZh}
             maxLength={100}
             required
             onChange={(e) => setNameZh(e.target.value)}
           />
-        </label>
-        <label className={styles.field}>
-          {copy.review.categoryNameFr}
-          <input
+        </Field>
+        <Field label={copy.review.categoryNameFr}>
+          <TextField
             value={nameFr}
             maxLength={100}
             required
             onChange={(e) => setNameFr(e.target.value)}
           />
-        </label>
+        </Field>
         <button type="submit" className={styles.button}>
           {copy.review.addCategory}
         </button>

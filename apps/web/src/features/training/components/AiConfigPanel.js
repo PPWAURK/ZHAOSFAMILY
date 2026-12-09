@@ -7,6 +7,7 @@ import {
   updateAiQuizConfig,
 } from "@/features/training/services/trainingQuizApi";
 import { useToast } from "@/shared/components/toast/ToastProvider";
+import { TextField } from "@/shared/ui";
 import styles from "@/features/training/components/quiz-manager.module.css";
 
 const SOURCE_LABELS = {
@@ -99,7 +100,7 @@ export default function AiConfigPanel() {
 
               <label className={styles.field}>
                 API Key（留空则不修改；填新值会覆盖）
-                <input
+                <TextField
                   type="password"
                   autoComplete="off"
                   placeholder={config.hasApiKey ? "已设置，输入新值可替换" : "粘贴 API Key"}
@@ -110,7 +111,7 @@ export default function AiConfigPanel() {
 
               <label className={styles.field}>
                 服务地址 baseURL
-                <input
+                <TextField
                   type="text"
                   placeholder="https://api.groq.com/openai/v1"
                   value={form.baseUrl}
@@ -123,7 +124,7 @@ export default function AiConfigPanel() {
               <div className={styles.settingsGrid}>
                 <label className={styles.field}>
                   模型名
-                  <input
+                  <TextField
                     type="text"
                     placeholder="qwen/qwen3-32b"
                     value={form.model}
@@ -134,7 +135,7 @@ export default function AiConfigPanel() {
                 </label>
                 <label className={styles.field}>
                   max_tokens
-                  <input
+                  <TextField
                     type="number"
                     min={256}
                     max={32000}

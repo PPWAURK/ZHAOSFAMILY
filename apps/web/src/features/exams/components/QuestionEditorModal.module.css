@@ -67,40 +67,6 @@
   }
 }
 
-.field {
-  display: grid;
-  gap: 5px;
-  font: 12px var(--ui-sans);
-  color: var(--ink-60);
-}
-
-.field input,
-.field select,
-.field textarea {
-  min-height: 36px;
-  padding: 7px 10px;
-  border: 1px solid var(--ink-20);
-  background: var(--paper);
-  color: var(--ink);
-  font: 14px var(--ui-sans);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.field textarea {
-  min-height: 84px;
-  line-height: 1.5;
-  resize: vertical;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px var(--red-soft);
-}
-
 .option,
 .optionOn {
   display: grid;
@@ -134,10 +100,6 @@
   cursor: pointer;
 }
 
-.correct input {
-  accent-color: #2f7d4f;
-}
-
 .key {
   display: inline-grid;
   place-items: center;
@@ -152,23 +114,6 @@
 .optionOn .key {
   background: #2f7d4f;
   color: #fff;
-}
-
-.optionInput {
-  min-height: 34px;
-  padding: 6px 10px;
-  border: 1px solid var(--ink-20);
-  background: var(--paper);
-  font: 14px var(--ui-sans);
-  color: var(--ink);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.optionInput:focus {
-  outline: none;
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px var(--red-soft);
 }
 
 .addOption {

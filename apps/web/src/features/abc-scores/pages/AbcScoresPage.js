@@ -27,6 +27,7 @@ import {
 import { useConfirm } from "@/shared/components/confirm/ConfirmProvider";
 import { useToast } from "@/shared/components/toast/ToastProvider";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Field, Select, TextField } from "@/shared/ui";
 import styles from "@/features/abc-scores/abc-scores-page.module.css";
 
 const EMPTY_DRAFT = { notes: "", grade: "", rank: "" };
@@ -333,17 +334,18 @@ export default function AbcScoresPage() {
               <div className={styles.cycleIdentity}>
                 <span className={styles.cycleLabel}>{t.cycleLabel}</span>
                 <div className={styles.cycleSelectRow}>
-                  <select
+                  <Select
                     className={styles.cycleSelect}
+                    aria-label={t.cycleLabel}
                     value={currentCycleId ?? ""}
-                    onChange={(event) => setCurrentCycleId(Number(event.target.value))}
+                    onChange={(value) => setCurrentCycleId(Number(value))}
                   >
                     {cycles.map((cycle) => (
                       <option key={cycle.id} value={cycle.id}>
                         {cycle.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <span
                     className={`${styles.cycleStatus} ${
                       detail.status === "published" ? styles.cycleStatusPublished : ""
@@ -486,15 +488,14 @@ export default function AbcScoresPage() {
                 ×
               </button>
             </div>
-            <label className={styles.formField}>
-              <span>{t.cycleLabel}</span>
-              <input
+            <Field label={t.cycleLabel} className={styles.formField}>
+              <TextField
                 value={createLabel}
                 placeholder={t.createCyclePlaceholder}
                 disabled={creating}
                 onChange={(event) => setCreateLabel(event.target.value)}
               />
-            </label>
+            </Field>
             <div className={styles.modalFooter}>
               <button
                 type="button"

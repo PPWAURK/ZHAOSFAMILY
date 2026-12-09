@@ -26,6 +26,7 @@ import {
   mergeMaterialPositionTabs,
   mergeDefaultTrainingPositions,
 } from "@/features/training/utils/trainingPositions";
+import { Checkbox, Select, TextArea, TextField } from "@/shared/ui";
 import { hasHoldingJobRole } from "@/features/training/utils/trainingAccess";
 
 const MATERIAL_FILTER_TYPES = ["VIDEO", "PDF", "QUIZ", "ARTICLE", "IMAGE", "OTHER"];
@@ -570,7 +571,7 @@ export default function TrainingMaterialsPage() {
                       {t.shared.materialFilters[type]}
                     </button>
                   ))}
-                  <input
+                  <TextField
                     type="search"
                     className={styles.positionSearch}
                     value={filters.q}
@@ -586,15 +587,13 @@ export default function TrainingMaterialsPage() {
 
                 {canDeleteMaterials && !isLoadingMaterials ? (
                   <div className={styles.materialBatchActions}>
-                    <label className={styles.materialBatchSelectAll}>
-                      <input
-                        type="checkbox"
-                        checked={isAllVisibleSelected}
-                        disabled={visibleItems.length === 0 || isBatchDeleting}
-                        onChange={() => toggleVisibleMaterialSelection(visibleItems)}
-                      />
-                      全选当前结果
-                    </label>
+                    <Checkbox
+                      className={styles.materialBatchSelectAll}
+                      checked={isAllVisibleSelected}
+                      disabled={visibleItems.length === 0 || isBatchDeleting}
+                      onChange={() => toggleVisibleMaterialSelection(visibleItems)}
+                      label="全选当前结果"
+                    />
                     <span>
                       已选 {selectedVisibleItems.length} / {visibleItems.length}
                     </span>
@@ -622,15 +621,13 @@ export default function TrainingMaterialsPage() {
                       return (
                         <div key={item.id} className={styles.materialRow}>
                           {canDeleteMaterials ? (
-                            <label className={styles.materialSelection}>
-                              <input
-                                type="checkbox"
-                                checked={isSelected}
-                                disabled={isDeleting || isBatchDeleting}
-                                onChange={() => toggleMaterialSelection(item.materialId)}
-                                aria-label={`选择 ${item.title}`}
-                              />
-                            </label>
+                            <Checkbox
+                              className={styles.materialSelection}
+                              checked={isSelected}
+                              disabled={isDeleting || isBatchDeleting}
+                              onChange={() => toggleMaterialSelection(item.materialId)}
+                              aria-label={`选择 ${item.title}`}
+                            />
                           ) : (
                             <div className={styles.materialSelectionPlaceholder} />
                           )}
@@ -647,7 +644,8 @@ export default function TrainingMaterialsPage() {
                           <div className={styles.materialTitleWrap}>
                             {isEditing ? (
                               <div className={styles.materialRenameForm}>
-                                <input
+                                <TextField
+                                  className={styles.materialRenameField}
                                   value={editingForm.title}
                                   onChange={(event) =>
                                     setEditingForm((prev) => ({
@@ -663,33 +661,28 @@ export default function TrainingMaterialsPage() {
                                   aria-label="岗位（可多选）"
                                 >
                                   {activePositionOptions.map((option) => (
-                                    <label key={option.code} className={styles.materialEditToggle}>
-                                      <input
-                                        type="checkbox"
-                                        checked={editingForm.positionIds.includes(option.code)}
-                                        onChange={(event) =>
-                                          setEditingForm((prev) => ({
-                                            ...prev,
-                                            positionIds: event.target.checked
-                                              ? [...prev.positionIds, option.code]
-                                              : prev.positionIds.filter(
-                                                  (code) => code !== option.code,
-                                                ),
-                                          }))
-                                        }
-                                      />
-                                      {getTrainingPositionLabel(option, "zh")}
-                                    </label>
+                                    <Checkbox
+                                      key={option.code}
+                                      className={styles.materialEditToggle}
+                                      checked={editingForm.positionIds.includes(option.code)}
+                                      onChange={(isChecked) =>
+                                        setEditingForm((prev) => ({
+                                          ...prev,
+                                          positionIds: isChecked
+                                            ? [...prev.positionIds, option.code]
+                                            : prev.positionIds.filter(
+                                                (code) => code !== option.code,
+                                              ),
+                                        }))
+                                      }
+                                      label={getTrainingPositionLabel(option, "zh")}
+                                    />
                                   ))}
                                 </fieldset>
-                                <select
+                                <Select
+                                  className={styles.materialRenameField}
                                   value={editingForm.type}
-                                  onChange={(event) =>
-                                    setEditingForm((prev) => ({
-                                      ...prev,
-                                      type: event.target.value,
-                                    }))
-                                  }
+                                  onChange={(type) => setEditingForm((prev) => ({ ...prev, type }))}
                                   aria-label="类型"
                                 >
                                   {MATERIAL_FILTER_TYPES.map((type) => (
@@ -697,36 +690,27 @@ export default function TrainingMaterialsPage() {
                                       {type}
                                     </option>
                                   ))}
-                                </select>
-                                <label className={styles.materialEditToggle}>
-                                  <input
-                                    type="checkbox"
-                                    checked={editingForm.isRequired}
-                                    onChange={(event) =>
-                                      setEditingForm((prev) => ({
-                                        ...prev,
-                                        isRequired: event.target.checked,
-                                      }))
-                                    }
-                                  />
-                                  必修
-                                </label>
+                                </Select>
+                                <Checkbox
+                                  className={styles.materialEditToggle}
+                                  checked={editingForm.isRequired}
+                                  onChange={(isRequired) =>
+                                    setEditingForm((prev) => ({ ...prev, isRequired }))
+                                  }
+                                  label="必修"
+                                />
                                 {item.raw.mimeType?.toLowerCase() === "application/pdf" ? (
-                                  <label className={styles.materialEditToggle}>
-                                    <input
-                                      type="checkbox"
-                                      checked={editingForm.isPrintable}
-                                      onChange={(event) =>
-                                        setEditingForm((prev) => ({
-                                          ...prev,
-                                          isPrintable: event.target.checked,
-                                        }))
-                                      }
-                                    />
-                                    允许打印
-                                  </label>
+                                  <Checkbox
+                                    className={styles.materialEditToggle}
+                                    checked={editingForm.isPrintable}
+                                    onChange={(isPrintable) =>
+                                      setEditingForm((prev) => ({ ...prev, isPrintable }))
+                                    }
+                                    label="允许打印"
+                                  />
                                 ) : null}
-                                <textarea
+                                <TextArea
+                                  className={styles.materialRenameTextarea}
                                   value={editingForm.description}
                                   onChange={(event) =>
                                     setEditingForm((prev) => ({

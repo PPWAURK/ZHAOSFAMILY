@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { ExamAttempt } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
 import type { ExamCopy } from "../constants/exam-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
@@ -41,9 +42,8 @@ export default function JoinSessionPanel({ copy, lang, onJoined }: JoinSessionPa
 
   return (
     <form className={styles.joinPanel} onSubmit={(event) => void submit(event)}>
-      <label className={styles.field}>
-        {copy.join.title}
-        <input
+      <Field label={copy.join.title}>
+        <TextField
           value={code}
           inputMode="numeric"
           autoComplete="one-time-code"
@@ -51,7 +51,7 @@ export default function JoinSessionPanel({ copy, lang, onJoined }: JoinSessionPa
           aria-describedby="exam-join-hint"
           onChange={(e) => setCode(normalizeSessionCode(e.target.value))}
         />
-      </label>
+      </Field>
       <button
         type="submit"
         className={styles.buttonPrimary}

@@ -1,3 +1,4 @@
+import { Children } from "react";
 import ReactTestRenderer from "react-test-renderer";
 
 import TemplateEditorModal from "@/features/exams/components/TemplateEditorModal";
@@ -211,10 +212,13 @@ test("hides materials already used in another row and saves the blueprint", asyn
       .findAll((n) => n.type === "button" && textOf(n) === "添加文件")[0]
       .props.onClick(),
   );
+  // The shared Select renders its options only while open, so read them from its children.
   const selects = renderer.root.findAll(
-    (n) => n.type === "select" && n.props["aria-label"] === "文件",
+    (n) => typeof n.type !== "string" && n.props["aria-label"] === "文件" && n.props.children,
   );
-  const options = selects[1].findAllByType("option").map(textOf);
+  const options = Children.toArray(selects[1].props.children).map((option) =>
+    String(option.props.children),
+  );
   expect(options).toEqual(["选择文件", "排班制度", "门店现场"]);
 
   await ReactTestRenderer.act(async () =>

@@ -86,6 +86,12 @@ export const ABC_LEGACY_SCORE_PERMISSIONS = {
   publish: 'abc.score.publish',
 } as const;
 
+export const GOOGLE_REVIEW_PERMISSIONS = {
+  view: 'reviews.view',
+  viewStore: 'reviews.view_store',
+  manage: 'reviews.manage',
+} as const;
+
 export function RequirePermissions(...permissions: string[]) {
   return SetMetadata(PERMISSIONS_KEY, permissions);
 }

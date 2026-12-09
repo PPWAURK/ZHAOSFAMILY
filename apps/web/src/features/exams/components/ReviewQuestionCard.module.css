@@ -43,10 +43,6 @@
   cursor: pointer;
 }
 
-.id input {
-  accent-color: var(--red);
-}
-
 .tag {
   padding: 2px 8px;
   border-radius: 10px;

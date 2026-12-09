@@ -9,7 +9,7 @@
   --ink-20: rgba(10, 10, 10, 0.2);
   --ink-10: rgba(10, 10, 10, 0.1);
   --paper: #ffffff;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -205,23 +205,6 @@
   text-transform: uppercase;
 }
 
-.filterSelect,
-.rowSelect,
-.rowNotes textarea {
-  border: 1px solid var(--red-soft-2);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-family: var(--zh-serif);
-  font-size: 14px;
-}
-
-.filterSelect,
-.rowSelect {
-  min-height: 38px;
-  padding: 9px 11px;
-}
-
 .rowStatusBadge {
   display: inline-block;
   padding: 6px 12px;
@@ -347,12 +330,6 @@
   line-height: 1.5;
 }
 
-.rowNotes textarea {
-  min-height: 72px;
-  padding: 9px 10px;
-  resize: vertical;
-}
-
 .rowActions {
   display: flex;
   flex-direction: column;
@@ -443,22 +420,8 @@
   align-items: end;
 }
 
-.formInput,
-.form .filterSelect {
-  border: 1px solid var(--red-soft-2);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-family: var(--zh-serif);
-  font-size: 14px;
-  min-height: 38px;
-  padding: 9px 11px;
-}
-
-.formNotes {
+.form .formNotes {
   min-height: 96px;
-  padding: 11px;
-  resize: vertical;
 }
 
 .formActions {
@@ -540,13 +503,6 @@
   display: flex;
   align-items: center;
   padding: 4px 0;
-}
-
-.sendCheckbox {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--red);
-  cursor: pointer;
 }
 
 .sendToolbar {

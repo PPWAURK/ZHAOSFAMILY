@@ -13,6 +13,7 @@ import SupplierForm from "@/features/suppliers/components/SupplierForm";
 import { SUPPLIERS_COPY } from "@/features/suppliers/constants/suppliers-copy";
 import { useSuppliersList } from "@/features/suppliers/store/suppliersStore";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { TextField } from "@/shared/ui";
 import styles from "@/features/suppliers/suppliers-page.module.css";
 
 function normalizeSearchText(value) {
@@ -188,8 +189,7 @@ export default function SuppliersListPage() {
         </div>
 
         <div className={styles.searchRow}>
-          <input
-            className={styles.input}
+          <TextField
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t.searchPlaceholder}

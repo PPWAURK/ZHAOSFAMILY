@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { ExamReviewMaterial } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
+
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
 import type { ExamReviewCopy } from "../constants/exam-review-copy";
@@ -70,18 +72,16 @@ export default function ReviewMaterialCard({
     <article className={styles.card}>
       {isEditing ? (
         <div className={ui.editFields}>
-          <label className={styles.field}>
-            {copy.upload.fieldTitle}
-            <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label className={styles.field}>
-            {copy.upload.fieldDescription}
-            <input
+          <Field label={copy.upload.fieldTitle}>
+            <TextField value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+          </Field>
+          <Field label={copy.upload.fieldDescription}>
+            <TextField
               value={description}
               maxLength={1000}
               onChange={(e) => setDescription(e.target.value)}
             />
-          </label>
+          </Field>
         </div>
       ) : (
         <>

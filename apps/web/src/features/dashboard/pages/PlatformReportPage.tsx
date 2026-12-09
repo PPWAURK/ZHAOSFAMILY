@@ -28,6 +28,7 @@ import {
 } from "@/features/dashboard/utils/platformReportCsv";
 import { formatReportRate } from "@/features/dashboard/utils/platformReportFormat";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Select } from "@/shared/ui";
 import dashboardStyles from "@/features/dashboard/dashboard-page.module.css";
 import styles from "@/features/dashboard/platform-report-page.module.css";
 
@@ -214,11 +215,12 @@ export default function PlatformReportPage() {
         {!isAuthorized ? <p role="alert">{copy.denied}</p> : null}
         {isAuthorized ? (
           <div className={styles.filters}>
-            <label className={styles.filter}>
+            <div className={styles.filter}>
               <span>{copy.year}</span>
-              <select
+              <Select
                 value={selectedYear}
-                onChange={(event) => handleMonthChange(`${event.target.value}-${selectedMonth}`)}
+                onChange={(year) => handleMonthChange(`${year}-${selectedMonth}`)}
+                aria-label={copy.year}
               >
                 {Array.from({ length: currentYear - 2010 }, (_, index) => currentYear - index).map(
                   (year) => (
@@ -227,21 +229,22 @@ export default function PlatformReportPage() {
                     </option>
                   ),
                 )}
-              </select>
-            </label>
-            <label className={styles.filter}>
+              </Select>
+            </div>
+            <div className={styles.filter}>
               <span>{copy.month}</span>
-              <select
+              <Select
                 value={selectedMonth}
-                onChange={(event) => handleMonthChange(`${selectedYear}-${event.target.value}`)}
+                onChange={(monthValue) => handleMonthChange(`${selectedYear}-${monthValue}`)}
+                aria-label={copy.month}
               >
                 {monthOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </div>
           </div>
         ) : null}
         {isAuthorized && isLoading ? <p role="status">{copy.loading}</p> : null}
@@ -273,14 +276,15 @@ export default function PlatformReportPage() {
             </div>
 
             <div className={styles.filters}>
-              <label className={styles.filter}>
+              <div className={styles.filter}>
                 <span>{copy.establishment}</span>
-                <select
+                <Select
                   value={restaurantId}
-                  onChange={(event) => {
-                    setRestaurantId(event.target.value);
+                  onChange={(value) => {
+                    setRestaurantId(value);
                     setNewsPage(0);
                   }}
+                  aria-label={copy.establishment}
                 >
                   <option value="all">{copy.allEstablishments}</option>
                   {report.stores.map((store) => (
@@ -288,8 +292,8 @@ export default function PlatformReportPage() {
                       {store.restaurantName}
                     </option>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </div>
             </div>
 
             <div className={styles.sectionHeading}>
@@ -323,14 +327,15 @@ export default function PlatformReportPage() {
                 {copy.exportNews}
               </button>
             </div>
-            <label className={styles.filter}>
+            <div className={styles.filter}>
               <span>{copy.news}</span>
-              <select
+              <Select
                 value={postId}
-                onChange={(event) => {
-                  setPostId(event.target.value);
+                onChange={(value) => {
+                  setPostId(value);
                   setNewsPage(0);
                 }}
+                aria-label={copy.news}
               >
                 <option value="all">{copy.allNews}</option>
                 {newsOptions.map(([id, title]) => (
@@ -338,8 +343,8 @@ export default function PlatformReportPage() {
                     {title}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </div>
             {visibleNews.length === 0 ? (
               <p>{copy.noNews}</p>
             ) : (

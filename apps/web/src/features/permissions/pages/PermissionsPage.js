@@ -14,6 +14,8 @@ import {
 } from "@/features/permissions/services/permissionsApi";
 import { useToast } from "@/shared/components/toast/ToastProvider";
 import { formatJobRoleLabel } from "@/shared/constants/job-roles";
+import { Checkbox } from "@/shared/ui";
+import permissionStyles from "@/features/permissions/permissions-page.module.css";
 
 const MANAGE_PERMISSION = "system.permission.manage";
 const SUPER_ADMIN_ROLE = "super-admin";
@@ -765,29 +767,25 @@ export default function PermissionsPage() {
                                         );
 
                                         return (
-                                          <label
+                                          <span
                                             key={role.name}
-                                            className={
-                                              isDisabled
-                                                ? styles.permissionRoleChipDisabled
-                                                : styles.permissionRoleChip
-                                            }
+                                            className={permissionStyles.tooltipWrap}
                                             title={assignmentRestriction || permissionTitle}
                                           >
-                                            <input
-                                              type="checkbox"
+                                            <Checkbox
+                                              className={
+                                                isDisabled
+                                                  ? styles.permissionRoleChipDisabled
+                                                  : styles.permissionRoleChip
+                                              }
                                               checked={isChecked}
                                               disabled={isDisabled}
-                                              onChange={(event) =>
-                                                updateDraftRole(
-                                                  item.id,
-                                                  role.name,
-                                                  event.currentTarget.checked,
-                                                )
+                                              onChange={(checked) =>
+                                                updateDraftRole(item.id, role.name, checked)
                                               }
+                                              label={formatRoleLabel(role.name, lang)}
                                             />
-                                            <span>{formatRoleLabel(role.name, lang)}</span>
-                                          </label>
+                                          </span>
                                         );
                                       })}
                                     </div>
@@ -806,26 +804,22 @@ export default function PermissionsPage() {
                                               draftManagedRestaurantIds.includes(restaurantId);
 
                                             return (
-                                              <label
+                                              <Checkbox
                                                 key={restaurant.id}
                                                 className={styles.permissionManagedStoreOption}
-                                              >
-                                                <input
-                                                  type="checkbox"
-                                                  checked={isChecked}
-                                                  disabled={
-                                                    savingManagedRestaurantsUserId === item.id
-                                                  }
-                                                  onChange={(event) =>
-                                                    updateDraftManagedRestaurant(
-                                                      item.id,
-                                                      restaurantId,
-                                                      event.currentTarget.checked,
-                                                    )
-                                                  }
-                                                />
-                                                <span>{restaurant.name}</span>
-                                              </label>
+                                                checked={isChecked}
+                                                disabled={
+                                                  savingManagedRestaurantsUserId === item.id
+                                                }
+                                                onChange={(checked) =>
+                                                  updateDraftManagedRestaurant(
+                                                    item.id,
+                                                    restaurantId,
+                                                    checked,
+                                                  )
+                                                }
+                                                label={restaurant.name}
+                                              />
                                             );
                                           })}
                                         </div>

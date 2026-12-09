@@ -18,6 +18,7 @@ import {
   restoreEditorSelection,
   serializeEditorContent,
 } from "@/features/dashboard/components/dashboardNewsEditorSerialization";
+import { Select } from "@/shared/ui";
 import styles from "@/features/dashboard/dashboard-page.module.css";
 
 const VisualEditorCanvas = forwardRef(function VisualEditorCanvas(
@@ -390,10 +391,10 @@ const DashboardNewsMarkdownEditor = forwardRef(function DashboardNewsMarkdownEdi
         </span>
 
         <span className={styles.editorToolbarGroup}>
-          <select
+          <Select
             className={styles.editorBlockSelect}
             value={blockType}
-            onChange={(event) => applyBlockStyle(event.target.value)}
+            onChange={applyBlockStyle}
             aria-label={labels.blockStyle}
           >
             <option value="p">{labels.paragraph}</option>
@@ -401,7 +402,7 @@ const DashboardNewsMarkdownEditor = forwardRef(function DashboardNewsMarkdownEdi
             <option value="h2">{labels.heading}</option>
             <option value="blockquote">{labels.quote}</option>
             <option value="callout">{labels.callout}</option>
-          </select>
+          </Select>
         </span>
 
         <span className={styles.editorToolbarGroup}>

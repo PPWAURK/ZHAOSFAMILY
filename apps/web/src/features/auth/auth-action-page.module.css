@@ -7,7 +7,7 @@
   --ink-20: rgba(10, 10, 10, 0.2);
   --ink-10: rgba(10, 10, 10, 0.1);
   --paper: #ffffff;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
   display: grid;
@@ -174,9 +174,11 @@
   text-transform: uppercase;
 }
 
-.input {
+/* Doubled selector keeps this skin above the shared TextField skin. */
+.input.input {
   width: 100%;
   min-width: 0;
+  min-height: 0;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -378,10 +380,6 @@
 
   .formPanel {
     padding: 28px 20px 40px;
-  }
-
-  .input {
-    font-size: 1.45rem;
   }
 
   .brandPanel::after {

@@ -17,7 +17,7 @@
   --ok-soft: #e7f2eb;
   --warn: #b76b00;
   --warn-soft: #fbf1e0;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --zh: "Noto Sans SC", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -467,18 +467,6 @@
 .courseSearchInput {
   width: min(100%, 280px);
   min-width: 220px;
-  padding: 7px 10px;
-  border: 1px solid var(--ink-10);
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-}
-
-.courseSearchInput:focus {
-  border-color: var(--ink);
-  outline: none;
 }
 
 .storeProgressSummary {
@@ -1151,10 +1139,11 @@
 }
 
 .positionSearch {
-  padding: 8px 12px;
-  border: 1px solid var(--ink-10);
   min-width: 220px;
-  font: inherit;
+}
+
+.filterButtons .positionSearch {
+  width: auto;
 }
 
 .materialList {
@@ -1186,18 +1175,6 @@
   gap: 7px;
   color: var(--ink);
   cursor: pointer;
-}
-
-.materialBatchSelectAll input,
-.materialSelection input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--red);
-}
-
-.materialBatchSelectAll input:disabled {
-  cursor: not-allowed;
 }
 
 .materialBatchDeleteButton {
@@ -1240,10 +1217,6 @@
 
 .materialSelection {
   cursor: pointer;
-}
-
-.materialSelection input:disabled {
-  cursor: not-allowed;
 }
 
 .materialIndex {
@@ -1361,21 +1334,14 @@
   gap: 6px;
 }
 
-.materialRenameForm input,
-.materialRenameForm select,
-.materialRenameForm textarea {
+.materialRenameField {
   min-width: 220px;
   flex: 1;
-  padding: 6px 8px;
-  border: 1px solid var(--ink-10);
-  font: inherit;
-  font-size: 13px;
 }
 
-.materialRenameForm textarea {
+.materialRenameTextarea {
   min-height: 58px;
   flex-basis: 100%;
-  resize: vertical;
 }
 
 .materialEditPositions {
@@ -1399,15 +1365,7 @@
   letter-spacing: 0.1em;
 }
 
-.materialEditToggle input {
-  min-width: 0;
-  width: 14px;
-  height: 14px;
-  flex: none;
-  accent-color: var(--red);
-}
-
-.materialRenameForm button {
+.materialRenameForm > button {
   padding: 6px 8px;
   border: 1px solid var(--ink);
   background: transparent;
@@ -1818,24 +1776,12 @@
   gap: 7px;
 }
 
-.titleAssignmentField span {
+.titleAssignmentField > span {
   color: var(--ink-50);
   font-family: var(--mono);
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.titleAssignmentField select,
-.titleAssignmentField input {
-  min-height: 40px;
-  width: 100%;
-  border: 1px solid var(--ink-10);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  padding: 8px 10px;
 }
 
 .titleFramePreview,
@@ -2321,16 +2267,10 @@
   border: 1px solid var(--ink-10);
 }
 
-.positionManageForm input,
-.positionManageForm select,
-.positionManageForm button,
-.positionManageRow input,
-.positionManageRow select,
-.positionManageRow button,
+.positionManageForm > button,
+.positionManageRow > button,
 .positionManageGroupHeader button,
-.positionManageEditPanel input,
-.positionManageEditPanel select,
-.positionManageEditPanel button {
+.positionManageEditActions button {
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--ink-10);
@@ -2340,10 +2280,10 @@
   font-size: 12.5px;
 }
 
-.positionManageForm button,
-.positionManageRow button,
+.positionManageForm > button,
+.positionManageRow > button,
 .positionManageGroupHeader button,
-.positionManageEditPanel button {
+.positionManageEditActions button {
   border-color: var(--ink);
   background: var(--ink);
   color: #fff;
@@ -2353,10 +2293,10 @@
   cursor: pointer;
 }
 
-.positionManageForm button:disabled,
-.positionManageRow button:disabled,
+.positionManageForm > button:disabled,
+.positionManageRow > button:disabled,
 .positionManageGroupHeader button:disabled,
-.positionManageEditPanel button:disabled {
+.positionManageEditActions button:disabled {
   border-color: var(--ink-10);
   background: var(--ink-10);
   color: var(--ink-40);
@@ -2442,7 +2382,7 @@
   overflow-wrap: anywhere;
 }
 
-.positionManageRow span {
+.positionManageRow > span {
   color: var(--ink-50);
 }
 
@@ -2454,13 +2394,6 @@
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-}
-
-.positionManageRow label input {
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  accent-color: var(--red);
 }
 
 .positionManageEditPanel {
@@ -2487,13 +2420,6 @@
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-}
-
-.positionManageEditPanel label input {
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  accent-color: var(--red);
 }
 
 .positionManageEditActions {
@@ -2609,7 +2535,8 @@
     display: none;
   }
 
-  .positionSearch {
+  .positionSearch,
+  .filterButtons .positionSearch {
     width: 100%;
     min-width: 0;
   }

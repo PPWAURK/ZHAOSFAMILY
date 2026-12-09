@@ -1,0 +1,4 @@
+/* Carries a tooltip for a shared Checkbox without adding a layout box. */
+.tooltipWrap {
+  display: contents;
+}

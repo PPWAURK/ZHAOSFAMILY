@@ -122,6 +122,10 @@
   margin-top: 16px;
 }
 
+.fields > * {
+  min-width: 0;
+}
+
 .formFooter {
   display: flex;
   justify-content: flex-end;
@@ -180,6 +184,10 @@
   align-items: end;
   padding-top: 14px;
   border-top: 1px solid var(--ink-10);
+}
+
+.categoryForm > * {
+  min-width: 0;
 }
 
 .listHeader {

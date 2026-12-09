@@ -8,6 +8,7 @@ import type {
   UpdateKnowledgeMaterialInput,
 } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamMaterialCopy } from "../constants/exam-material-copy";
 import styles from "../exams.module.css";
@@ -74,15 +75,14 @@ export default function MaterialEditorModal({
           </button>
         </div>
         <div className={styles.formGrid}>
-          <label className={styles.field}>
-            {labels.editor.fieldTitle}
-            <input
+          <Field label={labels.editor.fieldTitle}>
+            <TextField
               value={title}
               maxLength={200}
               required
               onChange={(e) => setTitle(e.target.value)}
             />
-          </label>
+          </Field>
           <CategorySelect
             label={labels.editor.category}
             emptyLabel={labels.editor.noCategory}

@@ -187,6 +187,16 @@ export const DASHBOARD_NAV = [
         visibleForJobRoles: HEADQUARTER_JOB_ROLES,
       },
       {
+        id: "google-reviews",
+        href: "/dashboard/reviews",
+        zh: "Google 评论",
+        en: "Google reviews",
+        fr: "Avis Google",
+        // Any of the three review permissions opens the module; the pages scope data
+        // and manage-only controls via GET /google-reviews/access.
+        visibleForPermissions: ["reviews.view", "reviews.view_store", "reviews.manage"],
+      },
+      {
         id: "platform-report",
         href: "/dashboard/reports",
         zh: "平台使用报告",

@@ -1,3 +1,5 @@
+import { Field, Select, TextArea, TextField } from "@/shared/ui";
+
 export default function ScoreEditModal({
   open,
   t,
@@ -45,24 +47,22 @@ export default function ScoreEditModal({
           </button>
         </div>
 
-        <label className={styles.formField}>
-          <span>{t.gradeLabel}</span>
-          <select
+        <Field label={t.gradeLabel} className={styles.formField}>
+          <Select
             value={draft.grade ?? ""}
             disabled={saving}
-            onChange={(event) => onChange("grade", event.target.value)}
+            onChange={(grade) => onChange("grade", grade)}
           >
             <option value="">{t.gradeNone}</option>
             <option value="S">S</option>
             <option value="A">A</option>
             <option value="B">B</option>
             <option value="C">C</option>
-          </select>
-        </label>
+          </Select>
+        </Field>
 
-        <label className={styles.formField}>
-          <span>{t.rank}</span>
-          <input
+        <Field label={t.rank} className={styles.formField}>
+          <TextField
             type="number"
             min="1"
             step="1"
@@ -71,17 +71,16 @@ export default function ScoreEditModal({
             disabled={saving}
             onChange={(event) => onChange("rank", event.target.value)}
           />
-        </label>
+        </Field>
 
-        <label className={styles.formField}>
-          <span>{t.notes}</span>
-          <textarea
+        <Field label={t.notes} className={styles.formField}>
+          <TextArea
             value={draft.notes ?? ""}
             placeholder={t.notesPlaceholder}
             disabled={saving}
             onChange={(event) => onChange("notes", event.target.value)}
           />
-        </label>
+        </Field>
 
         {error ? (
           <p className={styles.formError} role="alert">

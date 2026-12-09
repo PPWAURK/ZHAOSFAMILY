@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 import type { ExamCategory, ExamDifficultyCounts, MaterialCoverage } from "@zhao/types";
 
+import { Checkbox } from "@/shared/ui";
+
 import type { ExamMaterialCopy } from "../constants/exam-material-copy";
 import styles from "../exams.module.css";
 import planStyles from "../examPlan.module.css";
@@ -85,8 +87,7 @@ export default function CoverageTable({
               {group.rows.map((row) => (
                 <tr key={row.materialId}>
                   <td>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       aria-label={row.title}
                       checked={selected.includes(row.materialId)}
                       disabled={!hasMissingQuestions(row)}

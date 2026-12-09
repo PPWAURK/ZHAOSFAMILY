@@ -10,6 +10,7 @@ import {
 import TrainingUploadPositionPicker, {
   type TrainingUploadPosition,
 } from "./TrainingUploadPositionPicker";
+import { Select, TextField } from "@/shared/ui";
 import styles from "./training-upload.module.css";
 
 type TrainingUploadQueueItemProps = {
@@ -102,7 +103,7 @@ export default function TrainingUploadQueueItem({
           <div className={styles.cardFields}>
             <label className={styles.field}>
               资料标题
-              <input
+              <TextField
                 type="text"
                 value={item.title}
                 maxLength={255}
@@ -111,20 +112,21 @@ export default function TrainingUploadQueueItem({
                 placeholder="默认使用文件名"
               />
             </label>
-            <label className={styles.field}>
-              资料类型
-              <select
+            <div className={styles.field}>
+              <span>资料类型</span>
+              <Select
+                aria-label="资料类型"
                 value={item.mediaType}
                 disabled={isBusy}
-                onChange={(event) => onChange(item.id, { mediaType: event.target.value })}
+                onChange={(mediaType) => onChange(item.id, { mediaType })}
               >
                 {MEDIA_TYPE_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </div>
           </div>
           <TrainingUploadPositionPicker
             fileName={item.file.name}

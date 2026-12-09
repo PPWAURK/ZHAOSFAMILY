@@ -89,34 +89,6 @@
   text-align: center;
 }
 
-.field {
-  display: grid;
-  gap: 4px;
-  font: 600 11px/1.2 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-60);
-}
-
-.field input,
-.field select {
-  min-width: 0;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--ink-20);
-  background: var(--paper);
-  font: 14px/1 var(--serif);
-  color: var(--ink);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.field input:focus,
-.field select:focus {
-  outline: 2px solid var(--red-soft-2);
-  border-color: var(--red);
-}
-
 .fieldWide {
   flex: 1 1 220px;
 }
@@ -278,11 +250,12 @@
   gap: 10px;
 }
 
-.countInput {
+.countForm .countInput {
   width: 80px;
+  min-height: 30px;
   height: 30px;
   padding: 0 8px;
-  border: 1px solid var(--red);
+  border-color: var(--red);
   font: 14px/1 var(--mono);
   text-align: right;
 }

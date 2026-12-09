@@ -8,7 +8,7 @@
   --ink-10: rgba(10, 10, 10, 0.1);
   --ink-05: rgba(10, 10, 10, 0.05);
   --paper: #ffffff;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -378,10 +378,13 @@
   margin-bottom: 4px;
 }
 
-.fieldInput {
+/* Doubled selector keeps this editorial skin above the shared TextField skin. */
+.fieldInput.fieldInput {
   display: block;
   width: 100%;
+  min-height: 0;
   border: none;
+  border-radius: 0;
   outline: none;
   background: transparent;
   padding: 2px 0 4px;
@@ -400,7 +403,7 @@
   font-weight: 400;
 }
 
-.fieldInputMono {
+.fieldInput.fieldInputMono {
   font-family: var(--mono);
   letter-spacing: 0.1em;
 }
@@ -623,48 +626,14 @@
   letter-spacing: 0.08em;
 }
 
-.check {
+.check.check {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
   user-select: none;
   color: var(--ink-60);
-}
-
-.checkInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.checkBox {
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--ink);
-  position: relative;
-  flex-shrink: 0;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.checkInput:checked + .checkBox {
-  background: var(--red);
-  border-color: var(--red);
-}
-
-.checkInput:checked + .checkBox::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  background: #fff;
+  font-size: inherit;
 }
 
 .forgot {
@@ -1351,7 +1320,7 @@
     padding: 28px 0;
   }
 
-  .fieldInput {
+  .fieldInput.fieldInput {
     font-size: 20px;
   }
 

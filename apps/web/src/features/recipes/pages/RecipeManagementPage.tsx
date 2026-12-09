@@ -24,6 +24,7 @@ import {
   updateRecipe,
   uploadRecipeImage,
 } from "@/features/recipes/services/recipesApi";
+import { Field, TextArea, TextField } from "@/shared/ui";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import styles from "@/features/recipes/recipe-management-page.module.css";
 
@@ -427,7 +428,7 @@ export default function RecipeManagementPage() {
         <div className={styles.layout}>
           <aside className={styles.recipeList}>
             <div className={styles.listToolbar}>
-              <input
+              <TextField
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="搜索名称、分类或标签"
@@ -523,9 +524,8 @@ export default function RecipeManagementPage() {
                 </div>
               </div>
               <div className={styles.editorGrid}>
-                <label className={styles.field}>
-                  <span>食谱名称（中文）</span>
-                  <input
+                <Field label="食谱名称（中文）">
+                  <TextField
                     value={selectedRecipe.name.zh}
                     onChange={(event) =>
                       updateSelectedRecipe({
@@ -533,10 +533,9 @@ export default function RecipeManagementPage() {
                       })
                     }
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>Nom de la recette (FR)</span>
-                  <input
+                </Field>
+                <Field label="Nom de la recette (FR)">
+                  <TextField
                     value={selectedRecipe.name.fr}
                     onChange={(event) =>
                       updateSelectedRecipe({
@@ -544,10 +543,9 @@ export default function RecipeManagementPage() {
                       })
                     }
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>分类（中文）</span>
-                  <input
+                </Field>
+                <Field label="分类（中文）">
+                  <TextField
                     value={selectedRecipe.category.zh}
                     onChange={(event) =>
                       updateSelectedRecipe({
@@ -555,10 +553,9 @@ export default function RecipeManagementPage() {
                       })
                     }
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>Catégorie (FR)</span>
-                  <input
+                </Field>
+                <Field label="Catégorie (FR)">
+                  <TextField
                     value={selectedRecipe.category.fr}
                     onChange={(event) =>
                       updateSelectedRecipe({
@@ -566,24 +563,21 @@ export default function RecipeManagementPage() {
                       })
                     }
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>标签（中文，以逗号分隔）</span>
-                  <input
+                </Field>
+                <Field label="标签（中文，以逗号分隔）">
+                  <TextField
                     value={tagsToText(selectedRecipe.tags, "zh")}
                     onChange={(event) => updateTags("zh", event.target.value)}
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>Tags (FR, séparés par des virgules)</span>
-                  <input
+                </Field>
+                <Field label="Tags (FR, séparés par des virgules)">
+                  <TextField
                     value={tagsToText(selectedRecipe.tags, "fr")}
                     onChange={(event) => updateTags("fr", event.target.value)}
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>基础份数</span>
-                  <input
+                </Field>
+                <Field label="基础份数">
+                  <TextField
                     type="number"
                     min="1"
                     value={selectedRecipe.servings}
@@ -591,31 +585,32 @@ export default function RecipeManagementPage() {
                       updateSelectedRecipe({ servings: Number(event.target.value) })
                     }
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>准备 / 烹饪时间（分钟）</span>
+                </Field>
+                <Field label="准备 / 烹饪时间（分钟）">
                   <div className={styles.timeFields}>
-                    <input
+                    <TextField
                       type="number"
                       min="0"
+                      aria-label="准备时间（分钟）"
                       value={selectedRecipe.preparationMinutes}
                       onChange={(event) =>
                         updateSelectedRecipe({ preparationMinutes: Number(event.target.value) })
                       }
                     />
-                    <input
+                    <TextField
+                      id="recipe-cooking-minutes"
                       type="number"
                       min="0"
+                      aria-label="烹饪时间（分钟）"
                       value={selectedRecipe.cookingMinutes}
                       onChange={(event) =>
                         updateSelectedRecipe({ cookingMinutes: Number(event.target.value) })
                       }
                     />
                   </div>
-                </label>
-                <label className={styles.field}>
-                  <span>备注（中文）</span>
-                  <input
+                </Field>
+                <Field label="备注（中文）">
+                  <TextField
                     value={selectedRecipe.note.zh}
                     onChange={(event) =>
                       updateSelectedRecipe({
@@ -623,10 +618,9 @@ export default function RecipeManagementPage() {
                       })
                     }
                   />
-                </label>
-                <label className={styles.field}>
-                  <span>Note (FR)</span>
-                  <input
+                </Field>
+                <Field label="Note (FR)">
+                  <TextField
                     value={selectedRecipe.note.fr}
                     onChange={(event) =>
                       updateSelectedRecipe({
@@ -634,7 +628,7 @@ export default function RecipeManagementPage() {
                       })
                     }
                   />
-                </label>
+                </Field>
               </div>
               <section className={styles.assignment}>
                 <div>
@@ -677,33 +671,33 @@ export default function RecipeManagementPage() {
                   <div className={styles.ingredients}>
                     {selectedRecipe.ingredients.map((ingredient, index) => (
                       <div className={styles.ingredientRow} key={`${selectedRecipe.id}-${index}`}>
-                        <input
+                        <TextField
                           value={ingredient.name.zh}
                           placeholder="食材（中文）"
                           onChange={(event) =>
                             updateIngredientText(index, "name", "zh", event.target.value)
                           }
                         />
-                        <input
+                        <TextField
                           value={ingredient.name.fr}
                           placeholder="Ingrédient (FR)"
                           onChange={(event) =>
                             updateIngredientText(index, "name", "fr", event.target.value)
                           }
                         />
-                        <input
+                        <TextField
                           type="number"
                           value={ingredient.quantity}
                           onChange={(event) => updateIngredientQuantity(index, event.target.value)}
                         />
-                        <input
+                        <TextField
                           value={ingredient.unit.zh}
                           placeholder="单位"
                           onChange={(event) =>
                             updateIngredientText(index, "unit", "zh", event.target.value)
                           }
                         />
-                        <input
+                        <TextField
                           value={ingredient.unit.fr}
                           placeholder="Unité"
                           onChange={(event) =>
@@ -732,13 +726,13 @@ export default function RecipeManagementPage() {
                     {selectedRecipe.steps.map((step, index) => (
                       <li key={`${selectedRecipe.id}-${index}`}>
                         <div className={styles.stepTranslations}>
-                          <textarea
+                          <TextArea
                             value={step.instruction.zh}
                             placeholder="步骤（中文）"
                             onChange={(event) => updateStep(index, "zh", event.target.value)}
                             aria-label={`步骤 ${index + 1}（中文）`}
                           />
-                          <textarea
+                          <TextArea
                             value={step.instruction.fr}
                             placeholder="Étape (FR)"
                             onChange={(event) => updateStep(index, "fr", event.target.value)}

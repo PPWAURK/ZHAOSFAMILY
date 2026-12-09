@@ -1,5 +1,6 @@
 import type { ExamBlueprint, ExamCategory } from "@zhao/types";
 
+import { Field, Select, TextField } from "@/shared/ui";
 import type { ExamBlueprintCopy } from "../constants/exam-blueprint-copy";
 import styles from "../exams.module.css";
 import planStyles from "../examPlan.module.css";
@@ -31,12 +32,11 @@ export default function BlueprintRulesEditor({
         );
         return (
           <div key={ruleIndex} className={bp.ruleRow}>
-            <label className={`${styles.field} ${bp.ruleCategory}`}>
-              {labels.ruleCategory}
-              <select
+            <Field label={labels.ruleCategory} className={bp.ruleCategory}>
+              <Select
                 value={rule.categoryId}
-                onChange={(e) =>
-                  onChange(updateRule(blueprint, ruleIndex, { categoryId: Number(e.target.value) }))
+                onChange={(value) =>
+                  onChange(updateRule(blueprint, ruleIndex, { categoryId: Number(value) }))
                 }
               >
                 <option value={UNSET_ID}>{labels.chooseCategory}</option>
@@ -47,11 +47,10 @@ export default function BlueprintRulesEditor({
                       {c.nameZh} / {c.nameFr}
                     </option>
                   ))}
-              </select>
-            </label>
-            <label className={`${styles.field} ${planStyles.narrowField}`}>
-              {labels.ruleMaxWrong}
-              <input
+              </Select>
+            </Field>
+            <Field label={labels.ruleMaxWrong} className={planStyles.narrowField}>
+              <TextField
                 type="number"
                 min={0}
                 max={200}
@@ -60,7 +59,7 @@ export default function BlueprintRulesEditor({
                   onChange(updateRule(blueprint, ruleIndex, { maxWrong: toCount(e.target.value) }))
                 }
               />
-            </label>
+            </Field>
             <button
               type="button"
               className={planStyles.linkDanger}

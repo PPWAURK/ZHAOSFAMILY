@@ -11,6 +11,7 @@ import {
 } from "@/features/dashboard/constants/dashboard-copy";
 import { fetchProductOrderStats } from "@/features/orders/services/ordersApi";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { DatePicker } from "@/shared/ui";
 import shell from "@/features/order-history/order-history-page.module.css";
 import styles from "@/features/order-history/order-stats-page.module.css";
 
@@ -26,6 +27,9 @@ const COPY = {
     lede: "按供应商分组汇总本店的下单数量与采购金额，可按日期范围筛选。每个供应商单独成表，按采购金额从高到低排序。",
     from: "起始日期",
     to: "结束日期",
+    datePickerLocale: "zh-CN",
+    datePickerToday: "今天",
+    datePickerClear: "清除",
     store: "门店",
     storeAll: "全部门店",
     apply: "查询",
@@ -63,6 +67,9 @@ const COPY = {
     lede: "Quantities ordered and amount spent, grouped by supplier, for the selected store. Each supplier gets its own table, sorted by spend.",
     from: "From",
     to: "To",
+    datePickerLocale: "en-GB",
+    datePickerToday: "Today",
+    datePickerClear: "Clear",
     store: "Store",
     storeAll: "All stores",
     apply: "Apply",
@@ -100,6 +107,9 @@ const COPY = {
     lede: "Quantités commandées et montant dépensé, groupés par fournisseur, pour la boutique sélectionnée. Chaque fournisseur a son tableau, trié par dépense.",
     from: "Du",
     to: "Au",
+    datePickerLocale: "fr-FR",
+    datePickerToday: "Aujourd'hui",
+    datePickerClear: "Effacer",
     store: "Boutique",
     storeAll: "Toutes les boutiques",
     apply: "Appliquer",
@@ -452,27 +462,27 @@ export default function OrderStatsPage() {
           ) : null}
           <div className={styles.filterField}>
             <span className={styles.filterLabel}>{t.from}</span>
-            <div className={styles.dateControlWrap}>
-              <input
-                type="date"
-                className={`${styles.filterControl} ${styles.dateControl}`}
-                value={from}
-                max={to || undefined}
-                onChange={(event) => setFrom(event.target.value)}
-              />
-            </div>
+            <DatePicker
+              className={styles.dateControl}
+              locale={t.datePickerLocale}
+              todayLabel={t.datePickerToday}
+              clearLabel={t.datePickerClear}
+              aria-label={t.from}
+              value={from}
+              onChange={(next) => setFrom(next && to && next > to ? to : next)}
+            />
           </div>
           <div className={styles.filterField}>
             <span className={styles.filterLabel}>{t.to}</span>
-            <div className={styles.dateControlWrap}>
-              <input
-                type="date"
-                className={`${styles.filterControl} ${styles.dateControl}`}
-                value={to}
-                min={from || undefined}
-                onChange={(event) => setTo(event.target.value)}
-              />
-            </div>
+            <DatePicker
+              className={styles.dateControl}
+              locale={t.datePickerLocale}
+              todayLabel={t.datePickerToday}
+              clearLabel={t.datePickerClear}
+              aria-label={t.to}
+              value={to}
+              onChange={(next) => setTo(next && from && next < from ? from : next)}
+            />
           </div>
           <div className={styles.actions}>
             <button

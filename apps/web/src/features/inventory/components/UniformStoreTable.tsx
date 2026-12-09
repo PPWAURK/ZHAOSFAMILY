@@ -10,6 +10,7 @@ import type {
   UniformUsage,
 } from "@/features/inventory/types/uniforms";
 import { parseCount } from "@/features/inventory/utils/uniformForm";
+import { TextField } from "@/shared/ui";
 import styles from "@/features/inventory/uniforms.module.css";
 import tabStyles from "@/features/inventory/inventory-tabs.module.css";
 
@@ -43,7 +44,7 @@ function HeadcountInput({ copy, store, onSaved, onError }: HeadcountProps) {
   }
 
   return (
-    <input
+    <TextField
       className={styles.numberInput}
       inputMode="numeric"
       aria-label={`${store.name} ${copy.headcount}`}

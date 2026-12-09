@@ -17,7 +17,7 @@
   --silver-soft: oklch(0.96 0.009 255);
   --bronze: oklch(0.58 0.1 53);
   --bronze-soft: oklch(0.955 0.025 53);
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
   min-height: 100vh;
@@ -205,15 +205,6 @@
 .cycleSelect {
   min-width: 0;
   flex: 1;
-  font-family: var(--serif);
-  font-size: 18px;
-  font-weight: 600;
-  padding: 4px 28px 4px 0;
-  border: 1px solid var(--ink-20);
-  border-width: 0 0 1px;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
 }
 
 .cycleStatus {
@@ -756,30 +747,6 @@
   margin-bottom: 16px;
 }
 
-.formField span {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-60);
-}
-
-.formField input,
-.formField textarea,
-.formField select {
-  border: 1px solid var(--ink-20);
-  padding: 10px 12px;
-  font-family: var(--serif);
-  font-size: 14px;
-  color: var(--ink);
-  background: var(--paper);
-}
-
-.formField textarea {
-  min-height: 90px;
-  resize: vertical;
-}
-
 .modalFooter {
   display: flex;
   justify-content: flex-end;
@@ -940,10 +907,6 @@
     gap: 22px;
     margin-top: 30px;
     padding: 18px;
-  }
-
-  .cycleSelect {
-    font-size: 16px;
   }
 
   .cycleActions {

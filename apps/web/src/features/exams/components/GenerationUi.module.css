@@ -94,13 +94,17 @@
   background: var(--red-soft);
 }
 
-.pick input {
-  accent-color: var(--red);
+.pickCheck {
+  flex: 1;
+  min-width: 0;
+}
+
+.pickCheck > span:last-child {
+  min-width: 0;
 }
 
 .pickTitle {
-  flex: 1;
-  min-width: 0;
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -122,6 +126,10 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+}
+
+.mixInputs > * {
+  min-width: 0;
 }
 
 .mixBar {
@@ -200,8 +208,10 @@
   margin-top: 12px;
 }
 
-.narrow {
+/* Qualified so it beats the form kit's Field min-width. */
+.targetsRow .narrow {
   width: 110px;
+  min-width: 0;
 }
 
 .presets {

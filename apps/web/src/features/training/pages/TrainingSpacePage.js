@@ -8,6 +8,7 @@ import CourseCard from "@/features/training/components/CourseCard";
 import TrainingFolder from "@/features/training/components/TrainingFolder";
 import folderStyles from "@/features/training/components/training-folders.module.css";
 import TrainingLayout from "@/features/training/components/TrainingLayout";
+import { TextField } from "@/shared/ui";
 import { TRAINING_COPY } from "@/features/training/constants/training-copy";
 import {
   fetchTrainingMyPlan,
@@ -324,7 +325,7 @@ export default function TrainingSpacePage() {
               </div>
               <label className={styles.courseSearch}>
                 <span className={styles.courseCategoryLabel}>{t.shared.courseSearchLabel}</span>
-                <input
+                <TextField
                   type="search"
                   className={styles.courseSearchInput}
                   value={searchQuery}

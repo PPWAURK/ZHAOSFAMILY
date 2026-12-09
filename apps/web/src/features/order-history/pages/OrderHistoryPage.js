@@ -24,6 +24,7 @@ import {
 import { useConfirm } from "@/shared/components/confirm/ConfirmProvider";
 import { useToast } from "@/shared/components/toast/ToastProvider";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Field, Select, TextArea, TextField } from "@/shared/ui";
 import styles from "@/features/order-history/order-history-page.module.css";
 
 function resolveErrorMessage(error, fallbackMessage) {
@@ -386,38 +387,28 @@ export default function OrderHistoryPage() {
             <label className={styles.filterLabel} htmlFor="filter-store">
               {t.filterStore}
             </label>
-            <select
-              id="filter-store"
-              className={styles.filterSelect}
-              value={storeFilter}
-              onChange={(e) => setStoreFilter(e.target.value)}
-            >
+            <Select id="filter-store" value={storeFilter} onChange={setStoreFilter}>
               <option value="all">{t.filterAllStores}</option>
               {uniqueStores.map((store) => (
                 <option key={store.id} value={store.id}>
                   {store.label[lang]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className={styles.filterField}>
             <label className={styles.filterLabel} htmlFor="filter-status">
               {t.filterStatus}
             </label>
-            <select
-              id="filter-status"
-              className={styles.filterSelect}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
+            <Select id="filter-status" value={statusFilter} onChange={setStatusFilter}>
               <option value="all">{t.filterAllStatuses}</option>
               {ORDER_STATUSES.map((status) => (
                 <option key={status} value={status}>
                   {t.status[status]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <button
@@ -540,20 +531,18 @@ export default function OrderHistoryPage() {
               <div className={styles.empty}>{t.loading}</div>
             ) : returnDraft?.items?.some((item) => item.remainingQuantity > 0) ? (
               <>
-                <label className={styles.returnField}>
-                  <span>{t.returnReason}</span>
-                  <input
+                <Field label={t.returnReason} className={styles.returnField}>
+                  <TextField
                     value={returnReason}
                     onChange={(event) => setReturnReason(event.target.value)}
                   />
-                </label>
-                <label className={styles.returnField}>
-                  <span>{t.returnNotes}</span>
-                  <textarea
+                </Field>
+                <Field label={t.returnNotes} className={styles.returnField}>
+                  <TextArea
                     value={returnNotes}
                     onChange={(event) => setReturnNotes(event.target.value)}
                   />
-                </label>
+                </Field>
                 <div className={styles.returnItems}>
                   {returnDraft.items
                     .filter((item) => item.remainingQuantity > 0)
@@ -568,7 +557,7 @@ export default function OrderHistoryPage() {
                             {item.remainingQuantity} {t.itemsUnit}
                           </small>
                         </span>
-                        <input
+                        <TextField
                           type="number"
                           min="0"
                           max={item.remainingQuantity}

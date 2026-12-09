@@ -69,6 +69,7 @@ function ResultsContent({ copy, lang }: { copy: ExamBankCopy; lang: ExamUiLangua
     <>
       <ResultsFilterBar
         copy={copy}
+        lang={lang}
         query={query}
         templates={lookups.data?.[0] ?? []}
         restaurants={lookups.data?.[1] ?? []}

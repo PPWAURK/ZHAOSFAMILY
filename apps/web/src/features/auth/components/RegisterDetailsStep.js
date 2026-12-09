@@ -2,6 +2,7 @@
 
 import { getRegistrationJobRoleGroups } from "@/shared/constants/job-roles";
 import styles from "@/features/auth/auth-page.module.css";
+import { DatePicker } from "@/shared/ui";
 
 function buildAvatarFallback(name) {
   const normalizedName = name.trim();
@@ -27,24 +28,6 @@ function getTodayInputValue() {
   const today = new Date();
   const timezoneOffsetMs = today.getTimezoneOffset() * 60 * 1000;
   return new Date(today.getTime() - timezoneOffsetMs).toISOString().slice(0, 10);
-}
-
-function openDatePicker(event) {
-  const input = event.currentTarget;
-
-  if (typeof input.showPicker !== "function") {
-    return;
-  }
-
-  try {
-    input.showPicker();
-  } catch (error) {
-    if (error?.name === "NotAllowedError") {
-      return;
-    }
-
-    throw error;
-  }
 }
 
 export default function RegisterDetailsStep({
@@ -96,15 +79,12 @@ export default function RegisterDetailsStep({
             <label className={styles.fieldLabel} htmlFor="f-birthday">
               {t.labelBirthday}
             </label>
-            <input
+            <DatePicker
               id="f-birthday"
-              className={styles.fieldInput}
-              type="date"
               max={maxBirthday}
               value={extraDetails.birthday}
               disabled={isFormDisabled}
-              onClick={openDatePicker}
-              onChange={(event) => onChangeExtraDetail("birthday", event.target.value)}
+              onChange={(value) => onChangeExtraDetail("birthday", value)}
             />
             <p className={styles.fieldHint}>{t.birthdayHint}</p>
           </div>

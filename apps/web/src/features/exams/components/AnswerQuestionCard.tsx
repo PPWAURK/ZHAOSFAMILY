@@ -1,5 +1,6 @@
 import type { ExamAttemptQuestion } from "@zhao/types";
 
+import { Checkbox, Radio } from "@/shared/ui";
 import type { ExamCopy } from "../constants/exam-copy";
 import { pickText, type ExamContentLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
@@ -38,18 +39,16 @@ export default function AnswerQuestionCard({
       <ul className={styles.options}>
         {question.options.map((option) => {
           const isChecked = selectedKeys.includes(option.key);
+          const Control = isMultiple ? Checkbox : Radio;
           return (
             <li key={option.key} className={isChecked ? styles.optionSelected : styles.option}>
-              <label>
-                <input
-                  type={isMultiple ? "checkbox" : "radio"}
-                  name={name}
-                  value={option.key}
-                  checked={isChecked}
-                  onChange={() => onSelect(option.key)}
-                />
-                <span>{pickText(language, option.zh, option.fr)}</span>
-              </label>
+              <Control
+                name={name}
+                value={option.key}
+                label={pickText(language, option.zh, option.fr)}
+                checked={isChecked}
+                onChange={() => onSelect(option.key)}
+              />
             </li>
           );
         })}

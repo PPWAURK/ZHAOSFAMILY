@@ -6,6 +6,7 @@ import type {
   ExamQuestionType,
 } from "@zhao/types";
 
+import { Field, Select, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { EXAM_DIFFICULTIES } from "../utils/difficultyTargets";
 import styles from "./FilterToolbar.module.css";
@@ -43,11 +44,10 @@ export default function ReviewFilterBar({ copy, query, categories, onFilter }: P
         {STATUSES.map((s) => statusChip(s, copy.questionStatuses[s]))}
       </div>
       <div className={styles.fields}>
-        <label className={styles.field}>
-          {labels.type}
-          <select
+        <Field label={labels.type}>
+          <Select
             value={query.type ?? ""}
-            onChange={(e) => onFilter({ type: (e.target.value || undefined) as ExamQuestionType })}
+            onChange={(value) => onFilter({ type: (value || undefined) as ExamQuestionType })}
           >
             <option value="">{copy.review.all}</option>
             {TYPES.map((t) => (
@@ -55,14 +55,13 @@ export default function ReviewFilterBar({ copy, query, categories, onFilter }: P
                 {copy.types[t]}
               </option>
             ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.difficulty}
-          <select
+          </Select>
+        </Field>
+        <Field label={labels.difficulty}>
+          <Select
             value={query.difficulty ?? ""}
-            onChange={(e) =>
-              onFilter({ difficulty: (e.target.value || undefined) as ExamQuestionDifficulty })
+            onChange={(value) =>
+              onFilter({ difficulty: (value || undefined) as ExamQuestionDifficulty })
             }
           >
             <option value="">{copy.review.all}</option>
@@ -71,15 +70,12 @@ export default function ReviewFilterBar({ copy, query, categories, onFilter }: P
                 {copy.difficulties[d]}
               </option>
             ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.category}
-          <select
+          </Select>
+        </Field>
+        <Field label={labels.category}>
+          <Select
             value={query.categoryId ?? ""}
-            onChange={(e) =>
-              onFilter({ categoryId: e.target.value ? Number(e.target.value) : undefined })
-            }
+            onChange={(value) => onFilter({ categoryId: value ? Number(value) : undefined })}
           >
             <option value="">{copy.review.all}</option>
             {categories.map((c) => (
@@ -87,11 +83,10 @@ export default function ReviewFilterBar({ copy, query, categories, onFilter }: P
                 {c.nameZh} / {c.nameFr}
               </option>
             ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.job}
-          <input
+          </Select>
+        </Field>
+        <Field label={labels.job}>
+          <TextField
             type="number"
             min={1}
             value={query.jobId ?? ""}
@@ -99,16 +94,15 @@ export default function ReviewFilterBar({ copy, query, categories, onFilter }: P
               onFilter({ jobId: e.target.value ? Number(e.target.value) : undefined })
             }
           />
-        </label>
-        <label className={`${styles.field} ${styles.search}`}>
-          {labels.search}
-          <input
+        </Field>
+        <Field label={labels.search} className={styles.search}>
+          <TextField
             type="search"
             defaultValue={query.q ?? ""}
             maxLength={100}
             onBlur={(e) => onFilter({ q: e.target.value.trim() || undefined })}
           />
-        </label>
+        </Field>
       </div>
     </div>
   );

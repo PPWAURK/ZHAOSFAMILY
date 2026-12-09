@@ -13,6 +13,7 @@ import {
   deleteScreenSecurityEvents,
   fetchScreenSecurityEvents,
 } from "@/features/screen-security/services/screenSecurityApi";
+import { Checkbox, DatePicker, Select, TextField } from "@/shared/ui";
 import styles from "@/features/screen-security/screen-security-page.module.css";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 
@@ -125,26 +126,26 @@ export default function ScreenSecurityPage() {
     void refresh();
   }, [refresh]);
 
-  const handleEventTypeChange = useCallback((event) => {
-    setEventTypeFilter(event.target.value);
+  const handleEventTypeChange = useCallback((value) => {
+    setEventTypeFilter(value);
     setPage(1);
     setSelectedIds([]);
   }, []);
 
-  const handleUserIdChange = useCallback((event) => {
-    setUserIdFilter(event.target.value);
+  const handleUserIdChange = useCallback((value) => {
+    setUserIdFilter(value);
     setPage(1);
     setSelectedIds([]);
   }, []);
 
-  const handleDateFromChange = useCallback((event) => {
-    setDateFromFilter(event.target.value);
+  const handleDateFromChange = useCallback((value) => {
+    setDateFromFilter(value);
     setPage(1);
     setSelectedIds([]);
   }, []);
 
-  const handleDateToChange = useCallback((event) => {
-    setDateToFilter(event.target.value);
+  const handleDateToChange = useCallback((value) => {
+    setDateToFilter(value);
     setPage(1);
     setSelectedIds([]);
   }, []);
@@ -281,27 +282,25 @@ export default function ScreenSecurityPage() {
             <label className={styles.filterLabel} htmlFor="screen-security-event-type">
               {t.filters.eventType}
             </label>
-            <select
+            <Select
               id="screen-security-event-type"
-              className={styles.filterSelect}
               value={eventTypeFilter}
               onChange={handleEventTypeChange}
             >
               <option value="all">{t.eventTypes.all}</option>
               <option value="screenshot">{t.eventTypes.screenshot}</option>
               <option value="recording">{t.eventTypes.recording}</option>
-            </select>
+            </Select>
           </div>
 
           <div className={styles.filterGroup}>
             <label className={styles.filterLabel} htmlFor="screen-security-user-id">
               {t.filters.userId}
             </label>
-            <input
+            <TextField
               id="screen-security-user-id"
-              className={styles.filterInput}
               value={userIdFilter}
-              onChange={handleUserIdChange}
+              onChange={(event) => handleUserIdChange(event.target.value)}
               placeholder={t.filters.userIdPlaceholder}
             />
           </div>
@@ -310,10 +309,11 @@ export default function ScreenSecurityPage() {
             <label className={styles.filterLabel} htmlFor="screen-security-date-from">
               {t.filters.dateFrom}
             </label>
-            <input
+            <DatePicker
               id="screen-security-date-from"
-              type="date"
-              className={styles.filterInput}
+              locale={getLocale(lang)}
+              todayLabel={t.filters.datePickerToday}
+              clearLabel={t.filters.datePickerClear}
               value={dateFromFilter}
               onChange={handleDateFromChange}
             />
@@ -323,10 +323,11 @@ export default function ScreenSecurityPage() {
             <label className={styles.filterLabel} htmlFor="screen-security-date-to">
               {t.filters.dateTo}
             </label>
-            <input
+            <DatePicker
               id="screen-security-date-to"
-              type="date"
-              className={styles.filterInput}
+              locale={getLocale(lang)}
+              todayLabel={t.filters.datePickerToday}
+              clearLabel={t.filters.datePickerClear}
               value={dateToFilter}
               onChange={handleDateToChange}
             />
@@ -364,9 +365,7 @@ export default function ScreenSecurityPage() {
                 <thead>
                   <tr>
                     <th className={styles.checkboxCell}>
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
+                      <Checkbox
                         checked={isAllCurrentPageSelected}
                         ref={(el) => {
                           if (el) el.indeterminate = isSomeCurrentPageSelected;
@@ -387,9 +386,7 @@ export default function ScreenSecurityPage() {
                   {events.map((event) => (
                     <tr key={event.id}>
                       <td className={styles.checkboxCell}>
-                        <input
-                          type="checkbox"
-                          className={styles.checkbox}
+                        <Checkbox
                           checked={selectedIds.includes(event.id)}
                           onChange={() => handleToggleSelectOne(event.id)}
                           aria-label={t.selection.selectAll}

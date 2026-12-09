@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { formatStoreCode } from "@/features/stores/services/restaurantsApi";
 import type { RestaurantApiRecord } from "@/features/stores/types/store";
+import { Checkbox, TextField } from "@/shared/ui";
 import styles from "@/features/suppliers/components/supplier-availability-panel.module.css";
 import baseStyles from "@/features/suppliers/suppliers-page.module.css";
 
@@ -69,8 +70,7 @@ export default function SupplierStoreSelector({
   return (
     <div className={styles.storePicker}>
       <div className={styles.pickerToolbar}>
-        <input
-          className={baseStyles.input}
+        <TextField
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={copy.availabilitySearch}
@@ -109,21 +109,22 @@ export default function SupplierStoreSelector({
           {filteredStores.map((store) => {
             const restaurantId = Number(store.id);
             return (
-              <label key={store.id} className={styles.storeRow}>
-                <input
-                  type="checkbox"
-                  aria-label={store.name || "—"}
-                  checked={selectedRestaurantIds.has(restaurantId)}
-                  onChange={() => toggleStore(restaurantId)}
-                  disabled={disabled}
-                />
-                <span className={styles.storeIdentity}>
-                  <strong>{store.name || "—"}</strong>
-                  <small>
-                    {formatStoreCode(store.storeCode)} · {store.address || "—"}
-                  </small>
-                </span>
-              </label>
+              <Checkbox
+                key={store.id}
+                className={styles.storeRow}
+                aria-label={store.name || "—"}
+                checked={selectedRestaurantIds.has(restaurantId)}
+                onChange={() => toggleStore(restaurantId)}
+                disabled={disabled}
+                label={
+                  <span className={styles.storeIdentity}>
+                    <strong>{store.name || "—"}</strong>
+                    <small>
+                      {formatStoreCode(store.storeCode)} · {store.address || "—"}
+                    </small>
+                  </span>
+                }
+              />
             );
           })}
         </div>

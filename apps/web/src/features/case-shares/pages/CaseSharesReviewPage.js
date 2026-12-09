@@ -16,6 +16,7 @@ import {
 import { MediaImage } from "@/shared/components/media/MediaImage";
 import { useToast } from "@/shared/components/toast/ToastProvider";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Field, TextArea } from "@/shared/ui";
 import styles from "@/features/case-shares/case-shares-review-page.module.css";
 
 function formatDate(value) {
@@ -231,15 +232,13 @@ export default function CaseSharesReviewPage() {
                         />
                       ) : null}
 
-                      <label className={styles.noteField}>
-                        <span className={styles.noteLabel}>{t.reviewNoteLabel}</span>
-                        <textarea
-                          className={styles.noteInput}
+                      <Field label={t.reviewNoteLabel} className={styles.noteField}>
+                        <TextArea
                           placeholder={t.reviewNotePlaceholder}
                           value={note}
                           onChange={(event) => patchNote(caseItem.id, event.target.value)}
                         />
-                      </label>
+                      </Field>
 
                       <div className={styles.cardActions}>
                         <button

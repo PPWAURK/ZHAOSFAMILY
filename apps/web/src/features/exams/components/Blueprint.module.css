@@ -84,8 +84,10 @@
   gap: 12px;
 }
 
-.typeField {
+/* Qualified so it beats the form kit's Field min-width. */
+.typeRow .typeField {
   width: 110px;
+  min-width: 0;
 }
 
 .tableWrap {

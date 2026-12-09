@@ -1,5 +1,7 @@
 import type { ExamReviewAction } from "@zhao/types";
 
+import { Checkbox } from "@/shared/ui";
+
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import shared from "../exams.module.css";
 import styles from "./FilterToolbar.module.css";
@@ -33,14 +35,12 @@ export default function ReviewBulkBar({
   return (
     <div className={`${styles.bar} ${hasSelection ? styles.barActive : ""}`}>
       <div className={styles.group}>
-        <label className={styles.selectAll}>
-          <input
-            type="checkbox"
-            checked={pageCount > 0 && selectedCount === pageCount}
-            onChange={(e) => onSelectPage(e.target.checked)}
-          />
-          {labels.selectPage}
-        </label>
+        <Checkbox
+          className={styles.selectAll}
+          label={labels.selectPage}
+          checked={pageCount > 0 && selectedCount === pageCount}
+          onChange={onSelectPage}
+        />
         <span className={styles.count}>
           <strong>{labels.selected(selectedCount)}</strong>
           {total !== null ? ` · ${total}` : ""}

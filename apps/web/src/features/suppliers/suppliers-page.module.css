@@ -9,7 +9,7 @@
   --ink-20: rgba(10, 10, 10, 0.2);
   --ink-10: rgba(10, 10, 10, 0.1);
   --paper: #ffffff;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -504,52 +504,6 @@
   grid-column: 1 / -1;
 }
 
-.fieldLabel {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--red);
-  font-weight: 700;
-}
-
-.input,
-.select {
-  padding: 9px 11px;
-  border: 1px solid var(--red-soft-2);
-  background: var(--paper);
-  font: inherit;
-  font-family: var(--zh-serif);
-  font-size: 14px;
-  color: var(--ink);
-  transition: border-color 0.15s ease;
-}
-
-.input:focus,
-.select:focus {
-  outline: none;
-  border-color: var(--red);
-}
-
-.textarea {
-  padding: 9px 11px;
-  border: 1px solid var(--red-soft-2);
-  background: var(--paper);
-  font: inherit;
-  font-family: var(--zh-serif);
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink);
-  resize: vertical;
-  min-height: 88px;
-  transition: border-color 0.15s ease;
-}
-
-.textarea:focus {
-  outline: none;
-  border-color: var(--red);
-}
-
 .orderNotice {
   margin: -4px 0 28px;
   padding: 14px 16px;
@@ -571,22 +525,6 @@
   text-transform: uppercase;
   color: var(--red);
   font-weight: 600;
-}
-
-.checkboxRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--zh-serif);
-  font-size: 14px;
-  color: var(--ink);
-}
-
-.checkbox {
-  accent-color: var(--red);
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
 }
 
 .formActions {
@@ -722,24 +660,7 @@
   color: var(--ink);
 }
 
-.tableInput {
-  width: 100%;
-  padding: 7px 9px;
-  border: 1px solid var(--red-soft-2);
-  background: var(--paper);
-  font: inherit;
-  font-family: var(--zh-serif);
-  font-size: 13px;
-  color: var(--ink);
-  transition: border-color 0.15s ease;
-}
-
-.tableInput:focus {
-  outline: none;
-  border-color: var(--red);
-}
-
-.tableInputMono {
+.productEditField .tableInputMono {
   font-family: var(--mono);
 }
 
@@ -811,7 +732,7 @@
   white-space: nowrap;
 }
 
-.caseSizeInput {
+.caseSizeField .caseSizeInput {
   width: 64px;
   padding: 5px 6px;
   text-align: center;

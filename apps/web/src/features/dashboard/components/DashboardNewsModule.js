@@ -23,6 +23,7 @@ import {
   uploadDashboardNewsAttachment,
 } from "@/features/dashboard/services/dashboardNewsApi";
 import { fetchSignedMediaUrl } from "@/shared/api/api-client";
+import { Select, TextField } from "@/shared/ui";
 import styles from "@/features/dashboard/dashboard-page.module.css";
 
 const HOLDING_JOB_ROLE = "holding";
@@ -1266,14 +1267,15 @@ export default function DashboardNewsModule({ lang, copy }) {
               />
             </div>
 
-            <label className={styles.publishField}>
+            <div className={styles.publishField}>
               <span>
                 {copy.filters.category}
                 <b aria-hidden="true">*</b>
               </span>
-              <select
+              <Select
                 value={form.category}
-                onChange={(event) => updateForm("category", event.target.value)}
+                onChange={(value) => updateForm("category", value)}
+                aria-label={copy.filters.category}
               >
                 {Object.entries(copy.categories)
                   .filter(([value]) => value !== "all")
@@ -1282,10 +1284,10 @@ export default function DashboardNewsModule({ lang, copy }) {
                       {label}
                     </option>
                   ))}
-              </select>
-            </label>
+              </Select>
+            </div>
 
-            <label className={`${styles.publishField} ${styles.visibilityField}`}>
+            <div className={`${styles.publishField} ${styles.visibilityField}`}>
               <span>
                 {copy.filters.visibility}
                 <b aria-hidden="true">*</b>
@@ -1295,9 +1297,10 @@ export default function DashboardNewsModule({ lang, copy }) {
                   ◉
                 </span>
                 <span className={styles.visibilityControlBody}>
-                  <select
+                  <Select
                     value={form.visibility}
-                    onChange={(event) => updateForm("visibility", event.target.value)}
+                    onChange={(value) => updateForm("visibility", value)}
+                    aria-label={copy.filters.visibility}
                   >
                     {Object.entries(copy.visibility)
                       .filter(([value]) => value !== "all")
@@ -1306,14 +1309,14 @@ export default function DashboardNewsModule({ lang, copy }) {
                           {label}
                         </option>
                       ))}
-                  </select>
+                  </Select>
                   <small>
                     {copy.publish.visibilityDescriptions[form.visibility]}
                     {editingPostId ? ` ${copy.publish.visNote}` : ""}
                   </small>
                 </span>
               </span>
-            </label>
+            </div>
 
             <div className={`${styles.publishField} ${styles.publishFieldWide}`}>
               <span>
@@ -1523,7 +1526,7 @@ export default function DashboardNewsModule({ lang, copy }) {
       <section className={styles.newsFilters} aria-label={copy.filters.reset}>
         <label className={styles.newsField}>
           <span className={styles.newsFieldLabel}>{copy.filters.search}</span>
-          <input
+          <TextField
             type="search"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
@@ -1531,30 +1534,31 @@ export default function DashboardNewsModule({ lang, copy }) {
           />
         </label>
 
-        <label className={styles.newsField}>
+        <div className={styles.newsField}>
           <span className={styles.newsFieldLabel}>{copy.filters.visibility}</span>
-          <select
+          <Select
             value={selectedVisibility}
-            onChange={(event) => setSelectedVisibility(event.target.value)}
+            onChange={setSelectedVisibility}
+            aria-label={copy.filters.visibility}
           >
             {Object.entries(copy.visibility).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </div>
 
-        <label className={styles.newsField}>
+        <div className={styles.newsField}>
           <span className={styles.newsFieldLabel}>{copy.filters.sort}</span>
-          <select value={selectedSort} onChange={(event) => setSelectedSort(event.target.value)}>
+          <Select value={selectedSort} onChange={setSelectedSort} aria-label={copy.filters.sort}>
             {Object.entries(copy.sort).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </div>
 
         <button type="button" className={styles.resetFilters} onClick={resetFilters}>
           {copy.filters.reset}

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { ExamSession, ExamSessionTemplateOption } from "@zhao/types";
 
+import { Checkbox, DateTimePicker, Field, Select, TextField } from "@/shared/ui";
 import ExamSessionsLayout from "../components/ExamSessionsLayout";
 import SessionCard from "../components/SessionCard";
 import ui from "../components/Sessions.module.css";
@@ -19,7 +20,16 @@ import {
 } from "../services/examSessionsApi";
 import { formatDateTime } from "../utils/examFormat";
 
-/** <input type="datetime-local"> gives local time without zone; send it as ISO. */
+const PICKER_TEXT: Record<
+  ExamUiLanguage,
+  { locale: string; todayLabel: string; clearLabel: string }
+> = {
+  zh: { locale: "zh-CN", todayLabel: "今天", clearLabel: "清除" },
+  en: { locale: "en-GB", todayLabel: "Today", clearLabel: "Clear" },
+  fr: { locale: "fr-FR", todayLabel: "Aujourd'hui", clearLabel: "Effacer" },
+};
+
+/** The picker yields a local "YYYY-MM-DDTHH:mm" without zone; send it as ISO. */
 const toIso = (value: string) => (value ? new Date(value).toISOString() : undefined);
 
 export function sessionWindowText(
@@ -88,49 +98,35 @@ function CreateSessionForm({ copy, lang, templates, onCreated }: CreateFormProps
     <form className={ui.createCard} onSubmit={(event) => void submit(event)}>
       <h2>{copy.create.title}</h2>
       <div className={ui.createGrid}>
-        <label className={styles.field}>
-          {copy.create.template}
-          <select value={templateId} required onChange={(e) => setTemplateId(e.target.value)}>
+        <Field label={copy.create.template}>
+          <Select value={templateId} onChange={setTemplateId}>
             <option value="">{copy.create.chooseTemplate}</option>
             {templates.map((t) => (
               <option key={t.id} value={t.id}>
                 {templateLabel(t, copy, lang)}
               </option>
             ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {copy.create.label}
-          <input value={label} maxLength={100} onChange={(e) => setLabel(e.target.value)} />
-        </label>
+          </Select>
+        </Field>
+        <Field label={copy.create.label}>
+          <TextField value={label} maxLength={100} onChange={(e) => setLabel(e.target.value)} />
+        </Field>
         <div className={styles.formGrid}>
-          <label className={styles.field}>
-            {copy.create.startsAt}
-            <input
-              type="datetime-local"
-              value={startsAt}
-              onChange={(e) => setStartsAt(e.target.value)}
-            />
-          </label>
-          <label className={styles.field}>
-            {copy.create.endsAt}
-            <input
-              type="datetime-local"
-              value={endsAt}
-              onChange={(e) => setEndsAt(e.target.value)}
-            />
-          </label>
+          <Field label={copy.create.startsAt}>
+            <DateTimePicker {...PICKER_TEXT[lang]} value={startsAt} onChange={setStartsAt} />
+          </Field>
+          <Field label={copy.create.endsAt}>
+            <DateTimePicker {...PICKER_TEXT[lang]} value={endsAt} onChange={setEndsAt} />
+          </Field>
         </div>
       </div>
       <div className={ui.createFooter}>
-        <label className={ui.check}>
-          <input
-            type="checkbox"
-            checked={requireRegistration}
-            onChange={(e) => setRequireRegistration(e.target.checked)}
-          />
-          {copy.registration.requireLabel}
-        </label>
+        <Checkbox
+          className={ui.check}
+          label={copy.registration.requireLabel}
+          checked={requireRegistration}
+          onChange={setRequireRegistration}
+        />
         <button type="submit" className={styles.buttonPrimary} disabled={isSaving || !templateId}>
           {copy.create.submit}
         </button>

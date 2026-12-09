@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import type { InventoryCopy } from "@/features/inventory/constants/inventory-copy";
 import type { OverviewLine } from "@/features/inventory/types/bureau";
+import { TextField } from "@/shared/ui";
 import styles from "@/features/inventory/inventory-tabs.module.css";
 
 type Props = {
@@ -50,7 +51,7 @@ export default function StockCountCell({ copy, line, onCount, onInvalid }: Props
 
   return (
     <form className={styles.countForm} onSubmit={(event) => void handleSubmit(event)}>
-      <input
+      <TextField
         autoFocus
         className={styles.countInput}
         inputMode="numeric"

@@ -3,6 +3,7 @@
 import type { ChangeEvent, DragEvent, KeyboardEvent } from "react";
 import { useId, useRef, useState } from "react";
 
+import { TextField } from "@/shared/ui";
 import styles from "@/features/dashboard/dashboard-page.module.css";
 
 const MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024;
@@ -158,7 +159,7 @@ export function DashboardNewsTagInput({
           </button>
         </span>
       ))}
-      <input
+      <TextField
         value={draft}
         onChange={handleDraftChange}
         onKeyDown={handleKeyDown}

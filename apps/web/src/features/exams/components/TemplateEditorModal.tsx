@@ -10,6 +10,7 @@ import type {
   KnowledgeMaterial,
 } from "@zhao/types";
 
+import { Field, Select, TextArea, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { EXAM_BLUEPRINT_COPY } from "../constants/exam-blueprint-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
@@ -113,73 +114,66 @@ export default function TemplateEditorModal({
         <div className={editor.body}>
           <EditorGroup step={1} title={groups.basics}>
             <div className={styles.formGrid}>
-              <label className={styles.field}>
-                {labels.titleZh}
-                <input
+              <Field label={labels.titleZh}>
+                <TextField
                   value={draft.titleZh}
                   maxLength={200}
                   required
                   onChange={(e) => update({ titleZh: e.target.value })}
                 />
-              </label>
-              <label className={styles.field}>
-                {labels.titleFr}
-                <input
+              </Field>
+              <Field label={labels.titleFr}>
+                <TextField
                   value={draft.titleFr}
                   maxLength={200}
                   required
                   onChange={(e) => update({ titleFr: e.target.value })}
                 />
-              </label>
-              <label className={styles.field}>
-                {labels.descriptionZh}
-                <textarea
+              </Field>
+              <Field label={labels.descriptionZh}>
+                <TextArea
                   value={draft.descriptionZh ?? ""}
                   onChange={(e) => update({ descriptionZh: e.target.value })}
                 />
-              </label>
-              <label className={styles.field}>
-                {labels.descriptionFr}
-                <textarea
+              </Field>
+              <Field label={labels.descriptionFr}>
+                <TextArea
                   value={draft.descriptionFr ?? ""}
                   onChange={(e) => update({ descriptionFr: e.target.value })}
                 />
-              </label>
+              </Field>
             </div>
           </EditorGroup>
 
           <EditorGroup step={2} title={groups.rules}>
             <div className={styles.formGrid}>
-              <label className={styles.field}>
-                {labels.passingScore}
-                <input
+              <Field label={labels.passingScore}>
+                <TextField
                   type="number"
                   min={0}
                   max={100}
                   value={draft.passingScore}
                   onChange={(e) => update({ passingScore: Number(e.target.value) })}
                 />
-              </label>
-              <label className={styles.field}>
-                {labels.maxAttempts}
-                <input
+              </Field>
+              <Field label={labels.maxAttempts}>
+                <TextField
                   type="number"
                   min={1}
                   max={100}
                   value={draft.maxAttempts ?? ""}
                   onChange={(e) => update({ maxAttempts: optionalInt(e.target.value) })}
                 />
-              </label>
-              <label className={styles.field}>
-                {labels.accessMode}
-                <select
+              </Field>
+              <Field label={labels.accessMode}>
+                <Select
                   value={draft.accessMode}
-                  onChange={(e) => update({ accessMode: e.target.value as ExamTemplateAccessMode })}
+                  onChange={(value) => update({ accessMode: value as ExamTemplateAccessMode })}
                 >
                   <option value="LIST">{labels.accessModes.LIST}</option>
                   <option value="CODE">{labels.accessModes.CODE}</option>
-                </select>
-              </label>
+                </Select>
+              </Field>
             </div>
             {draft.accessMode === "CODE" ? (
               <p className={styles.notice}>{labels.accessModeHint}</p>

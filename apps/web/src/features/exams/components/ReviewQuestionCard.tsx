@@ -1,5 +1,7 @@
 import type { ExamQuestion, ExamReviewAction } from "@zhao/types";
 
+import { Checkbox } from "@/shared/ui";
+
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import shared from "../exams.module.css";
 import styles from "./ReviewQuestionCard.module.css";
@@ -44,15 +46,12 @@ export default function ReviewQuestionCard({
   return (
     <article className={cardClass} data-question-id={question.id}>
       <header className={styles.header}>
-        <label className={styles.id}>
-          <input
-            type="checkbox"
-            checked={isSelected}
-            onChange={onToggleSelect}
-            aria-label={`#${question.id}`}
-          />
-          #{question.id}
-        </label>
+        <Checkbox
+          className={styles.id}
+          label={`#${question.id}`}
+          checked={isSelected}
+          onChange={onToggleSelect}
+        />
         <StatusBadge status={question.status} label={copy.questionStatuses[question.status]} />
         <span className={styles.tag}>{copy.types[question.type]}</span>
         <span className={styles.tag}>{copy.difficulties[question.difficulty]}</span>

@@ -31,6 +31,7 @@ export type InventoryCopy = {
   back: string;
   footer: string;
   year: string;
+  datePicker: { locale: string; today: string; clear: string };
   tabs: Record<InventoryTab, string>;
   loading: string;
   loadError: string;
@@ -101,6 +102,7 @@ const zh: InventoryCopy = {
   back: "返回首页",
   footer: "Since 2011 — ZHAO's Family Holding",
   year: "年份",
+  datePicker: { locale: "zh-CN", today: "今天", clear: "清除" },
   tabs: {
     overview: "库存总览",
     purchases: "进货",
@@ -182,6 +184,7 @@ const en: InventoryCopy = {
   back: "Back to dashboard",
   footer: "Since 2011 — ZHAO's Family Holding",
   year: "Year",
+  datePicker: { locale: "en-GB", today: "Today", clear: "Clear" },
   tabs: {
     overview: "Overview",
     purchases: "Purchases",
@@ -265,6 +268,7 @@ const fr: InventoryCopy = {
   back: "Retour au tableau de bord",
   footer: "Since 2011 — ZHAO's Family Holding",
   year: "Année",
+  datePicker: { locale: "fr-FR", today: "Aujourd'hui", clear: "Effacer" },
   tabs: {
     overview: "Vue d'ensemble",
     purchases: "Achats",

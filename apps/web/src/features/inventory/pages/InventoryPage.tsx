@@ -23,6 +23,7 @@ import type { InventoryLang } from "@/features/inventory/constants/inventory-rec
 import type { InventoryTab, OfficeSupplierId } from "@/features/inventory/types/bureau";
 import { getParisMonth } from "@/features/inventory/utils/inventoryRecords";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Field, Select } from "@/shared/ui";
 import pageStyles from "@/features/inventory/inventory-page.module.css";
 import styles from "@/features/inventory/inventory-tabs.module.css";
 
@@ -120,16 +121,15 @@ export default function InventoryPage({ supplierId, tab, onNavigate }: Props) {
               ))}
             </div>
           )}
-          <label className={styles.field}>
-            <span>{t.year}</span>
-            <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
+          <Field label={t.year}>
+            <Select value={year} onChange={(value) => setYear(Number(value))}>
               {yearOptions().map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         </div>
 
         <nav className={styles.tabs} role="tablist" aria-label={t.title}>

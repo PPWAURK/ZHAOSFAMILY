@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { MonthPicker, Select } from "@/shared/ui";
 import TrainingLayout from "@/features/training/components/TrainingLayout";
 import { fetchTrainingMonthlyReport } from "@/features/training/services/trainingMediaApi";
 
@@ -157,16 +158,17 @@ export default function TrainingMonthlyReportPage() {
                 <span className={styles.sectionTitleEn}>REPORT FILTERS</span>
               </h2>
               <div className={styles.filterButtons}>
-                <input
+                <MonthPicker
                   className={styles.positionSearch}
-                  type="month"
+                  aria-label="月份"
                   value={month}
-                  onChange={(event) => setMonth(event.target.value)}
+                  onChange={setMonth}
                 />
-                <select
+                <Select
                   className={styles.positionSearch}
+                  aria-label="门店"
                   value={restaurantId}
-                  onChange={(event) => setRestaurantId(event.target.value)}
+                  onChange={setRestaurantId}
                 >
                   <option value="all">全部门店</option>
                   {storeOptions.map((store) => (
@@ -174,7 +176,7 @@ export default function TrainingMonthlyReportPage() {
                       {store.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 

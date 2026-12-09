@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { updatePermissionUserJobRole } from "@/features/permissions/services/permissionsApi";
+import { Select, TextField } from "@/shared/ui";
 import TrainingLayout from "@/features/training/components/TrainingLayout";
 import { TRAINING_COPY } from "@/features/training/constants/training-copy";
 import { fetchTrainingStoreProgress } from "@/features/training/services/trainingMediaApi";
@@ -214,10 +215,11 @@ export default function TrainingProgressPage() {
                   <span className={styles.sectionTitleEn}>{scopeCopy.subtitle}</span>
                 </h2>
                 <div className={styles.filterButtons}>
-                  <select
+                  <Select
                     className={styles.positionSearch}
+                    aria-label={t.page.filters.allStores}
                     value={storeFilter}
-                    onChange={(event) => setStoreFilter(event.target.value)}
+                    onChange={setStoreFilter}
                   >
                     <option value="all">{t.page.filters.allStores}</option>
                     {storeGroups.map((group) => (
@@ -225,8 +227,8 @@ export default function TrainingProgressPage() {
                         {getGroupName(group)}
                       </option>
                     ))}
-                  </select>
-                  <input
+                  </Select>
+                  <TextField
                     className={styles.positionSearch}
                     value={employeeSearch}
                     onChange={(event) => setEmployeeSearch(event.target.value)}
