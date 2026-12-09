@@ -8,6 +8,7 @@ export const BUILT_IN_ROLE_NAMES = [
   'training-admin',
   'training-viewer',
   'examiner',
+  'exam-candidate',
   RECRUITMENT_NOTIFICATION_RECIPIENT_ROLE,
 ] as const;
 
