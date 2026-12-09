@@ -72,6 +72,7 @@ export type DashboardNewsPost = {
   restaurantName: string;
   author: DashboardNewsAuthor | null;
   canDelete: boolean;
+  canEdit: boolean;
   readConfirmation: DashboardNewsReadConfirmation | null;
   readSummary: DashboardNewsReadSummary | null;
   createdAt: string;

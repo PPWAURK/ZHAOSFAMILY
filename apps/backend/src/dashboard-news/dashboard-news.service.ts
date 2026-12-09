@@ -15,6 +15,7 @@ import {
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateDashboardNewsPostDto } from './dto/create-dashboard-news-post.dto';
+import type { UpdateDashboardNewsPostDto } from './dto/update-dashboard-news-post.dto';
 import type { ListDashboardNewsPostsQueryDto } from './dto/list-dashboard-news-posts-query.dto';
 import type {
   DashboardNewsActor,
@@ -189,6 +190,138 @@ export class DashboardNewsService {
     await this.notifyPostPublished(audience, mapped);
 
     return mapped;
+  }
+
+  async updatePost(
+    actor: DashboardNewsActor,
+    id: number,
+    dto: UpdateDashboardNewsPostDto,
+  ): Promise<DashboardNewsPost> {
+    this.assertHoldingPublisher(actor);
+
+    const existing = await this.prismaService.dashboardPost.findUnique({
+      where: { id },
+      select: {
+        authorId: true,
+        visibility: true,
+        readTrackingStartedAt: true,
+        attachmentObjectKey: true,
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('DASHBOARD_NEWS_POST_NOT_FOUND');
+    }
+
+    const visibilityChanged =
+      dto.visibility !== undefined &&
+      dto.visibility !== this.mapVisibility(existing.visibility);
+    const replacesAttachment = Boolean(dto.attachmentObjectKey?.trim());
+
+    const { newAudience, post } = await this.prismaService.$transaction(
+      async (transaction) => {
+        const post = await transaction.dashboardPost.update({
+          where: { id },
+          data: this.buildUpdateData(dto, replacesAttachment),
+          include: this.getPostIncludes(),
+        });
+        const newAudience =
+          visibilityChanged && existing.readTrackingStartedAt
+            ? await this.syncReadReceipts(
+                transaction,
+                id,
+                dto.visibility as string,
+                existing.authorId,
+              )
+            : [];
+
+        return { newAudience, post };
+      },
+    );
+
+    if (replacesAttachment) {
+      await this.deleteDashboardAttachment(existing.attachmentObjectKey);
+    }
+
+    const [readConfirmation, readSummary] = await Promise.all([
+      this.findReadConfirmation(id, actor.id),
+      this.findReadSummary(id),
+    ]);
+    const mapped = this.mapPost(post, actor, readConfirmation, readSummary);
+    await this.notifyPostPublished(newAudience, mapped);
+
+    return mapped;
+  }
+
+  private buildUpdateData(
+    dto: UpdateDashboardNewsPostDto,
+    replacesAttachment: boolean,
+  ): Prisma.DashboardPostUpdateInput {
+    const data: Prisma.DashboardPostUpdateInput = {};
+
+    if (dto.title !== undefined) data.title = dto.title.trim();
+    if (dto.summary !== undefined) data.summary = dto.summary.trim();
+    if (dto.body !== undefined) data.body = dto.body.trim();
+    if (dto.category !== undefined) data.category = dto.category;
+    if (dto.visibility !== undefined) data.visibility = dto.visibility;
+    if (dto.tags !== undefined) {
+      data.tagsJson = JSON.stringify(this.normalizeTags(dto.tags));
+    }
+    if (replacesAttachment) {
+      data.attachmentName = dto.attachmentName?.trim() || null;
+      data.attachmentMimeType = dto.attachmentMimeType?.trim() || null;
+      data.attachmentSizeBytes =
+        dto.attachmentSizeBytes === undefined
+          ? null
+          : BigInt(dto.attachmentSizeBytes);
+      data.attachmentBucket = dto.attachmentBucket?.trim() || null;
+      data.attachmentObjectKey = dto.attachmentObjectKey?.trim() || null;
+    }
+
+    return data;
+  }
+
+  /**
+   * Aligns read receipts with the new audience: drops receipts of users who
+   * lost access, adds receipts for users who gained it. Returns the newly
+   * added users so they can be notified.
+   */
+  private async syncReadReceipts(
+    transaction: Prisma.TransactionClient,
+    postId: number,
+    visibility: string,
+    authorId: number | null,
+  ): Promise<DashboardPostAudienceMember[]> {
+    const audience = await this.findPostAudience(
+      transaction,
+      visibility,
+      authorId ?? -1,
+    );
+    const audienceIds = new Set(audience.map((user) => user.id));
+    const receipts = await transaction.dashboardPostReadReceipt.findMany({
+      where: { postId },
+      select: { userId: true },
+    });
+    const receiptUserIds = new Set(receipts.map((receipt) => receipt.userId));
+    const added = audience.filter((user) => !receiptUserIds.has(user.id));
+    const removedIds = [...receiptUserIds].filter((id) => !audienceIds.has(id));
+
+    if (removedIds.length > 0) {
+      await transaction.dashboardPostReadReceipt.deleteMany({
+        where: { postId, userId: { in: removedIds } },
+      });
+    }
+    if (added.length > 0) {
+      await transaction.dashboardPostReadReceipt.createMany({
+        data: added.map((user) => ({
+          postId,
+          userId: user.id,
+          restaurantId: user.restaurantId,
+        })),
+      });
+    }
+
+    return added;
   }
 
   /**
@@ -538,6 +671,7 @@ export class DashboardNewsService {
           }
         : null,
       canDelete: this.canDeletePost(actor),
+      canEdit: this.isHoldingActor(actor),
       readConfirmation: this.mapReadConfirmation(post, readConfirmation),
       readSummary:
         this.isHoldingActor(actor) && post.readTrackingStartedAt

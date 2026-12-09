@@ -8,6 +8,7 @@ import type {
   DashboardNewsReadConfirmation,
   DashboardNewsReadStatus,
   DashboardNewsReadStatusApiRecord,
+  UpdateDashboardNewsPostInput,
   UploadedDashboardNewsAttachment,
 } from "@/features/dashboard/types/dashboardNews";
 
@@ -47,6 +48,7 @@ function normalizePost(raw: DashboardNewsPostApiRecord | null): DashboardNewsPos
       email: raw.author?.email ?? "",
     },
     canDelete: !!raw.canDelete,
+    canEdit: !!raw.canEdit,
     readConfirmation: raw.readConfirmation
       ? {
           isRequired: !!raw.readConfirmation.isRequired,
@@ -113,6 +115,31 @@ export async function createDashboardNewsPost(
       attachmentSizeBytes: input.attachment?.sizeBytes,
       attachmentBucket: input.attachment?.bucket,
       attachmentObjectKey: input.attachment?.objectKey,
+    }),
+  );
+}
+
+export async function updateDashboardNewsPost(
+  id: string,
+  input: UpdateDashboardNewsPostInput,
+): Promise<DashboardNewsPost | null> {
+  return normalizePost(
+    await apiClient.patch<DashboardNewsPostApiRecord>(`/dashboard-news/${encodeURIComponent(id)}`, {
+      title: input.title,
+      summary: input.summary,
+      body: input.body,
+      category: input.category,
+      visibility: input.visibility,
+      tags: input.tags,
+      ...(input.attachment
+        ? {
+            attachmentName: input.attachment.name,
+            attachmentMimeType: input.attachment.mimeType,
+            attachmentSizeBytes: input.attachment.sizeBytes,
+            attachmentBucket: input.attachment.bucket,
+            attachmentObjectKey: input.attachment.objectKey,
+          }
+        : {}),
     }),
   );
 }
