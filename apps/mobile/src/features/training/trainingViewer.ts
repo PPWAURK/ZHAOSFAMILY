@@ -359,6 +359,7 @@ html,body{min-height:100%;background:#525659}
       canvas.style.height=entry.viewport.height+'px';
       ctx.scale(ratio,ratio);
       return entry.page.render({canvasContext:ctx,viewport:entry.viewport}).promise.then(function(){
+        if(!entry.isNear){canvas.width=0;canvas.height=0;return;}
         var previous=entry.canvas;
         if(previous&&previous.parentNode===entry.element){entry.element.replaceChild(canvas,previous);previous.width=0;previous.height=0;}
         else{entry.element.insertBefore(canvas,entry.element.firstChild);}
@@ -366,14 +367,24 @@ html,body{min-height:100%;background:#525659}
         entry.ratio=ratio;
       });
     }
+    // Only pages near the viewport keep a canvas; far pages drop theirs so long documents cannot exhaust WebView memory during fast scrolling.
+    function releaseCanvas(entry){
+      var canvas=entry.canvas;
+      if(!canvas)return;
+      entry.canvas=null;
+      entry.ratio=0;
+      if(canvas.parentNode)canvas.parentNode.removeChild(canvas);
+      canvas.width=0;
+      canvas.height=0;
+    }
     function refreshSharpness(){
       var viewportScale=window.visualViewport&&window.visualViewport.scale||1;
       var zoomedRatio=viewportScale>1.05?deviceRatio*viewportScale:baseRatio;
       entries.forEach(function(entry){
-        if(!entry.canvas)return;
+        if(!entry.isNear){releaseCanvas(entry);return;}
         var wanted=entry.isVisible?Math.max(baseRatio,zoomedRatio):baseRatio;
         if(Math.abs(fitRatio(entry.viewport,wanted)-entry.ratio)<0.01)return;
-        enqueue(function(){return drawPage(entry,wanted);});
+        enqueue(function(){return entry.isNear?drawPage(entry,wanted):null;});
       });
     }
     var refreshTimer=0;
@@ -389,6 +400,13 @@ html,body{min-height:100%;background:#525659}
       });
       scheduleRefresh();
     },{rootMargin:'50% 0px'});
+    var nearObserver=new IntersectionObserver(function(items){
+      items.forEach(function(item){
+        var entry=entries[Number(item.target.getAttribute('data-page'))-1];
+        if(entry){entry.isNear=item.isIntersecting;}
+      });
+      scheduleRefresh();
+    },{rootMargin:'100% 0px'});
     pdfjsLib.getDocument({data:bytes}).promise.then(function(pdf){
       numPages=pdf.numPages;
       send();
@@ -418,12 +436,13 @@ html,body{min-height:100%;background:#525659}
                 watermark.appendChild(watermarkEmail);
                 pageElement.appendChild(watermark);
               });
-              var entry={element:pageElement,page:page,viewport:viewport,canvas:null,ratio:0,isVisible:false};
+              var entry={element:pageElement,page:page,viewport:viewport,canvas:null,ratio:0,isVisible:false,isNear:false};
               entries[pageNum-1]=entry;
               container.appendChild(pageElement);
               observer.observe(pageElement);
               visibilityObserver.observe(pageElement);
-              return drawPage(entry,baseRatio);
+              nearObserver.observe(pageElement);
+              return null;
             });
           });
         })(p);
