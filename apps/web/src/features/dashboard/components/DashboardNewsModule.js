@@ -16,6 +16,7 @@ import {
 import {
   confirmDashboardNewsRead,
   createDashboardNewsPost,
+  updateDashboardNewsPost,
   deleteDashboardNewsPost,
   fetchDashboardNewsPosts,
   getDashboardNewsAttachmentUrl,
@@ -587,6 +588,8 @@ export default function DashboardNewsModule({ lang, copy }) {
     postId: "",
     message: "",
   });
+  const [editingPostId, setEditingPostId] = useState("");
+  const publishPanelRef = useRef(null);
   const [deleteState, setDeleteState] = useState({ postId: "", message: "" });
   const [hasReachedMandatoryPostEnd, setHasReachedMandatoryPostEnd] = useState(false);
   const [activePostIndexByColumn, setActivePostIndexByColumn] = useState({
@@ -867,6 +870,26 @@ export default function DashboardNewsModule({ lang, copy }) {
     );
   }
 
+  function handleEditPost(post) {
+    setForm({
+      title: post.title,
+      summary: post.summary,
+      body: post.body,
+      category: getBoardCategory(post.category),
+      visibility: post.visibility === "management" ? "management" : "public",
+      tags: post.tags.join(","),
+    });
+    setEditingPostId(post.id);
+    setAttachmentFile(null);
+    setAttachmentInputKey((prev) => prev + 1);
+    setSelectedPost(null);
+    setSubmitState({ isSubmitting: false, message: "" });
+    setDraftStatus("");
+    window.requestAnimationFrame(() =>
+      publishPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+
   async function handleCancelPublish() {
     const shouldReset = await confirm({
       title: copy.publish.cancelTitle,
@@ -879,11 +902,12 @@ export default function DashboardNewsModule({ lang, copy }) {
     if (!shouldReset) return;
 
     setForm(INITIAL_FORM);
+    setEditingPostId("");
     setAttachmentFile(null);
     setAttachmentInputKey((prev) => prev + 1);
     setSubmitState({ isSubmitting: false, message: "" });
     setDraftStatus("");
-    if (user?.id) localStorage.removeItem(getDraftStorageKey(user.id));
+    if (!editingPostId && user?.id) localStorage.removeItem(getDraftStorageKey(user.id));
   }
 
   async function handlePublish() {
@@ -897,7 +921,7 @@ export default function DashboardNewsModule({ lang, copy }) {
       const attachment = attachmentFile
         ? await uploadDashboardNewsAttachment(attachmentFile)
         : null;
-      const createdPost = await createDashboardNewsPost({
+      const input = {
         title: form.title.trim(),
         summary: form.summary.trim(),
         body: form.body.trim(),
@@ -905,15 +929,23 @@ export default function DashboardNewsModule({ lang, copy }) {
         visibility: form.visibility,
         tags: parseTags(form.tags),
         attachment,
-      });
+      };
+      const wasEditing = Boolean(editingPostId);
+      const createdPost = wasEditing
+        ? await updateDashboardNewsPost(editingPostId, input)
+        : await createDashboardNewsPost(input);
+      setEditingPostId("");
       setForm(INITIAL_FORM);
       setAttachmentFile(null);
       setAttachmentInputKey((prev) => prev + 1);
       setSelectedTag("all");
-      setSubmitState({ isSubmitting: false, message: copy.publish.success });
+      setSubmitState({
+        isSubmitting: false,
+        message: wasEditing ? copy.publish.editSuccess : copy.publish.success,
+      });
       setDraftStatus("");
       setIsPreviewOpen(false);
-      if (user?.id) localStorage.removeItem(getDraftStorageKey(user.id));
+      if (!wasEditing && user?.id) localStorage.removeItem(getDraftStorageKey(user.id));
       await loadPosts();
 
       if (createdPost) {
@@ -1130,6 +1162,11 @@ export default function DashboardNewsModule({ lang, copy }) {
                     </div>
                   ) : null}
 
+                  {activePost.canEdit ? (
+                    <button type="button" onClick={() => handleEditPost(activePost)}>
+                      {copy.reader.edit}
+                    </button>
+                  ) : null}
                   {activePost.canDelete ? (
                     <button
                       type="button"
@@ -1202,10 +1239,12 @@ export default function DashboardNewsModule({ lang, copy }) {
       {renderNewsBoard()}
 
       {canPublish ? (
-        <form className={styles.publishPanel} onSubmit={handlePreview}>
+        <form ref={publishPanelRef} className={styles.publishPanel} onSubmit={handlePreview}>
           <div className={styles.publishIntro}>
-            <p className={styles.newsSectionLine}>{copy.publish.title}</p>
-            <p>{copy.publish.subtitle}</p>
+            <p className={styles.newsSectionLine}>
+              {editingPostId ? copy.publish.editTitle : copy.publish.title}
+            </p>
+            <p>{editingPostId ? copy.publish.editSubtitle : copy.publish.subtitle}</p>
           </div>
 
           <div className={styles.publishGrid}>
@@ -1268,7 +1307,10 @@ export default function DashboardNewsModule({ lang, copy }) {
                         </option>
                       ))}
                   </select>
-                  <small>{copy.publish.visibilityDescriptions[form.visibility]}</small>
+                  <small>
+                    {copy.publish.visibilityDescriptions[form.visibility]}
+                    {editingPostId ? ` ${copy.publish.visNote}` : ""}
+                  </small>
                 </span>
               </span>
             </label>
@@ -1364,10 +1406,11 @@ export default function DashboardNewsModule({ lang, copy }) {
                 onClick={handleCancelPublish}
                 disabled={submitState.isSubmitting}
               >
-                {copy.publish.cancel}
+                {editingPostId ? copy.publish.editCancel : copy.publish.cancel}
               </button>
               <button
                 type="button"
+                hidden={Boolean(editingPostId)}
                 className={styles.publishButtonSecondary}
                 onClick={handleSaveDraft}
                 disabled={submitState.isSubmitting}
@@ -1383,7 +1426,7 @@ export default function DashboardNewsModule({ lang, copy }) {
                 {copy.publish.preview}
               </button>
               <button type="submit" disabled={submitState.isSubmitting || isUploadingBodyImage}>
-                {copy.publish.submit}
+                {editingPostId ? copy.publish.editSubmit : copy.publish.submit}
               </button>
             </div>
           </div>
@@ -1445,7 +1488,11 @@ export default function DashboardNewsModule({ lang, copy }) {
                 {copy.publish.returnToEdit}
               </button>
               <button type="button" onClick={handlePublish} disabled={submitState.isSubmitting}>
-                {submitState.isSubmitting ? copy.publish.submitting : copy.publish.confirmPublish}
+                {submitState.isSubmitting
+                  ? copy.publish.submitting
+                  : editingPostId
+                    ? copy.publish.editConfirm
+                    : copy.publish.confirmPublish}
               </button>
             </div>
           </article>
@@ -1553,6 +1600,11 @@ export default function DashboardNewsModule({ lang, copy }) {
                 {copy.dateLabel} · {formatDate(selectedPost.createdAt)}
               </p>
               <div className={styles.readerActions}>
+                {selectedPost.canEdit ? (
+                  <button type="button" onClick={() => handleEditPost(selectedPost)}>
+                    {copy.reader.edit}
+                  </button>
+                ) : null}
                 {selectedPost.canDelete ? (
                   <button
                     type="button"

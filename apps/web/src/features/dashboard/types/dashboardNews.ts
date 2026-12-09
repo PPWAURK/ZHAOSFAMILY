@@ -53,6 +53,7 @@ export type DashboardNewsPostApiRecord = {
     email?: string | null;
   } | null;
   canDelete?: boolean | null;
+  canEdit?: boolean | null;
   readConfirmation?: DashboardNewsReadConfirmation | null;
   readSummary?: DashboardNewsReadSummary | null;
   createdAt?: string | null;
@@ -85,6 +86,7 @@ export type DashboardNewsPost = {
     email: string;
   };
   canDelete: boolean;
+  canEdit: boolean;
   readConfirmation: {
     isRequired: boolean;
     confirmedAt: string | null;
@@ -131,5 +133,7 @@ export type CreateDashboardNewsPostInput = {
   tags: string[];
   attachment?: Omit<DashboardNewsAttachment, "href"> | null;
 };
+
+export type UpdateDashboardNewsPostInput = CreateDashboardNewsPostInput;
 
 export type UploadedDashboardNewsAttachment = Omit<DashboardNewsAttachment, "href">;

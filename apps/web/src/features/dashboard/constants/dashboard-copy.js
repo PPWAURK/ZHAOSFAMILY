@@ -425,6 +425,13 @@ export const DASHBOARD_COPY = {
       attachmentLabel: "附件",
       openAttachment: "查看附件",
       publish: {
+        editTitle: "编辑动态",
+        editSubtitle: "修改已发布动态的标题、内容、可见范围等。保存后立即对读者生效。",
+        editSubmit: "保存修改",
+        editConfirm: "确认保存",
+        editSuccess: "动态已更新。",
+        editCancel: "取消编辑",
+        visNote: "更改可见范围会同步调整阅读确认名单，新增的读者会收到通知。",
         title: "发布动态",
         subtitle: "写给全员或管理层阅读的真实内容，会保存到后台并出现在下方信息流。",
         titleLabel: "标题",
@@ -497,6 +504,7 @@ export const DASHBOARD_COPY = {
         continueEditing: "继续编辑",
       },
       reader: {
+        edit: "编辑",
         title: "阅读全文",
         close: "关闭阅读",
         fullscreen: "全屏查看附件",
@@ -636,6 +644,15 @@ export const DASHBOARD_COPY = {
       attachmentLabel: "Attachment",
       openAttachment: "Open attachment",
       publish: {
+        editTitle: "Edit update",
+        editSubtitle:
+          "Change the title, content, visibility and more of a published update. Changes apply immediately.",
+        editSubmit: "Save changes",
+        editConfirm: "Confirm save",
+        editSuccess: "Update saved.",
+        editCancel: "Cancel editing",
+        visNote:
+          "Changing visibility adjusts the read-confirmation list; newly added readers are notified.",
         title: "Publish update",
         subtitle:
           "Write real content for all staff or managers. It is saved to the backend and appears below.",
@@ -710,6 +727,7 @@ export const DASHBOARD_COPY = {
         continueEditing: "Keep editing",
       },
       reader: {
+        edit: "Edit",
         title: "Read update",
         close: "Close reader",
         fullscreen: "View attachment fullscreen",
@@ -849,6 +867,15 @@ export const DASHBOARD_COPY = {
       attachmentLabel: "Piece jointe",
       openAttachment: "Voir la piece jointe",
       publish: {
+        editTitle: "Modifier l'actualite",
+        editSubtitle:
+          "Modifiez le titre, le contenu, la visibilite, etc. d'une actualite publiee. Les changements s'appliquent immediatement.",
+        editSubmit: "Enregistrer",
+        editConfirm: "Confirmer l'enregistrement",
+        editSuccess: "Actualite mise a jour.",
+        editCancel: "Annuler la modification",
+        visNote:
+          "Changer la visibilite ajuste la liste de confirmation de lecture ; les nouveaux lecteurs sont notifies.",
         title: "Publier une actualite",
         subtitle:
           "Ecrivez un vrai contenu pour les equipes boutique. Il est enregistre et apparait ci-dessous.",
@@ -923,6 +950,7 @@ export const DASHBOARD_COPY = {
         continueEditing: "Continuer",
       },
       reader: {
+        edit: "Modifier",
         title: "Lire l'actualite",
         close: "Fermer",
         fullscreen: "Voir la pièce jointe en plein écran",
