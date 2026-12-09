@@ -35,9 +35,9 @@ import { applyMaterialProgress } from "@/features/training/trainingProgressRules
 import { trainingStyles } from "@/features/training/trainingStyles";
 import {
   buildPdfViewerHtml,
+  buildPdfWatermarkIdentity,
   isPdfMaterial,
   isVideoMaterial,
-  type PdfWatermarkIdentity,
 } from "@/features/training/trainingViewer";
 import type {
   TrainingBadge,
@@ -138,18 +138,6 @@ function getMaterialTypeLabel(
   copy: (typeof TRAINING_COPY)["zh"],
 ): string {
   return copy.materialTypes[material.type] || material.type;
-}
-
-function buildPdfWatermarkIdentity(user: AuthUser): PdfWatermarkIdentity {
-  const composedName = [user.familyName || user.lastName, user.givenName || user.firstName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
-
-  return {
-    name: composedName || user.name?.trim() || "-",
-    email: user.email?.trim() || "-",
-  };
 }
 
 /**

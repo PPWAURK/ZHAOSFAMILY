@@ -1,3 +1,5 @@
+import type { AuthUser } from "@zhao/types";
+
 import type { TrainingPlanMaterial } from "@/features/training/trainingTypes";
 
 export function isImageMaterial(material: TrainingPlanMaterial | null): boolean {
@@ -44,6 +46,18 @@ export type PdfWatermarkIdentity = {
   email: string;
   name: string;
 };
+
+export function buildPdfWatermarkIdentity(user: AuthUser): PdfWatermarkIdentity {
+  const composedName = [user.familyName || user.lastName, user.givenName || user.firstName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  return {
+    name: composedName || user.name?.trim() || "-",
+    email: user.email?.trim() || "-",
+  };
+}
 
 const VIEWER_MESSAGE_SOURCE = "zhao-training-viewer";
 
