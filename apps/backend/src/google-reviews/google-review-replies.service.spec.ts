@@ -69,7 +69,7 @@ describe('GoogleReviewRepliesService.requestReply', () => {
         replyRequestText: 'Merci pour votre retour.',
         replyRequestedBy: 7,
         replyError: null,
-      }),
+      }) as unknown,
     });
   });
 
@@ -139,7 +139,7 @@ describe('GoogleReviewRepliesService.cancelReply', () => {
       data: expect.objectContaining({
         replyStatus: null,
         replyRequestText: null,
-      }),
+      }) as unknown,
     });
   });
 
