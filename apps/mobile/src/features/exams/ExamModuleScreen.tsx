@@ -1,24 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ExamAttempt, MyExamAttempt } from "@zhao/types";
+import type { AuthUser, ExamAttempt, MyExamAttempt } from "@zhao/types";
 import type { ExamContentLanguage } from "@zhao/utils";
 
 import type { AuthLanguage } from "@/features/auth/authCopy";
 import { EXAM_COPY } from "@/features/exams/examCopy";
 import { ExamHistoryView } from "@/features/exams/ExamHistoryView";
 import { ExamListView } from "@/features/exams/ExamListView";
+import { ExamMaterialsView } from "@/features/exams/ExamMaterialsView";
 import { ExamResultView } from "@/features/exams/ExamResultView";
 import { ExamTakingView } from "@/features/exams/ExamTakingView";
 
 type ExamModuleScreenProps = {
   isActive?: boolean;
   language: AuthLanguage;
+  user: AuthUser;
   onDirtyStateChange?: (isDirty: boolean) => void;
 };
 
 export type ExamView =
   | { name: "list" }
   | { name: "history" }
+  | { name: "materials" }
   | { name: "take"; attemptId: number }
   | { name: "result"; attemptId: number };
 
@@ -28,6 +31,7 @@ const DATE_LOCALES: Record<AuthLanguage, string> = { zh: "zh-CN", en: "en-GB", f
 export function ExamModuleScreen({
   isActive = true,
   language,
+  user,
   onDirtyStateChange,
 }: ExamModuleScreenProps) {
   const copy = EXAM_COPY[language];
@@ -83,6 +87,11 @@ export function ExamModuleScreen({
       />
     );
   }
+  if (view.name === "materials") {
+    return (
+      <ExamMaterialsView copy={copy} user={user} formatDate={formatDate} onBack={backToList} />
+    );
+  }
   if (view.name === "history") {
     return (
       <ExamHistoryView
@@ -107,6 +116,7 @@ export function ExamModuleScreen({
       language={contentLanguage}
       onStarted={(attempt) => setView({ name: "take", attemptId: attempt.id })}
       onOpenHistory={() => setView({ name: "history" })}
+      onOpenMaterials={() => setView({ name: "materials" })}
     />
   );
 }

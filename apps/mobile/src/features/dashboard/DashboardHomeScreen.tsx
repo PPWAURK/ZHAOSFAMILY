@@ -1065,6 +1065,7 @@ export function DashboardHomeScreen({
                       <ExamModuleScreen
                         isActive={entryId === activeEntry}
                         language={language}
+                        user={user}
                         onDirtyStateChange={handleExamsDirtyStateChange}
                       />
                     ) : (

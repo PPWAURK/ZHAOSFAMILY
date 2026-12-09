@@ -2,6 +2,8 @@ import type {
   ExamAnswer,
   ExamAttempt,
   ExamCard,
+  ExamReviewMaterial,
+  ExamReviewMaterialViewUrl,
   MyExamAttempt,
   MyExamSession,
   SubmitExamAnswersInput,
@@ -64,4 +66,15 @@ export function joinExamSession(code: string): Promise<ExamAttempt> {
 /** Sessions the examiner registered me for that have not ended. */
 export function fetchMyExamSessions(): Promise<MyExamSession[]> {
   return mobileApiClient.get<MyExamSession[]>("/exams/sessions/mine");
+}
+
+export function fetchReviewMaterials(): Promise<ExamReviewMaterial[]> {
+  return mobileApiClient.get<ExamReviewMaterial[]>("/exams/review-materials");
+}
+
+/** Short-lived signed URL of the material's PDF; the objectKey is never exposed. */
+export function fetchReviewMaterialViewUrl(materialId: number): Promise<ExamReviewMaterialViewUrl> {
+  return mobileApiClient.get<ExamReviewMaterialViewUrl>(
+    `/exams/review-materials/${materialId}/view-url`,
+  );
 }

@@ -107,7 +107,7 @@ const ZH = {
     EXAM_SECTION_ON_BREAK: "正在休息，下一场开始后才能作答和交卷。",
     EXAM_SECTION_INVALID: "这一场已经结束或还没开始。",
     EXAM_NOT_REGISTERED: "你不在这场考试的考生名单里，请联系考官。",
-    EXAM_ONLINE_LOCKED: "考试暂未开放，目前仅限考官使用。",
+    EXAM_ONLINE_LOCKED: "你还没有参加在线考试的权限，请联系管理员分配「考生」角色。",
     fallback: "操作失败，请检查网络后重试。",
   } as Record<string, string>,
   mySessions: {
@@ -118,6 +118,21 @@ const ZH = {
     inProgress: "你正在答题，输入编号可继续",
     submitted: "已交卷",
     examiner: (name: string) => `考官：${name}`,
+  },
+  materials: {
+    open: "复习材料",
+    title: "复习材料",
+    subtitle: "考前请先复习这些资料，只能在线阅读。",
+    empty: "暂时没有复习材料",
+    emptyDetail: "考官上传后会出现在这里。",
+    view: "查看",
+    opening: "正在打开…",
+    openError: "无法打开这份资料，请稍后重试。",
+    close: "关闭",
+    size: (bytes: number) =>
+      bytes >= 1024 * 1024
+        ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(bytes / 1024))} KB`,
   },
 };
 
@@ -230,7 +245,8 @@ const EN: ExamCopy = {
     EXAM_SECTION_ON_BREAK: "You are on the break. Answer and submit once the next part starts.",
     EXAM_SECTION_INVALID: "This part has already ended or has not started yet.",
     EXAM_NOT_REGISTERED: "You are not on this exam's roster. Contact the examiner.",
-    EXAM_ONLINE_LOCKED: "Exams are not open yet; only examiners can use them for now.",
+    EXAM_ONLINE_LOCKED:
+      "You do not have access to online exams. Ask an admin to give you the Exam candidate role.",
     fallback: "Something went wrong. Check your connection and retry.",
   },
   mySessions: {
@@ -241,6 +257,18 @@ const EN: ExamCopy = {
     inProgress: "You are mid-exam — enter the code to resume",
     submitted: "Submitted",
     examiner: (name: string) => `Examiner: ${name}`,
+  },
+  materials: {
+    open: "Review materials",
+    title: "Review materials",
+    subtitle: "Study these before the exam. Read-only, online.",
+    empty: "No review materials yet",
+    emptyDetail: "They appear here once an examiner uploads them.",
+    view: "View",
+    opening: "Opening…",
+    openError: "Could not open this file. Please try again.",
+    close: "Close",
+    size: ZH.materials.size,
   },
 };
 
@@ -353,7 +381,7 @@ const FR: ExamCopy = {
     EXAM_SECTION_INVALID: "Cette partie est déjà terminée ou n'a pas encore commencé.",
     EXAM_NOT_REGISTERED: "Vous n'êtes pas sur la liste de cet examen. Contactez l'examinateur.",
     EXAM_ONLINE_LOCKED:
-      "Les examens ne sont pas encore ouverts ; seuls les examinateurs peuvent les utiliser pour l'instant.",
+      "Vous n'avez pas accès aux examens en ligne. Demandez à un administrateur de vous attribuer le rôle Candidat.",
     fallback: "Une erreur est survenue. Vérifiez la connexion et réessayez.",
   },
   mySessions: {
@@ -364,6 +392,18 @@ const FR: ExamCopy = {
     inProgress: "Examen en cours — saisissez le code pour reprendre",
     submitted: "Rendu",
     examiner: (name: string) => `Examinateur : ${name}`,
+  },
+  materials: {
+    open: "Supports de révision",
+    title: "Supports de révision",
+    subtitle: "À réviser avant l'examen. Lecture en ligne uniquement.",
+    empty: "Aucun support pour l'instant",
+    emptyDetail: "Ils apparaissent ici une fois ajoutés par un examinateur.",
+    view: "Consulter",
+    opening: "Ouverture…",
+    openError: "Impossible d'ouvrir ce fichier. Réessayez.",
+    close: "Fermer",
+    size: ZH.materials.size,
   },
 };
 

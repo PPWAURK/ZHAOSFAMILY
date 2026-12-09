@@ -30,6 +30,7 @@ type ExamListViewProps = {
   language: ExamContentLanguage;
   onStarted: (attempt: ExamAttempt) => void;
   onOpenHistory: () => void;
+  onOpenMaterials: () => void;
 };
 
 function ExamCardItem({
@@ -84,6 +85,7 @@ export function ExamListView({
   language,
   onStarted,
   onOpenHistory,
+  onOpenMaterials,
 }: ExamListViewProps) {
   const [startingId, setStartingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +123,14 @@ export function ExamListView({
       <Text style={styles.subtitle}>{copy.subtitle}</Text>
       <ExamJoinCard copy={copy} onJoined={onStarted} />
       <MyExamSessionsCard isActive={isActive} copy={copy} language={language} />
+      <FeedbackPressable
+        accessibilityRole="button"
+        onPress={onOpenMaterials}
+        style={styles.linkButton}
+      >
+        <Text style={styles.linkButtonText}>{copy.materials.open}</Text>
+        <Ionicons name="chevron-forward" size={16} color={examColors.red} />
+      </FeedbackPressable>
       <FeedbackPressable
         accessibilityRole="button"
         onPress={onOpenHistory}
