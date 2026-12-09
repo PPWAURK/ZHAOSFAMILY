@@ -6,12 +6,14 @@ import {
   Headers,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
 import { AuthService } from '../auth/auth.service';
 import { parseBearerToken } from '../auth/auth-token.utils';
 import { CreateDashboardNewsPostDto } from './dto/create-dashboard-news-post.dto';
+import { UpdateDashboardNewsPostDto } from './dto/update-dashboard-news-post.dto';
 import { ListDashboardNewsPostsQueryDto } from './dto/list-dashboard-news-posts-query.dto';
 import { DashboardNewsService } from './dashboard-news.service';
 import type {
@@ -79,6 +81,19 @@ export class DashboardNewsController {
   ): Promise<DashboardNewsPost> {
     return this.dashboardNewsService.createPost(
       await this.getActor(authorization),
+      dto,
+    );
+  }
+
+  @Patch(':id')
+  async updatePost(
+    @Headers('authorization') authorization: string | undefined,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateDashboardNewsPostDto,
+  ): Promise<DashboardNewsPost> {
+    return this.dashboardNewsService.updatePost(
+      await this.getActor(authorization),
+      id,
       dto,
     );
   }

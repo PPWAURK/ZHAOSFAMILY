@@ -10,12 +10,14 @@ describe('DashboardNewsService publish notifications', () => {
         findMany: jest.fn().mockResolvedValue([]),
         findFirst: jest.fn(),
         findUnique: jest.fn(),
+        update: jest.fn(),
       },
       dashboardPostReadReceipt: {
         createMany: jest.fn().mockResolvedValue({ count: 0 }),
         findMany: jest.fn().mockResolvedValue([]),
         findFirst: jest.fn(),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
       user: {
         findMany: jest.fn().mockResolvedValue([]),
@@ -348,5 +350,94 @@ describe('DashboardNewsService publish notifications', () => {
     const status = await service.getReadStatus(holdingActor, 7);
 
     expect(status.read[0].restaurantName).toBe('Original store');
+  });
+
+  describe('updatePost', () => {
+    const existingRow = {
+      authorId: 1,
+      visibility: 'public',
+      readTrackingStartedAt: new Date('2026-10-01T08:00:00Z'),
+      attachmentObjectKey: null,
+    };
+
+    it('rejects editing by a non-holding actor', async () => {
+      const { service, prismaService } = createService();
+
+      await expect(
+        service.updatePost({ ...holdingActor, jobRole: 'store-manager' }, 7, {
+          title: 'x',
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(prismaService.dashboardPost.update).not.toHaveBeenCalled();
+    });
+
+    it('updates only the provided fields without touching receipts', async () => {
+      const { service, prismaService, notificationsService } = createService();
+      prismaService.dashboardPost.findUnique.mockResolvedValue(existingRow);
+      prismaService.dashboardPost.update.mockResolvedValue({
+        ...createdPostRow(),
+        title: 'New title',
+      });
+
+      const result = await service.updatePost(holdingActor, 7, {
+        title: ' New title ',
+      });
+
+      expect(prismaService.dashboardPost.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 7 },
+          data: { title: 'New title' },
+        }),
+      );
+      expect(result.title).toBe('New title');
+      expect(
+        prismaService.dashboardPostReadReceipt.createMany,
+      ).not.toHaveBeenCalled();
+      expect(notificationsService.sendToUsers).not.toHaveBeenCalled();
+    });
+
+    it('syncs receipts and notifies only newly added users when visibility changes', async () => {
+      const { service, prismaService, notificationsService } = createService();
+      prismaService.dashboardPost.findUnique.mockResolvedValue(existingRow);
+      prismaService.dashboardPost.update.mockResolvedValue({
+        ...createdPostRow(),
+        visibility: 'management',
+      });
+      prismaService.user.findMany.mockResolvedValue([
+        {
+          id: 2,
+          restaurantId: 5,
+          jobRole: 'store-manager',
+          preferredLanguage: 'fr',
+        },
+        {
+          id: 3,
+          restaurantId: 5,
+          jobRole: 'regional-manager',
+          preferredLanguage: 'fr',
+        },
+        { id: 4, restaurantId: 5, jobRole: 'waiter', preferredLanguage: 'fr' },
+      ]);
+      prismaService.dashboardPostReadReceipt.findMany
+        .mockResolvedValueOnce([{ userId: 2 }, { userId: 4 }])
+        .mockResolvedValue([]);
+
+      await service.updatePost(holdingActor, 7, { visibility: 'management' });
+
+      expect(
+        prismaService.dashboardPostReadReceipt.deleteMany,
+      ).toHaveBeenCalledWith({
+        where: { postId: 7, userId: { in: [4] } },
+      });
+      expect(
+        prismaService.dashboardPostReadReceipt.createMany,
+      ).toHaveBeenCalledWith({
+        data: [{ postId: 7, userId: 3, restaurantId: 5 }],
+      });
+      expect(notificationsService.sendToUsers).toHaveBeenCalledWith(
+        [3],
+        expect.anything(),
+      );
+    });
   });
 });
