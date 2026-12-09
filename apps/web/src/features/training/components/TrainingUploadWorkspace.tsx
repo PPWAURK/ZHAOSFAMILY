@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { QueuedTrainingFile } from "@/features/training/utils/trainingUploadQueue";
 import TrainingUploadQueueItem from "./TrainingUploadQueueItem";
 import type { TrainingUploadPosition } from "./TrainingUploadPositionPicker";
+import { Checkbox } from "@/shared/ui";
 import styles from "./training-upload.module.css";
 
 type TrainingUploadWorkspaceProps = {
@@ -113,31 +114,25 @@ export default function TrainingUploadWorkspace({
           />
         </label>
         <div className={styles.toggles}>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={isRequired}
-              onChange={(event) => onRequiredChange(event.target.checked)}
-            />
-            全部设为必修
-          </label>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={shouldNotify}
-              onChange={(event) => onNotifyChange(event.target.checked)}
-            />
-            推送消息通知
-          </label>
+          <Checkbox
+            className={styles.toggle}
+            checked={isRequired}
+            onChange={onRequiredChange}
+            label="全部设为必修"
+          />
+          <Checkbox
+            className={styles.toggle}
+            checked={shouldNotify}
+            onChange={onNotifyChange}
+            label="推送消息通知"
+          />
           {hasPdf ? (
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={isPrintable}
-                onChange={(event) => onPrintableChange(event.target.checked)}
-              />
-              允许 PDF 打印
-            </label>
+            <Checkbox
+              className={styles.toggle}
+              checked={isPrintable}
+              onChange={onPrintableChange}
+              label="允许 PDF 打印"
+            />
           ) : null}
         </div>
       </div>

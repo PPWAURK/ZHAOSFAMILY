@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import type { ExamCategory } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
+
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
 import type { ExamUiLanguage } from "../constants/exam-languages";
@@ -100,14 +102,13 @@ export default function KnowledgeUploadForm({
           value={categoryId}
           onChange={setCategoryId}
         />
-        <label className={styles.field}>
-          {copy.knowledge.fieldDescription}
-          <input
+        <Field label={copy.knowledge.fieldDescription}>
+          <TextField
             value={description}
             maxLength={1000}
             onChange={(e) => setDescription(e.target.value)}
           />
-        </label>
+        </Field>
       </div>
       {errors.map((message) => (
         <p key={message} className={styles.error}>

@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth/context/AuthContext";
 import { useConfirm } from "@/shared/components/confirm/ConfirmProvider";
 import JobRolePositionPanel from "@/features/training/components/JobRolePositionPanel";
 import TrainingLayout from "@/features/training/components/TrainingLayout";
+import { Checkbox, Select, TextField } from "@/shared/ui";
 import { TRAINING_COPY } from "@/features/training/constants/training-copy";
 import {
   createTrainingPosition,
@@ -139,45 +140,43 @@ function PositionDetailEditor({
 }) {
   return (
     <div className={styles.positionManageEditPanel}>
-      <input
+      <TextField
         value={editingForm.nameZh}
         onChange={(event) => onChange({ nameZh: event.target.value })}
       />
-      <input
+      <TextField
         value={editingForm.nameEn}
         onChange={(event) => onChange({ nameEn: event.target.value })}
       />
-      <input
+      <TextField
         value={editingForm.nameFr}
         onChange={(event) => onChange({ nameFr: event.target.value })}
       />
       {!isGroup ? (
-        <select
+        <Select
+          aria-label="父级岗位"
           value={editingForm.parentCode}
-          onChange={(event) => onChange({ parentCode: event.target.value })}
+          onChange={(parentCode) => onChange({ parentCode })}
         >
           {parentPositions.map((option) => (
             <option key={option.code} value={option.code}>
               {option.code}
             </option>
           ))}
-        </select>
+        </Select>
       ) : null}
-      <input
+      <TextField
         type="number"
         min="0"
         value={editingForm.sortOrder}
         onChange={(event) => onChange({ sortOrder: event.target.value })}
       />
-      <label>
-        <input
-          type="checkbox"
-          checked={editingForm.isActive}
-          disabled={position.code === "ALL"}
-          onChange={(event) => onChange({ isActive: event.target.checked })}
-        />
-        启用
-      </label>
+      <Checkbox
+        checked={editingForm.isActive}
+        disabled={position.code === "ALL"}
+        onChange={(isActive) => onChange({ isActive })}
+        label="启用"
+      />
       <div className={styles.positionManageEditActions}>
         <button type="button" disabled={isSaving} onClick={() => onSave(position.code)}>
           {isSaving ? "保存中" : "保存"}
@@ -513,39 +512,40 @@ export default function TrainingPositionsPage() {
           </section>
 
           <form className={styles.positionManageForm} onSubmit={handleCreatePosition}>
-            <input
+            <TextField
               value={form.code}
               onChange={(event) =>
                 setForm((prev) => ({ ...prev, code: normalizeCode(event.target.value) }))
               }
               placeholder="FOH_WAITER"
             />
-            <input
+            <TextField
               value={form.nameZh}
               onChange={(event) => setForm((prev) => ({ ...prev, nameZh: event.target.value }))}
               placeholder="中文名称"
             />
-            <input
+            <TextField
               value={form.nameEn}
               onChange={(event) => setForm((prev) => ({ ...prev, nameEn: event.target.value }))}
               placeholder="English name"
             />
-            <input
+            <TextField
               value={form.nameFr}
               onChange={(event) => setForm((prev) => ({ ...prev, nameFr: event.target.value }))}
               placeholder="Nom français"
             />
-            <select
+            <Select
+              aria-label="父级岗位"
               value={form.parentCode}
-              onChange={(event) => setForm((prev) => ({ ...prev, parentCode: event.target.value }))}
+              onChange={(parentCode) => setForm((prev) => ({ ...prev, parentCode }))}
             >
               {parentPositions.map((position) => (
                 <option key={position.code} value={position.code}>
                   {position.code} · {getTrainingPositionLabel(position, "zh")}
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <TextField
               type="number"
               min="0"
               value={form.sortOrder}

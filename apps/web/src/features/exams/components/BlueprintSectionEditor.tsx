@@ -1,5 +1,6 @@
 import type { ExamBlueprint, ExamBlueprintSection, KnowledgeMaterial } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamBlueprintCopy } from "../constants/exam-blueprint-copy";
 import styles from "../exams.module.css";
@@ -51,9 +52,8 @@ function TypeCountsRow({
   return (
     <div className={bp.typeRow}>
       {TYPES.map((type) => (
-        <label key={type} className={`${styles.field} ${bp.typeField}`}>
-          {copy.types[type]}
-          <input
+        <Field key={type} label={copy.types[type]} className={bp.typeField}>
+          <TextField
             type="number"
             min={0}
             max={200}
@@ -62,7 +62,7 @@ function TypeCountsRow({
               onChange({ typeCounts: { ...section.typeCounts, [type]: toCount(e.target.value) } })
             }
           />
-        </label>
+        </Field>
       ))}
       <span
         className={isBalanced ? planStyles.sumOk : planStyles.sumBad}
@@ -109,32 +109,29 @@ export default function BlueprintSectionEditor({
       </div>
       <div className={bp.sectionBody}>
         <div className={styles.formGrid}>
-          <label className={styles.field}>
-            {labels.sectionTitleZh}
-            <input
+          <Field label={labels.sectionTitleZh}>
+            <TextField
               value={section.titleZh}
               maxLength={100}
               onChange={(e) => patch({ titleZh: e.target.value })}
             />
-          </label>
-          <label className={styles.field}>
-            {labels.sectionTitleFr}
-            <input
+          </Field>
+          <Field label={labels.sectionTitleFr}>
+            <TextField
               value={section.titleFr}
               maxLength={100}
               onChange={(e) => patch({ titleFr: e.target.value })}
             />
-          </label>
-          <label className={styles.field}>
-            {labels.sectionTime}
-            <input
+          </Field>
+          <Field label={labels.sectionTime}>
+            <TextField
               type="number"
               min={1}
               max={600}
               value={section.timeLimitMinutes ?? ""}
               onChange={(e) => patch({ timeLimitMinutes: optionalInt(e.target.value) })}
             />
-          </label>
+          </Field>
         </div>
         <TypeCountsRow section={section} copy={copy} labels={labels} onChange={patch} />
         {check && isTypeChecked && !check.isTypeMixFeasible ? (

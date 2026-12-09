@@ -11,7 +11,7 @@
   --ink-10: rgba(10, 10, 10, 0.1);
   --ink-05: rgba(10, 10, 10, 0.05);
   --paper: #ffffff;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -1418,60 +1418,8 @@
   font-weight: 700;
 }
 
-.switch {
-  position: relative;
-  flex: 0 0 auto;
-  width: 42px;
-  height: 24px;
-}
-
-.switch input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.switchTrack {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: rgba(120, 120, 128, 0.16);
-  transition: background 0.2s ease;
-}
-
-.switchThumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s ease;
-}
-
-.switch input:checked ~ .switchTrack {
-  background: #34c759;
-}
-
-.switch input:checked ~ .switchThumb {
-  transform: translateX(18px);
-}
-
-.switch input:disabled {
-  cursor: not-allowed;
-}
-
-.switch input:disabled ~ .switchTrack {
-  opacity: 0.55;
-}
-
-.teamSearch {
+/* Doubled selector keeps this sizing above the shared TextField skin. */
+.teamSearch.teamSearch {
   width: 100%;
   min-height: 46px;
   padding: 0 12px;

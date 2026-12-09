@@ -101,6 +101,18 @@ const PERMISSIONS = [
     description: 'Publish ABC inspection cycles',
   },
   {
+    key: 'reviews.view',
+    description: 'View Google reviews of every store',
+  },
+  {
+    key: 'reviews.view_store',
+    description: 'View and handle Google reviews of own stores',
+  },
+  {
+    key: 'reviews.manage',
+    description: 'Manage Google review settings, AI reports and corrections',
+  },
+  {
     key: 'case.share.review',
     description: 'Review (approve/reject) shared cases from partners',
   },
@@ -1102,6 +1114,7 @@ const ROLES = [
       'inventory.movement.create',
       'recipe.manage',
       'abc.inspection.read',
+      'reviews.view_store',
     ],
   },
   {
@@ -1112,6 +1125,7 @@ const ROLES = [
       'training.material.play',
       'training.progress.view_store',
       'abc.inspection.read',
+      'reviews.view_store',
     ],
   },
   {

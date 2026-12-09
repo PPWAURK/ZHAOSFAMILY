@@ -22,6 +22,7 @@ import {
 } from "@/features/stores/services/restaurantsApi";
 import { useConfirm } from "@/shared/components/confirm/ConfirmProvider";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { TextField } from "@/shared/ui";
 import styles from "@/features/stores/stores-page.module.css";
 
 const EMPTY_STORE_FORM = {
@@ -450,7 +451,7 @@ export default function StoresPage() {
                 <div className={styles.storeDetailsGroup}>
                   <label className={styles.formField}>
                     <span>{t.nameLabel}</span>
-                    <input
+                    <TextField
                       value={draft.name}
                       onChange={(event) => patchDraft("name", event.target.value)}
                       placeholder={t.namePlaceholder}
@@ -460,7 +461,7 @@ export default function StoresPage() {
 
                   <label className={styles.formField}>
                     <span>{t.addressLabel}</span>
-                    <input
+                    <TextField
                       value={draft.address}
                       onChange={(event) => patchDraft("address", event.target.value)}
                       placeholder={t.addressLabel}

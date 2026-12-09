@@ -10,6 +10,7 @@ import {
   fetchSupplierAvailability,
   updateSupplierAvailabilityApi,
 } from "@/features/suppliers/services/suppliersApi";
+import { Radio } from "@/shared/ui";
 import baseStyles from "@/features/suppliers/suppliers-page.module.css";
 import styles from "@/features/suppliers/components/supplier-availability-panel.module.css";
 
@@ -194,38 +195,34 @@ export default function SupplierAvailabilityPanel({
             role="radiogroup"
             aria-label={copy.availabilityHeading}
           >
-            <label
+            <Radio
               className={`${styles.scopeOption} ${draft.scope === "all" ? styles.scopeOptionActive : ""}`}
-            >
-              <input
-                type="radio"
-                name={`supplier-availability-${supplierId}`}
-                aria-label={copy.availabilityAll}
-                checked={draft.scope === "all"}
-                onChange={() => patchScope("all")}
-                disabled={isSaving}
-              />
-              <span>
-                <strong>{copy.availabilityAll}</strong>
-                <small>{copy.availabilityAllHint}</small>
-              </span>
-            </label>
-            <label
+              name={`supplier-availability-${supplierId}`}
+              aria-label={copy.availabilityAll}
+              checked={draft.scope === "all"}
+              onChange={() => patchScope("all")}
+              disabled={isSaving}
+              label={
+                <>
+                  <strong>{copy.availabilityAll}</strong>
+                  <small>{copy.availabilityAllHint}</small>
+                </>
+              }
+            />
+            <Radio
               className={`${styles.scopeOption} ${draft.scope === "selected" ? styles.scopeOptionActive : ""}`}
-            >
-              <input
-                type="radio"
-                name={`supplier-availability-${supplierId}`}
-                aria-label={copy.availabilitySelected}
-                checked={draft.scope === "selected"}
-                onChange={() => patchScope("selected")}
-                disabled={isSaving}
-              />
-              <span>
-                <strong>{copy.availabilitySelected}</strong>
-                <small>{copy.availabilitySelectedHint}</small>
-              </span>
-            </label>
+              name={`supplier-availability-${supplierId}`}
+              aria-label={copy.availabilitySelected}
+              checked={draft.scope === "selected"}
+              onChange={() => patchScope("selected")}
+              disabled={isSaving}
+              label={
+                <>
+                  <strong>{copy.availabilitySelected}</strong>
+                  <small>{copy.availabilitySelectedHint}</small>
+                </>
+              }
+            />
           </div>
 
           {draft.scope === "selected" ? (

@@ -60,32 +60,6 @@
   gap: 10px 12px;
 }
 
-.field {
-  display: grid;
-  gap: 4px;
-  font: 11px var(--ui-sans);
-  color: var(--ink-60);
-}
-
-.field input,
-.field select {
-  min-height: 34px;
-  padding: 6px 10px;
-  border: 1px solid var(--ink-20);
-  background: var(--paper);
-  color: var(--ink);
-  font: 13px var(--ui-sans);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.field input:focus,
-.field select:focus {
-  outline: none;
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px var(--red-soft);
-}
-
 .search {
   grid-column: span 2;
 }
@@ -131,10 +105,6 @@
   font: 13px var(--ui-sans);
   color: var(--ink);
   cursor: pointer;
-}
-
-.selectAll input {
-  accent-color: var(--red);
 }
 
 .count {

@@ -1,17 +1,8 @@
 /* Uniform quota tab. */
-.numberInput {
+.numberInput.numberInput {
   width: 132px;
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid var(--ink-20);
-  background: var(--paper);
-  font: 14px/1 var(--mono);
+  font-family: var(--mono);
   text-align: right;
-}
-
-.numberInput:focus {
-  outline: 2px solid var(--red-soft-2);
-  border-color: var(--red);
 }
 
 .chips {
@@ -21,8 +12,12 @@
   gap: 6px;
 }
 
-.chip,
 .addProduct {
+  min-width: 160px;
+  font-size: 12px;
+}
+
+.chip {
   height: 30px;
   padding: 0 10px;
   border: 1px solid var(--ink-20);

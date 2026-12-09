@@ -1,0 +1,263 @@
+/* Chart styles. Colour tokens (--red, --ink-*, --good, --serif, --mono) are inherited from the
+   .page element in reviews.module.css. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink-10);
+  border-top: 2px solid var(--ink);
+}
+
+.cardWide {
+  grid-column: 1 / -1;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 22px 0;
+}
+
+.cardTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cardIndex {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--red);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.cardHint {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.viewTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-left: auto;
+  border: 1px solid var(--ink-20);
+}
+
+.viewTab {
+  padding: 7px 14px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--ink-20);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-60);
+  cursor: pointer;
+}
+
+.viewTab:last-child {
+  border-right: 0;
+}
+
+.viewTab:hover {
+  color: var(--red);
+}
+
+.viewTabActive,
+.viewTabActive:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .cardHead {
+    flex-direction: column;
+  }
+
+  .viewTabs {
+    margin-left: 0;
+  }
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 22px 22px;
+}
+
+/* Legend ------------------------------------------------------------------ */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem,
+.legendChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-80);
+}
+
+.legendChip {
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--ink-20);
+  color: var(--ink-60);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.legendChip:hover {
+  border-color: var(--ink);
+}
+
+.legendChipOn {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  background: var(--ink-20);
+}
+
+/* KPI tiles --------------------------------------------------------------------- */
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px 16px;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink-10);
+  border-top: 2px solid var(--red);
+}
+
+.kpiLabel {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.kpiMain {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kpiValue {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.kpiFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-height: 16px;
+}
+
+.delta {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.deltaGood {
+  color: var(--good);
+}
+
+.deltaBad {
+  color: var(--red);
+}
+
+.deltaFlat {
+  color: var(--ink-60);
+}
+
+.kpiNote {
+  font-size: 12px;
+  color: var(--ink-60);
+}
+
+/* Donut layout ------------------------------------------------------------------------ */
+
+.donutLayout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+}
+
+.donutLegend {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 160px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donutLegend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.donutLegend i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.donutLegend b {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+}

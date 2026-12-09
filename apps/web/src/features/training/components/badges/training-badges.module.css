@@ -289,18 +289,6 @@
   gap: 8px;
 }
 
-.bindingField select {
-  appearance: none;
-  background:
-    linear-gradient(45deg, transparent 50%, #6b6b6b 50%) calc(100% - 18px) 17px / 6px 6px no-repeat,
-    linear-gradient(135deg, #6b6b6b 50%, transparent 50%) calc(100% - 13px) 17px / 6px 6px no-repeat,
-    #fff;
-  border: 1px solid #e8e8e8;
-  color: #0a0a0a;
-  min-height: 40px;
-  padding: 0 34px 0 10px;
-}
-
 .bindingBadgePreview {
   border: 1px solid #e8e8e8;
   display: grid;
@@ -393,12 +381,7 @@
   border-bottom: 0;
 }
 
-.bindingMaterialItem input {
-  accent-color: #bd2828;
-  margin-top: 4px;
-}
-
-.bindingMaterialItem span {
+.bindingMaterialItem .bindingMaterialText {
   display: grid;
   gap: 3px;
   min-width: 0;

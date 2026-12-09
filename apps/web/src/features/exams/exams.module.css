@@ -136,32 +136,6 @@
   letter-spacing: 0.04em;
 }
 
-.field input,
-.field select,
-.field textarea {
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 1px solid var(--control-border, var(--ink-20));
-  background: var(--paper);
-  color: var(--ink);
-  font: 14px var(--ui-sans);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.field textarea {
-  min-height: 72px;
-  resize: vertical;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px var(--red-soft);
-}
-
 .checkboxRow {
   display: flex;
   align-items: center;
@@ -729,7 +703,6 @@
   width: 10ch;
   min-height: 44px;
   padding: 6px 12px;
-  border: 1px solid var(--control-border, var(--ink-20));
   font: 600 22px var(--mono);
   letter-spacing: 0.25em;
 }

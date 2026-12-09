@@ -21,6 +21,8 @@ export const SCREEN_SECURITY_COPY = {
       dateFrom: "开始日期",
       dateTo: "结束日期",
       userIdPlaceholder: "输入用户 ID",
+      datePickerToday: "今天",
+      datePickerClear: "清除",
     },
     eventTypes: {
       all: "全部",
@@ -72,6 +74,8 @@ export const SCREEN_SECURITY_COPY = {
       dateFrom: "Date from",
       dateTo: "Date to",
       userIdPlaceholder: "Enter user ID",
+      datePickerToday: "Today",
+      datePickerClear: "Clear",
     },
     eventTypes: {
       all: "All",
@@ -124,6 +128,8 @@ export const SCREEN_SECURITY_COPY = {
       dateFrom: "Date de début",
       dateTo: "Date de fin",
       userIdPlaceholder: "Saisir l’ID utilisateur",
+      datePickerToday: "Aujourd’hui",
+      datePickerClear: "Effacer",
     },
     eventTypes: {
       all: "Tous",

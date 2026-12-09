@@ -15,6 +15,7 @@ import SupplierForm from "@/features/suppliers/components/SupplierForm";
 import { SUPPLIERS_COPY } from "@/features/suppliers/constants/suppliers-copy";
 import { useSupplierDetail } from "@/features/suppliers/store/suppliersStore";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Select, TextField } from "@/shared/ui";
 import styles from "@/features/suppliers/suppliers-page.module.css";
 
 const NEW_PRODUCT_ID = "__new__";
@@ -365,17 +366,15 @@ export default function SupplierDetailPage({ supplierId }) {
               </div>
 
               <div className={styles.filtersRow}>
-                <input
-                  className={styles.input}
+                <TextField
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder={t.productSearchPlaceholder}
                   aria-label={t.productSearchPlaceholder}
                 />
-                <select
-                  className={styles.select}
+                <Select
                   value={categoryFilter}
-                  onChange={(event) => setCategoryFilter(event.target.value)}
+                  onChange={setCategoryFilter}
                   aria-label={t.categoryFilter}
                 >
                   <option value={ALL_CATEGORIES}>{t.allCategories}</option>
@@ -384,7 +383,7 @@ export default function SupplierDetailPage({ supplierId }) {
                       {category}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <button
                   type="button"
                   className={`${styles.btn} ${styles.btnGhost}`}

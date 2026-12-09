@@ -14,7 +14,7 @@
   --control-border: #d9d9d9;
   --control-border-hover: #bfbfbf;
   --ui-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -479,7 +479,6 @@
 }
 
 .publishField input,
-.publishField select,
 .publishField textarea {
   width: 100%;
   min-width: 0;
@@ -492,10 +491,19 @@
   outline: none;
 }
 
-.publishField input,
-.publishField select {
+.publishField input {
   min-height: 50px;
   padding: 0 13px;
+}
+
+/* Shared Select trigger, sized to match the sibling inputs. */
+.publishField button[aria-haspopup="listbox"] {
+  min-height: 50px;
+  padding: 0 13px;
+  border-color: var(--control-border);
+  background: var(--paper);
+  font-family: var(--ui-sans);
+  line-height: 1.5;
 }
 
 .publishField textarea {
@@ -505,13 +513,11 @@
 }
 
 .publishField input:hover,
-.publishField select:hover,
 .publishField textarea:hover {
   border-color: var(--control-border-hover);
 }
 
 .publishField input:focus,
-.publishField select:focus,
 .publishField textarea:focus {
   border-color: var(--red);
   box-shadow: 0 0 0 2px var(--red-soft);
@@ -681,15 +687,12 @@
   padding: 3px 12px 4px 0;
 }
 
-.visibilityControlBody select {
+.visibilityControlBody button[aria-haspopup="listbox"] {
   min-height: 24px;
-  padding: 0 28px 0 0;
+  padding: 0 4px 0 0;
   border: 0;
+  background: transparent;
   font-weight: 600;
-}
-
-.visibilityControlBody select:focus {
-  box-shadow: none;
 }
 
 .visibilityControlBody small {
@@ -732,6 +735,7 @@
   min-height: 32px;
   padding: 0;
   border: 0;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -1014,15 +1018,23 @@
 }
 
 .newsField input,
-.newsField select {
+.newsField button[aria-haspopup="listbox"] {
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  padding: 0;
   border: none;
   outline: none;
   background: transparent;
   color: var(--ink);
   font-family: var(--zh-serif);
   font-size: 14px;
+}
+
+.newsField > div {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 .resetFilters {
@@ -2238,18 +2250,21 @@
 
 .editorBlockSelect {
   min-width: 128px;
+}
+
+.editorBlockSelect button {
   height: 36px;
-  padding: 0 28px 0 10px;
+  min-height: 0;
+  padding: 0 10px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink-80);
   font-family: var(--ui-sans);
   font-size: 13px;
-  outline: none;
 }
 
-.editorBlockSelect:focus-visible {
+.editorBlockSelect button:focus-visible {
   color: var(--red);
   background: var(--red-soft);
 }
@@ -2405,7 +2420,7 @@
 
 @media (pointer: coarse) {
   .editorToolBtn,
-  .editorBlockSelect {
+  .editorBlockSelect button {
     min-height: 44px;
   }
 }

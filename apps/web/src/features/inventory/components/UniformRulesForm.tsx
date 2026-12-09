@@ -11,6 +11,7 @@ import {
   rulesFromDraft,
   type RulesDraft,
 } from "@/features/inventory/utils/uniformForm";
+import { Field, TextField } from "@/shared/ui";
 import styles from "@/features/inventory/uniforms.module.css";
 import tabStyles from "@/features/inventory/inventory-tabs.module.css";
 
@@ -77,14 +78,13 @@ export default function UniformRulesForm({ copy, data, onSaved }: Props) {
         </table>
       </div>
       <div className={styles.saveRow}>
-        <label className={tabStyles.field}>
-          <span>{copy.multiplier}</span>
-          <input
+        <Field label={copy.multiplier}>
+          <TextField
             inputMode="numeric"
             value={draft.multiplier}
             onChange={(e) => setDraft((prev) => ({ ...prev, multiplier: e.target.value }))}
           />
-        </label>
+        </Field>
         <button type="submit" className={tabStyles.primaryButton} disabled={isSaving}>
           {copy.save}
         </button>

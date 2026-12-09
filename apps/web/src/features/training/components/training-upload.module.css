@@ -78,12 +78,6 @@
   text-transform: uppercase;
 }
 
-.toggle input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--red);
-}
-
 .queueHeader {
   display: flex;
   justify-content: space-between;
@@ -229,31 +223,6 @@
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.field input,
-.field select,
-.positionPicker input,
-.positionPickerInvalid input {
-  width: 100%;
-  min-width: 0;
-  min-height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--ink-10);
-  background: var(--paper);
-  color: var(--ink);
-  font: 13px var(--zh);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.field input:focus,
-.field select:focus,
-.positionPicker input:focus,
-.positionPickerInvalid input:focus {
-  border-color: var(--red);
-  outline: 2px solid color-mix(in srgb, var(--red) 18%, transparent);
-  outline-offset: 2px;
 }
 
 .positionPicker,

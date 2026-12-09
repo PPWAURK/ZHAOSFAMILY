@@ -1,7 +1,7 @@
 import type { ExamCategory, ExamPoolCheck, KnowledgeMaterial } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
-import styles from "../exams.module.css";
 import { EXAM_DIFFICULTIES } from "../utils/difficultyTargets";
 import type { TemplateDraft } from "../utils/templateDraft";
 import chips from "./ChipPicker.module.css";
@@ -64,28 +64,26 @@ export default function SimplePoolFields({
         {(["single", "multiple", "boolean"] as const).map((type) => {
           const key = `${type}Count` as const;
           return (
-            <label key={type} className={styles.field}>
-              {copy.types[type]}
-              <input
+            <Field key={type} label={copy.types[type]}>
+              <TextField
                 type="number"
                 min={0}
                 max={200}
                 value={draft[key]}
                 onChange={(e) => onChange({ [key]: Number(e.target.value) })}
               />
-            </label>
+            </Field>
           );
         })}
-        <label className={styles.field}>
-          {labels.timeLimit}
-          <input
+        <Field label={labels.timeLimit}>
+          <TextField
             type="number"
             min={1}
             max={600}
             value={draft.timeLimitMinutes ?? ""}
             onChange={(e) => onChange({ timeLimitMinutes: optionalInt(e.target.value) })}
           />
-        </label>
+        </Field>
       </div>
       {pool ? (
         <p className={`${chips.pool} ${isInsufficient ? chips.poolBad : ""}`}>

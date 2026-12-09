@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 
 import styles from "@/features/auth/auth-page.module.css";
+import { Checkbox, TextField } from "@/shared/ui";
 
 export type AuthCredentialsValues = {
   familyName: string;
@@ -57,7 +58,7 @@ export default function AuthCredentialsStep({
                 <label className={styles.fieldLabel} htmlFor="f-family-name">
                   {t.labelFamilyName}
                 </label>
-                <input
+                <TextField
                   id="f-family-name"
                   className={styles.fieldInput}
                   type="text"
@@ -77,7 +78,7 @@ export default function AuthCredentialsStep({
                 <label className={styles.fieldLabel} htmlFor="f-given-name">
                   {t.labelGivenName}
                 </label>
-                <input
+                <TextField
                   id="f-given-name"
                   className={styles.fieldInput}
                   type="text"
@@ -99,7 +100,7 @@ export default function AuthCredentialsStep({
             <label className={styles.fieldLabel} htmlFor="f-email">
               {t.labelAccount}
             </label>
-            <input
+            <TextField
               id="f-email"
               className={styles.fieldInput}
               type="email"
@@ -119,7 +120,7 @@ export default function AuthCredentialsStep({
             <label className={styles.fieldLabel} htmlFor="f-pw">
               {t.labelPassword}
             </label>
-            <input
+            <TextField
               id="f-pw"
               className={`${styles.fieldInput} ${!showPw ? styles.fieldInputMono : ""}`}
               type={showPw ? "text" : "password"}
@@ -137,16 +138,12 @@ export default function AuthCredentialsStep({
       </div>
 
       <div className={styles.meta}>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            className={styles.checkInput}
-            checked={values.remember}
-            onChange={(event) => onChangeValue("remember", event.target.checked)}
-          />
-          <span className={styles.checkBox} aria-hidden="true" />
-          <span>{isLogin ? t.remember : t.agree}</span>
-        </label>
+        <Checkbox
+          className={styles.check}
+          checked={values.remember}
+          onChange={(checked) => onChangeValue("remember", checked)}
+          label={isLogin ? t.remember : t.agree}
+        />
         {isLogin ? (
           <button
             type="button"

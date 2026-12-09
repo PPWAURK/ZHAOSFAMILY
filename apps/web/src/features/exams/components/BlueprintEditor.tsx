@@ -6,6 +6,7 @@ import type {
   KnowledgeMaterial,
 } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamBlueprintCopy } from "../constants/exam-blueprint-copy";
 import { describeExamError } from "../constants/exam-errors-copy";
@@ -86,16 +87,15 @@ export default function BlueprintEditor(props: BlueprintEditorProps) {
   return (
     <div className={planStyles.blueprint}>
       <div className={bp.toolbar}>
-        <label className={`${styles.field} ${planStyles.narrowField}`}>
-          {labels.breakMinutes}
-          <input
+        <Field label={labels.breakMinutes} className={planStyles.narrowField}>
+          <TextField
             type="number"
             min={0}
             max={MAX_BREAK_MINUTES}
             value={blueprint.breakMinutes}
             onChange={(e) => onChange({ ...blueprint, breakMinutes: toCount(e.target.value) })}
           />
-        </label>
+        </Field>
         <strong className={bp.summary}>
           {labels.summary(
             blueprint.sections.length,

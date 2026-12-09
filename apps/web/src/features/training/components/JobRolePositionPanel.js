@@ -16,6 +16,8 @@ import {
 } from "@/features/training/utils/trainingPositions";
 import { getJobRoleLabel, normalizeJobRoleValues } from "@/shared/constants/job-roles";
 
+import { Checkbox, Select } from "@/shared/ui";
+
 import styles from "./job-role-position-panel.module.css";
 
 const COPY = {
@@ -253,58 +255,55 @@ function RoleMappingCard({
         {!draft.exists ? <em>{t.unmapped}</em> : null}
       </div>
 
-      <label className={styles.fieldGroup}>
+      <div className={styles.fieldGroup}>
         <span>{t.position}</span>
         <small>{t.positionHint}</small>
-        <select
+        <Select
+          aria-label={t.position}
           value={draft.positionCode}
           disabled={isBusy}
-          onChange={(event) => onPatch(role, { positionCode: event.target.value })}
+          onChange={(positionCode) => onPatch(role, { positionCode })}
         >
           {positions.map((position) => (
             <option key={position.code} value={position.code}>
               {formatPositionOption(position, lang)}
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </div>
 
       <div className={styles.optionGrid}>
-        <label
+        <Checkbox
           className={`${styles.optionBox} ${
             draft.includeDescendants ? styles.optionBoxActive : ""
           }`}
-        >
-          <input
-            type="checkbox"
-            aria-label={t.descendants}
-            checked={draft.includeDescendants}
-            disabled={isBusy || draft.grantsAllPositions}
-            onChange={(event) => onPatch(role, { includeDescendants: event.target.checked })}
-          />
-          <span>
-            <strong>{t.descendants}</strong>
-            <small>{t.descendantsHint}</small>
-          </span>
-        </label>
+          aria-label={t.descendants}
+          checked={draft.includeDescendants}
+          disabled={isBusy || draft.grantsAllPositions}
+          onChange={(includeDescendants) => onPatch(role, { includeDescendants })}
+          label={
+            <span className={styles.optionText}>
+              <strong>{t.descendants}</strong>
+              <small>{t.descendantsHint}</small>
+            </span>
+          }
+        />
 
-        <label
+        <Checkbox
           className={`${styles.optionBox} ${
             draft.grantsAllPositions ? styles.optionBoxActive : ""
           }`}
-        >
-          <input
-            type="checkbox"
-            aria-label={isStoreManager ? t.grantsAllStoreManager : t.grantsAll}
-            checked={draft.grantsAllPositions}
-            disabled={isBusy}
-            onChange={(event) => onPatch(role, { grantsAllPositions: event.target.checked })}
-          />
-          <span>
-            <strong>{isStoreManager ? t.grantsAllStoreManager : t.grantsAll}</strong>
-            <small>{isStoreManager ? t.grantsAllStoreManagerHint : t.grantsAllHint}</small>
-          </span>
-        </label>
+          aria-label={isStoreManager ? t.grantsAllStoreManager : t.grantsAll}
+          checked={draft.grantsAllPositions}
+          disabled={isBusy}
+          onChange={(grantsAllPositions) => onPatch(role, { grantsAllPositions })}
+          label={
+            <span className={styles.optionText}>
+              <strong>{isStoreManager ? t.grantsAllStoreManager : t.grantsAll}</strong>
+              <small>{isStoreManager ? t.grantsAllStoreManagerHint : t.grantsAllHint}</small>
+            </span>
+          }
+        />
       </div>
 
       <footer className={styles.cardFooter}>

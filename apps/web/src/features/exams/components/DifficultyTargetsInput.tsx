@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ExamDifficultyCounts } from "@zhao/types";
 
+import { Field, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import type { ExamMaterialCopy } from "../constants/exam-material-copy";
 import styles from "../exams.module.css";
@@ -42,16 +43,15 @@ export default function DifficultyTargetsInput({
       <legend className={ui.targetsLegend}>{labels.title}</legend>
       <p className={styles.muted}>{labels.hint}</p>
       <div className={ui.targetsRow}>
-        <label className={`${styles.field} ${ui.narrow}`}>
-          {labels.total}
-          <input
+        <Field label={labels.total} className={ui.narrow}>
+          <TextField
             type="number"
             min={0}
             max={1000}
             value={total}
             onChange={(e) => setTotal(e.target.value)}
           />
-        </label>
+        </Field>
         <div className={ui.presets}>
           {DIFFICULTY_PROFILE_KEYS.map((key) => (
             <button
@@ -68,16 +68,15 @@ export default function DifficultyTargetsInput({
       </div>
       <div className={ui.targetsRow}>
         {EXAM_DIFFICULTIES.map((d) => (
-          <label key={d} className={`${styles.field} ${ui.narrow}`}>
-            {copy.difficulties[d]}
-            <input
+          <Field key={d} label={copy.difficulties[d]} className={ui.narrow}>
+            <TextField
               type="number"
               min={0}
               max={1000}
               value={value ? counts[d] : ""}
               onChange={(e) => onChange({ ...counts, [d]: toCount(e.target.value) })}
             />
-          </label>
+          </Field>
         ))}
         <span className={ui.sum}>{value ? labels.sum(sumCounts(value)) : labels.none}</span>
         <button

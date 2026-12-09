@@ -1,6 +1,7 @@
 import { authQueryKeys } from "./auth";
 import { abcGradeQueryKeys } from "./abcGrades";
 import { dashboardNewsQueryKeys } from "./dashboardNews";
+import { googleReviewsQueryKeys } from "./googleReviews";
 import { ordersQueryKeys } from "./orders";
 import { productsQueryKeys } from "./products";
 import { recipesQueryKeys } from "./recipes";
@@ -14,6 +15,7 @@ export {
   abcGradeQueryKeys,
   authQueryKeys,
   dashboardNewsQueryKeys,
+  googleReviewsQueryKeys,
   ordersQueryKeys,
   productsQueryKeys,
   recipesQueryKeys,

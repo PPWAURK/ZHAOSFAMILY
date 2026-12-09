@@ -10,6 +10,7 @@ import type {
   ExamQuestionType,
 } from "@zhao/types";
 
+import { Checkbox, Field, Radio, Select, TextArea, TextField } from "@/shared/ui";
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
 import shared from "../exams.module.css";
 import styles from "./QuestionEditorModal.module.css";
@@ -121,39 +122,34 @@ export default function QuestionEditorModal({
 
         <div className={styles.body}>
           <div className={styles.row3}>
-            <label className={styles.field}>
-              {labels.type}
-              <select
+            <Field label={labels.type}>
+              <Select
                 value={draft.type}
-                onChange={(e) => changeType(e.target.value as ExamQuestionType)}
+                onChange={(value) => changeType(value as ExamQuestionType)}
               >
                 {TYPES.map((t) => (
                   <option key={t} value={t}>
                     {copy.types[t]}
                   </option>
                 ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              {labels.difficulty}
-              <select
+              </Select>
+            </Field>
+            <Field label={labels.difficulty}>
+              <Select
                 value={draft.difficulty}
-                onChange={(e) => update({ difficulty: e.target.value as ExamQuestionDifficulty })}
+                onChange={(value) => update({ difficulty: value as ExamQuestionDifficulty })}
               >
                 {EXAM_DIFFICULTIES.map((d) => (
                   <option key={d} value={d}>
                     {copy.difficulties[d]}
                   </option>
                 ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              {labels.category}
-              <select
+              </Select>
+            </Field>
+            <Field label={labels.category}>
+              <Select
                 value={draft.categoryId ?? ""}
-                onChange={(e) =>
-                  update({ categoryId: e.target.value ? Number(e.target.value) : null })
-                }
+                onChange={(value) => update({ categoryId: value ? Number(value) : null })}
               >
                 <option value="">—</option>
                 {categories.map((c) => (
@@ -161,64 +157,62 @@ export default function QuestionEditorModal({
                     {c.nameZh} / {c.nameFr}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           </div>
-          <label className={styles.field}>
-            {labels.knowledgePoint}
-            <input
+          <Field label={labels.knowledgePoint}>
+            <TextField
               value={draft.knowledgePoint ?? ""}
               maxLength={KNOWLEDGE_POINT_MAX}
               onChange={(e) => update({ knowledgePoint: e.target.value })}
             />
-          </label>
+          </Field>
 
           <div className={styles.row2}>
-            <label className={styles.field}>
-              {labels.promptZh}
-              <textarea
+            <Field label={labels.promptZh}>
+              <TextArea
                 value={draft.promptZh}
                 maxLength={1000}
                 required
                 onChange={(e) => update({ promptZh: e.target.value })}
               />
-            </label>
-            <label className={styles.field}>
-              {labels.promptFr}
-              <textarea
+            </Field>
+            <Field label={labels.promptFr}>
+              <TextArea
                 value={draft.promptFr}
                 maxLength={1000}
                 required
                 onChange={(e) => update({ promptFr: e.target.value })}
               />
-            </label>
+            </Field>
           </div>
 
           <div className={styles.section}>
             {draft.options.map((option, index) => {
               const isCorrect = draft.correctKeys.includes(option.key);
+              const Control = draft.type === "multiple" ? Checkbox : Radio;
               return (
                 <div key={option.key} className={isCorrect ? styles.optionOn : styles.option}>
-                  <label className={styles.correct}>
-                    <input
-                      type={draft.type === "multiple" ? "checkbox" : "radio"}
-                      name="correct"
-                      checked={isCorrect}
-                      onChange={() => toggleCorrect(option.key)}
-                    />
-                    <span className={styles.key}>{optionKeyLabel(option.key)}</span>
-                    {labels.correct}
-                  </label>
-                  <input
-                    className={styles.optionInput}
+                  <Control
+                    className={styles.correct}
+                    name="correct"
+                    checked={isCorrect}
+                    onChange={() => toggleCorrect(option.key)}
+                    label={
+                      <>
+                        <span className={styles.key}>{optionKeyLabel(option.key)}</span>{" "}
+                        {labels.correct}
+                      </>
+                    }
+                  />
+                  <TextField
                     aria-label={`${option.key} ${labels.optionZh}`}
                     placeholder={labels.optionZh}
                     value={option.zh}
                     required
                     onChange={(e) => changeOption(index, { zh: e.target.value })}
                   />
-                  <input
-                    className={styles.optionInput}
+                  <TextField
                     aria-label={`${option.key} ${labels.optionFr}`}
                     placeholder={labels.optionFr}
                     value={option.fr}
@@ -247,20 +241,18 @@ export default function QuestionEditorModal({
           </div>
 
           <div className={styles.row2}>
-            <label className={styles.field}>
-              {labels.explanationZh}
-              <textarea
+            <Field label={labels.explanationZh}>
+              <TextArea
                 value={draft.explanationZh ?? ""}
                 onChange={(e) => update({ explanationZh: e.target.value })}
               />
-            </label>
-            <label className={styles.field}>
-              {labels.explanationFr}
-              <textarea
+            </Field>
+            <Field label={labels.explanationFr}>
+              <TextArea
                 value={draft.explanationFr ?? ""}
                 onChange={(e) => update({ explanationFr: e.target.value })}
               />
-            </label>
+            </Field>
           </div>
         </div>
 

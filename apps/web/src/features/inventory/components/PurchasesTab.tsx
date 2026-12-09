@@ -13,6 +13,7 @@ import {
 import type { PurchaseItem } from "@/features/inventory/types/bureau";
 import { toParisDate } from "@/features/inventory/utils/inventoryRecords";
 import colors from "@/features/inventory/inventory-colors.module.css";
+import { Field, Select } from "@/shared/ui";
 import styles from "@/features/inventory/inventory-tabs.module.css";
 
 type Props = {
@@ -54,17 +55,16 @@ export default function PurchasesTab({ copy, supplierId, year }: Props) {
       <p className={styles.hint}>{t.hint}</p>
       <PurchaseQuickAdd copy={copy} products={productOptions} onCreated={purchases.reload} />
       <div className={styles.toolbar}>
-        <label className={styles.field}>
-          <span>{t.history}</span>
-          <select value={productFilter} onChange={(e) => setProductFilter(e.target.value)}>
+        <Field label={t.history}>
+          <Select value={productFilter} onChange={setProductFilter}>
             <option value="">{t.allProducts}</option>
             {productOptions.map((p) => (
               <option key={p.id} value={p.id}>
                 {[p.nameCn, p.unit].filter(Boolean).join(" ")}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
         <span className={styles.status} role="status">
           {message}
         </span>

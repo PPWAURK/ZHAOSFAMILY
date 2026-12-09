@@ -1,6 +1,6 @@
 import type { ExamCategory } from "@zhao/types";
 
-import styles from "../exams.module.css";
+import { Field, Select } from "@/shared/ui";
 
 type CategorySelectProps = {
   label: string;
@@ -19,19 +19,15 @@ export default function CategorySelect({
   onChange,
 }: CategorySelectProps) {
   return (
-    <label className={styles.field}>
-      {label}
-      <select
-        value={value ?? ""}
-        onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
-      >
+    <Field label={label}>
+      <Select value={value ?? ""} onChange={(next) => onChange(next ? Number(next) : null)}>
         <option value="">{emptyLabel}</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>
             {c.nameZh} / {c.nameFr}
           </option>
         ))}
-      </select>
-    </label>
+      </Select>
+    </Field>
   );
 }

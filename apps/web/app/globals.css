@@ -62,7 +62,7 @@ h2,
 [class*="_sectionTitle__"],
 [class*="_pageTitle__"],
 [class*="_heroTitle__"] {
-  font-family: "KaiTi GB2312", "KaiTi", "Kaiti SC", "STKaiti", "楷体", serif !important;
+  font-family: "Poppins", "KaiTi GB2312", "KaiTi", "Kaiti SC", "STKaiti", "楷体", serif !important;
   /* Synthetic bold is too heavy for this font; a hairline stroke adds just a
      touch of weight. Raise/lower 0.4px to taste (0 = regular). */
   font-weight: 400 !important;

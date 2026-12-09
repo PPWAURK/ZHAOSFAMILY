@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { uploadProductImage } from "@/features/suppliers/services/suppliersApi";
+import { TextField } from "@/shared/ui";
 import styles from "@/features/suppliers/suppliers-page.module.css";
 
 const PRODUCT_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -175,8 +176,8 @@ export default function ProductEditRow({
             <div className={styles.productEditFields}>
               <label className={styles.productEditField}>
                 <span>{copy.colReference}</span>
-                <input
-                  className={`${styles.tableInput} ${styles.tableInputMono}`}
+                <TextField
+                  className={`${styles.tableInputMono}`}
                   value={draft.reference}
                   onChange={(e) => patch("reference", e.target.value)}
                   placeholder={copy.referencePlaceholder}
@@ -184,8 +185,7 @@ export default function ProductEditRow({
               </label>
               <label className={styles.productEditField}>
                 <span>{copy.colCategory}</span>
-                <input
-                  className={styles.tableInput}
+                <TextField
                   value={draft.category}
                   onChange={(e) => patch("category", e.target.value)}
                   placeholder={copy.categoryPlaceholder}
@@ -193,24 +193,18 @@ export default function ProductEditRow({
               </label>
               <label className={styles.productEditField}>
                 <span>{copy.colNameCn}</span>
-                <input
-                  className={styles.tableInput}
-                  value={draft.nameCn}
-                  onChange={(e) => patch("nameCn", e.target.value)}
-                />
+                <TextField value={draft.nameCn} onChange={(e) => patch("nameCn", e.target.value)} />
               </label>
               <label className={styles.productEditField}>
                 <span>{copy.colDesignationFr}</span>
-                <input
-                  className={styles.tableInput}
+                <TextField
                   value={draft.designationFr}
                   onChange={(e) => patch("designationFr", e.target.value)}
                 />
               </label>
               <label className={styles.productEditField}>
                 <span>{copy.colUnit}</span>
-                <input
-                  className={styles.tableInput}
+                <TextField
                   value={draft.unit}
                   onChange={(e) => patch("unit", e.target.value)}
                   placeholder={copy.unitPlaceholder}
@@ -218,11 +212,11 @@ export default function ProductEditRow({
               </label>
               <label className={styles.productEditField}>
                 <span>{copy.colPrice}</span>
-                <input
+                <TextField
                   type="number"
                   step="0.01"
                   min="0"
-                  className={`${styles.tableInput} ${styles.tableInputMono}`}
+                  className={`${styles.tableInputMono}`}
                   value={draft.price}
                   onChange={(e) => patch("price", e.target.value)}
                   placeholder={copy.pricePlaceholder}
@@ -230,8 +224,7 @@ export default function ProductEditRow({
               </label>
               <label className={styles.productEditField}>
                 <span>{copy.colSpecification}</span>
-                <input
-                  className={styles.tableInput}
+                <TextField
                   value={draft.specification}
                   onChange={(e) => patch("specification", e.target.value)}
                 />
@@ -240,12 +233,12 @@ export default function ProductEditRow({
                 <span>{copy.caseSizeLabel}</span>
                 <span className={styles.caseSizeField}>
                   <span aria-hidden="true">📦</span>
-                  <input
+                  <TextField
                     type="number"
                     min="1"
                     step="1"
                     inputMode="numeric"
-                    className={`${styles.tableInput} ${styles.tableInputMono} ${styles.caseSizeInput}`}
+                    className={`${styles.tableInputMono} ${styles.caseSizeInput}`}
                     value={draft.caseSize}
                     onChange={(e) => patch("caseSize", e.target.value)}
                     placeholder={copy.caseSizePlaceholder}

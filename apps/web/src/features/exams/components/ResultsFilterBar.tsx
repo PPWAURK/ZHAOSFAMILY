@@ -1,12 +1,17 @@
 import type { ExamResultQuery, ExamTemplate } from "@zhao/types";
 
 import type { RestaurantApiRecord } from "@/features/stores/types/store";
+import { DatePicker, Field, Select, TextField } from "@/shared/ui";
 
 import type { ExamBankCopy } from "../constants/exam-bank-copy";
+import type { ExamUiLanguage } from "../constants/exam-languages";
 import styles from "./FilterToolbar.module.css";
+
+const DATE_LOCALES: Record<ExamUiLanguage, string> = { zh: "zh-CN", en: "en-GB", fr: "fr-FR" };
 
 type Props = {
   copy: ExamBankCopy;
+  lang: ExamUiLanguage;
   query: ExamResultQuery;
   templates: readonly ExamTemplate[];
   restaurants: readonly RestaurantApiRecord[];
@@ -19,6 +24,7 @@ const PASSED_VALUES: Array<boolean | undefined> = [undefined, true, false];
 /** Results filters: pass/fail as chips, the rest as a compact field row. */
 export default function ResultsFilterBar({
   copy,
+  lang,
   query,
   templates,
   restaurants,
@@ -26,6 +32,11 @@ export default function ResultsFilterBar({
   onFilter,
 }: Props) {
   const labels = copy.results;
+  const pickerText = {
+    locale: DATE_LOCALES[lang],
+    todayLabel: labels.filters.today,
+    clearLabel: labels.filters.clear,
+  };
   const passedLabel = (value: boolean | undefined) =>
     value === undefined ? labels.passedOptions.all : labels.passedOptions[String(value) as "true"];
 
@@ -46,13 +57,10 @@ export default function ResultsFilterBar({
         ))}
       </div>
       <div className={styles.fields}>
-        <label className={styles.field}>
-          {labels.filters.template}
-          <select
+        <Field label={labels.filters.template}>
+          <Select
             value={query.templateId ?? ""}
-            onChange={(e) =>
-              onFilter({ templateId: e.target.value ? Number(e.target.value) : undefined })
-            }
+            onChange={(value) => onFilter({ templateId: value ? Number(value) : undefined })}
           >
             <option value="">{labels.passedOptions.all}</option>
             {templates.map((t) => (
@@ -60,15 +68,12 @@ export default function ResultsFilterBar({
                 {templateTitle(t)}
               </option>
             ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.filters.restaurant}
-          <select
+          </Select>
+        </Field>
+        <Field label={labels.filters.restaurant}>
+          <Select
             value={query.restaurantId ?? ""}
-            onChange={(e) =>
-              onFilter({ restaurantId: e.target.value ? Number(e.target.value) : undefined })
-            }
+            onChange={(value) => onFilter({ restaurantId: value ? Number(value) : undefined })}
           >
             <option value="">{labels.passedOptions.all}</option>
             {restaurants.map((r) => (
@@ -76,35 +81,30 @@ export default function ResultsFilterBar({
                 {r.name}
               </option>
             ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          {labels.filters.from}
-          <input
-            type="date"
+          </Select>
+        </Field>
+        <Field label={labels.filters.from}>
+          <DatePicker
+            {...pickerText}
             value={query.from ?? ""}
-            onChange={(e) => onFilter({ from: e.target.value || undefined })}
+            onChange={(value) => onFilter({ from: value || undefined })}
           />
-        </label>
-        <label className={styles.field}>
-          {labels.filters.to}
-          <input
-            type="date"
+        </Field>
+        <Field label={labels.filters.to}>
+          <DatePicker
+            {...pickerText}
             value={query.to?.slice(0, 10) ?? ""}
-            onChange={(e) =>
-              onFilter({ to: e.target.value ? `${e.target.value}T23:59:59.999Z` : undefined })
-            }
+            onChange={(value) => onFilter({ to: value ? `${value}T23:59:59.999Z` : undefined })}
           />
-        </label>
-        <label className={`${styles.field} ${styles.search}`}>
-          {labels.filters.search}
-          <input
+        </Field>
+        <Field label={labels.filters.search} className={styles.search}>
+          <TextField
             type="search"
             defaultValue={query.q ?? ""}
             maxLength={100}
             onBlur={(e) => onFilter({ q: e.target.value.trim() || undefined })}
           />
-        </label>
+        </Field>
       </div>
     </div>
   );

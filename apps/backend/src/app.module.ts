@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AbcScoresModule } from './abc-scores/abc-scores.module';
+import { GoogleReviewsModule } from './google-reviews/google-reviews.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { CaseSharesModule } from './case-shares/case-shares.module';
@@ -44,6 +45,7 @@ import { WaitingQueueModule } from './waiting-queue/waiting-queue.module';
     AuthModule,
     AnalyticsModule,
     AbcScoresModule,
+    GoogleReviewsModule,
     CaseSharesModule,
     DashboardNewsModule,
     ExamBankModule,

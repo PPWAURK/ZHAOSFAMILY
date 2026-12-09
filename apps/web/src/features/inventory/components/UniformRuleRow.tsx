@@ -3,6 +3,7 @@
 import type { UniformCopy } from "@/features/inventory/constants/uniform-copy";
 import type { UniformProduct, UniformRuleItem } from "@/features/inventory/types/uniforms";
 import type { RulesDraft } from "@/features/inventory/utils/uniformForm";
+import { Select, TextField } from "@/shared/ui";
 import styles from "@/features/inventory/uniforms.module.css";
 import tabStyles from "@/features/inventory/inventory-tabs.module.css";
 
@@ -35,7 +36,7 @@ export default function UniformRuleRow(props: Props) {
         </span>
       </th>
       <td>
-        <input
+        <TextField
           className={styles.numberInput}
           inputMode="numeric"
           aria-label={`${item.nameZh} ${copy.perPerson}`}
@@ -62,12 +63,12 @@ export default function UniformRuleRow(props: Props) {
               {productLabel(product)} · {product.unitPriceHt.toFixed(2)} € ×
             </button>
           ))}
-          <select
+          <Select
             className={styles.addProduct}
             aria-label={`${item.nameZh} ${copy.products}`}
             value=""
-            onChange={(e) =>
-              onChange({ ...draft, productIds: [...draft.productIds, e.target.value] })
+            onChange={(productId) =>
+              onChange({ ...draft, productIds: [...draft.productIds, productId] })
             }
           >
             <option value="" disabled>
@@ -78,7 +79,7 @@ export default function UniformRuleRow(props: Props) {
                 {productLabel(product)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         {hasNoPrice ? (
           <p className={styles.warning}>

@@ -30,6 +30,7 @@ import {
 import { useConfirm } from "@/shared/components/confirm/ConfirmProvider";
 import { useToast } from "@/shared/components/toast/ToastProvider";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Switch, TextField } from "@/shared/ui";
 import styles from "@/features/stores/stores-page.module.css";
 
 const STORE_INVITATION_POSITION_ROOT_CODES = new Set(["FRONT_OF_HOUSE", "KITCHEN"]);
@@ -219,7 +220,7 @@ function RoleSwitchList({ disabled, options, requireSelection = false, value, on
         const isActive = selectedValues.includes(option.value);
 
         return (
-          <label className={styles.roleSwitchRow} key={option.value}>
+          <div className={styles.roleSwitchRow} key={option.value}>
             <span
               className={`${styles.roleSwitchLabel} ${
                 isActive ? styles.roleSwitchLabelActive : ""
@@ -227,18 +228,13 @@ function RoleSwitchList({ disabled, options, requireSelection = false, value, on
             >
               {option.label}
             </span>
-            <span className={styles.switch}>
-              <input
-                type="checkbox"
-                aria-label={option.label}
-                checked={isActive}
-                disabled={disabled || (requireSelection && isActive && selectedValues.length === 1)}
-                onChange={() => onChange(toggleJobRoleValue(value, option.value, optionValues))}
-              />
-              <span className={styles.switchTrack} aria-hidden="true" />
-              <span className={styles.switchThumb} aria-hidden="true" />
-            </span>
-          </label>
+            <Switch
+              aria-label={option.label}
+              checked={isActive}
+              disabled={disabled || (requireSelection && isActive && selectedValues.length === 1)}
+              onChange={() => onChange(toggleJobRoleValue(value, option.value, optionValues))}
+            />
+          </div>
         );
       })}
     </div>
@@ -839,7 +835,7 @@ export default function StoreApprovalPage() {
                 >
                   <label className={styles.formField}>
                     <span>{page.inviteEmailLabel}</span>
-                    <input
+                    <TextField
                       type="email"
                       autoComplete="email"
                       placeholder={page.inviteEmailPlaceholder}
@@ -907,7 +903,7 @@ export default function StoreApprovalPage() {
                   <span className={styles.sectionTitle}>{page.team}</span>
                   <span className={styles.sectionCount}>{filteredTeamUsers.length}</span>
                 </div>
-                <input
+                <TextField
                   type="search"
                   className={styles.teamSearch}
                   placeholder={page.searchPlaceholder}

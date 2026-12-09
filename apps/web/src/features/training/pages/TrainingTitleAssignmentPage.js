@@ -11,6 +11,7 @@ import {
   revokeTrainingTitle,
 } from "@/features/training/services/trainingMediaApi";
 import { useAuth } from "@/features/auth/context/AuthContext";
+import { Select, TextField } from "@/shared/ui";
 import { useToast } from "@/shared/components/toast/ToastProvider";
 
 const MANAGE_TITLE_PERMISSION = "training.title.manage";
@@ -456,38 +457,39 @@ export default function TrainingTitleAssignmentPage() {
                   </div>
                   <label className={styles.titleAssignmentField}>
                     <span>{t.page.createNameZh}</span>
-                    <input
+                    <TextField
                       value={titleForm.nameZh}
                       onChange={(event) => updateTitleForm("nameZh", event.target.value)}
                     />
                   </label>
                   <label className={styles.titleAssignmentField}>
                     <span>{t.page.createNameEn}</span>
-                    <input
+                    <TextField
                       value={titleForm.nameEn}
                       onChange={(event) => updateTitleForm("nameEn", event.target.value)}
                     />
                   </label>
                   <label className={styles.titleAssignmentField}>
                     <span>{t.page.createNameFr}</span>
-                    <input
+                    <TextField
                       value={titleForm.nameFr}
                       onChange={(event) => updateTitleForm("nameFr", event.target.value)}
                     />
                   </label>
-                  <label className={styles.titleAssignmentField}>
+                  <div className={styles.titleAssignmentField}>
                     <span>{t.page.createFrameStyle}</span>
-                    <select
+                    <Select
+                      aria-label={t.page.createFrameStyle}
                       value={titleForm.frameStyle}
-                      onChange={(event) => updateTitleForm("frameStyle", event.target.value)}
+                      onChange={(frameStyle) => updateTitleForm("frameStyle", frameStyle)}
                     >
                       {TITLE_FRAME_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label[lang]}
                         </option>
                       ))}
-                    </select>
-                  </label>
+                    </Select>
+                  </div>
                   <div className={styles.titleFramePreview}>
                     <span>{t.page.framePreview}</span>
                     <strong className={getTitleFrameClass(styles, titleForm.frameStyle)}>
@@ -509,11 +511,12 @@ export default function TrainingTitleAssignmentPage() {
                 ) : null}
 
                 <div className={styles.titleAssignmentToolbar}>
-                  <label className={styles.titleAssignmentField}>
+                  <div className={styles.titleAssignmentField}>
                     <span>{t.page.selectedTitle}</span>
-                    <select
+                    <Select
+                      aria-label={t.page.selectedTitle}
                       value={selectedTitleCode}
-                      onChange={(event) => setSelectedTitleCode(event.target.value)}
+                      onChange={setSelectedTitleCode}
                       disabled={titles.length === 0}
                     >
                       {titles.map((title) => (
@@ -521,8 +524,8 @@ export default function TrainingTitleAssignmentPage() {
                           {getTitleName(title, lang)} · {title.unlockPositionCode}
                         </option>
                       ))}
-                    </select>
-                  </label>
+                    </Select>
+                  </div>
                   {selectedTitle ? (
                     <div className={styles.titleSelectedPreview}>
                       <span className={getTitleFrameClass(styles, selectedTitle.frameStyle)}>
@@ -533,7 +536,7 @@ export default function TrainingTitleAssignmentPage() {
                   ) : null}
                   <label className={styles.titleAssignmentField}>
                     <span>{t.page.searchLabel}</span>
-                    <input
+                    <TextField
                       type="search"
                       value={searchQuery}
                       placeholder={t.page.searchPlaceholder}

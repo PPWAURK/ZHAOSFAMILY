@@ -11,7 +11,7 @@
   --paper: #ffffff;
   --green: #0b7a3f;
   --green-soft: rgba(11, 122, 63, 0.08);
-  --serif: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
+  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
   --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   min-height: 100vh;

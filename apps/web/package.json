@@ -17,6 +17,7 @@
     "@zhao/types": "workspace:*",
     "@zhao/utils": "workspace:*",
     "axios": "^1.16.1",
+    "echarts": "^6.1.0",
     "motion": "^12.38.0",
     "next": "^15.5.0",
     "react": "^19.2.0",

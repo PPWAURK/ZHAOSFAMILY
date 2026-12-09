@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
 import styles from "@/features/auth/auth-action-page.module.css";
+import { TextField } from "@/shared/ui";
 
 function AcceptInvitationForm() {
   const router = useRouter();
@@ -66,7 +67,7 @@ function AcceptInvitationForm() {
         <form className={styles.form} onSubmit={handleSubmit}>
           <label className={styles.field}>
             <span>姓 / Nom de famille</span>
-            <input
+            <TextField
               className={styles.input}
               type="text"
               value={familyName}
@@ -77,7 +78,7 @@ function AcceptInvitationForm() {
 
           <label className={styles.field}>
             <span>名 / Prenom</span>
-            <input
+            <TextField
               className={styles.input}
               type="text"
               value={givenName}
@@ -88,7 +89,7 @@ function AcceptInvitationForm() {
 
           <label className={styles.field}>
             <span>密码 / Mot de passe (8+ caractères)</span>
-            <input
+            <TextField
               className={styles.input}
               type="password"
               value={password}

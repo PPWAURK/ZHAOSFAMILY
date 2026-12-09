@@ -17,6 +17,7 @@ import {
 import { PROFILE_COPY } from "@/features/profile/constants/profile-copy";
 import CertificationWall from "@/features/profile/components/CertificationWall";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { Select, TextField } from "@/shared/ui";
 import styles from "@/features/profile/profile-page.module.css";
 
 const TITLE_FRAME_CLASS_BY_STYLE = {
@@ -514,7 +515,7 @@ export default function ProfilePage() {
                 <div className={styles.fieldItem}>
                   <dt>{t.fieldPhone}</dt>
                   <dd>
-                    <input
+                    <TextField
                       type="tel"
                       className={styles.input}
                       value={draft.phone}
@@ -526,7 +527,7 @@ export default function ProfilePage() {
                 <div className={styles.fieldItem}>
                   <dt>{t.fieldAddress}</dt>
                   <dd>
-                    <input
+                    <TextField
                       type="text"
                       className={styles.input}
                       value={draft.address}
@@ -584,17 +585,18 @@ export default function ProfilePage() {
             <div className={styles.fieldItem}>
               <dt>{t.fieldLang}</dt>
               <dd>
-                <select
+                <Select
                   className={styles.select}
                   value={lang}
-                  onChange={(e) => setLang(e.target.value)}
+                  onChange={setLang}
+                  aria-label={t.fieldLang}
                 >
                   {DASHBOARD_LANGUAGES.map((opt) => (
                     <option key={opt.value} value={opt.value}>
                       {t.langOption[opt.value]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </dd>
             </div>
           </dl>
@@ -628,7 +630,7 @@ export default function ProfilePage() {
                 <div className={styles.fieldItem}>
                   <dt>{t.fieldCurrentPassword}</dt>
                   <dd>
-                    <input
+                    <TextField
                       type="password"
                       autoComplete="current-password"
                       className={styles.input}
@@ -640,7 +642,7 @@ export default function ProfilePage() {
                 <div className={styles.fieldItem}>
                   <dt>{t.fieldNewPassword}</dt>
                   <dd>
-                    <input
+                    <TextField
                       type="password"
                       autoComplete="new-password"
                       className={styles.input}
@@ -652,7 +654,7 @@ export default function ProfilePage() {
                 <div className={styles.fieldItem}>
                   <dt>{t.fieldConfirmPassword}</dt>
                   <dd>
-                    <input
+                    <TextField
                       type="password"
                       autoComplete="new-password"
                       className={styles.input}
@@ -758,7 +760,7 @@ export default function ProfilePage() {
             <p className={styles.sectionHint}>{t.deleteWarning}</p>
             <label className={styles.deletePasswordLabel}>
               {t.fieldDeletePassword}
-              <input
+              <TextField
                 autoFocus
                 type="password"
                 autoComplete="current-password"

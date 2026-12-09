@@ -7,6 +7,7 @@ import BrandPanel from "@/features/auth/components/BrandPanel";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { useLiaoSwing } from "@/features/auth/hooks/useLiaoSwing";
 import styles from "@/features/auth/auth-page.module.css";
+import { TextField } from "@/shared/ui";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -104,7 +105,7 @@ function ResetPasswordForm() {
             <div className={styles.field}>
               <span className={styles.fieldLabel}>NEW PASSWORD · 新密码</span>
               <div className={styles.fieldRow}>
-                <input
+                <TextField
                   className={`${styles.fieldInput} ${styles.fieldInputMono}`}
                   type={showPassword ? "text" : "password"}
                   value={password}
@@ -127,7 +128,7 @@ function ResetPasswordForm() {
 
             <div className={styles.field}>
               <span className={styles.fieldLabel}>CONFIRM PASSWORD · 确认密码</span>
-              <input
+              <TextField
                 className={`${styles.fieldInput} ${styles.fieldInputMono}`}
                 type={showPassword ? "text" : "password"}
                 value={confirmPassword}

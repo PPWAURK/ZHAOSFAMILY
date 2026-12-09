@@ -150,29 +150,6 @@
   flex-direction: column;
   gap: 14px;
 }
-.listToolbar input,
-.field input,
-.ingredientRow input,
-.steps textarea {
-  background: #fff;
-  border: 1px solid rgba(10, 10, 10, 0.2);
-  border-radius: 0;
-  color: var(--ink);
-  font:
-    15px/1.35 "Noto Serif",
-    "Noto Serif SC",
-    serif;
-  min-height: 40px;
-  outline: none;
-  padding: 8px 10px;
-  width: 100%;
-}
-.listToolbar input:focus,
-.field input:focus,
-.ingredientRow input:focus,
-.steps textarea:focus {
-  border-color: var(--red);
-}
 .statusFilters {
   gap: 12px;
 }
@@ -289,7 +266,6 @@
   gap: 16px;
   grid-template-columns: 1.4fr 1fr 0.65fr 1.1fr;
 }
-.field span,
 .images span {
   display: block;
   font:
@@ -382,10 +358,6 @@
     10px/1.5 "JetBrains Mono",
     monospace;
   padding-top: 10px;
-}
-.steps textarea {
-  min-height: 70px;
-  resize: vertical;
 }
 .images {
   border-top: 1px solid rgba(10, 10, 10, 0.15);

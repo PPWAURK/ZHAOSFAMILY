@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CreateGenerationJobInput, GenerationEstimate, KnowledgeMaterial } from "@zhao/types";
 
+import { Checkbox, Field, TextField } from "@/shared/ui";
 import CoveragePanel from "../components/CoveragePanel";
 import ExamBankLayout from "../components/ExamBankLayout";
 import ui from "../components/GenerationUi.module.css";
@@ -80,13 +81,27 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
         {ready.map((material) => {
           const isOn = selected.includes(material.id);
           return (
-            <label key={material.id} className={`${ui.pick} ${isOn ? ui.pickOn : ""}`}>
-              <input type="checkbox" checked={isOn} onChange={() => toggle(material.id)} />
-              <span className={ui.pickTitle} title={material.title}>
-                {material.title}
-              </span>
+            <div
+              key={material.id}
+              className={`${ui.pick} ${isOn ? ui.pickOn : ""}`}
+              onClick={(event) => {
+                // The whole card toggles; the checkbox's own label handles itself.
+                if ((event.target as HTMLElement).closest("label")) return;
+                toggle(material.id);
+              }}
+            >
+              <Checkbox
+                className={ui.pickCheck}
+                checked={isOn}
+                onChange={() => toggle(material.id)}
+                label={
+                  <span className={ui.pickTitle} title={material.title}>
+                    {material.title}
+                  </span>
+                }
+              />
               <span className={ui.pickMeta}>{material.chunkCount}</span>
-            </label>
+            </div>
           );
         })}
       </div>
@@ -95,9 +110,8 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
         {copy.generation.mix}
       </div>
       <div className={ui.settings}>
-        <label className={styles.field}>
-          {copy.generation.count}
-          <input
+        <Field label={copy.generation.count}>
+          <TextField
             type="number"
             min={1}
             value={count}
@@ -106,13 +120,12 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
               setCount(Number(e.target.value));
             }}
           />
-        </label>
+        </Field>
         <div>
           <div className={ui.mixInputs}>
             {(["single", "multiple", "boolean"] as const).map((type) => (
-              <label key={type} className={styles.field}>
-                {copy.types[type]} %
-                <input
+              <Field key={type} label={`${copy.types[type]} %`}>
+                <TextField
                   type="number"
                   min={0}
                   max={100}
@@ -122,7 +135,7 @@ function GenerationForm({ copy, lang, materials, onCreated }: FormProps) {
                     setMix({ ...mix, [type]: Number(e.target.value) });
                   }}
                 />
-              </label>
+              </Field>
             ))}
           </div>
           <div className={ui.mixBar} aria-hidden="true">

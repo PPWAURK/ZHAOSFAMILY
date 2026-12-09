@@ -135,12 +135,6 @@
   background: var(--ink-05);
 }
 
-.resultRow input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--red);
-}
-
 .resultSelected {
   background: var(--red-soft);
 }

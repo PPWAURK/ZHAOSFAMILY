@@ -6,6 +6,7 @@ import {
   getTrainingPositionLabel,
   getTrainingPositionSecondaryLabel,
 } from "@/features/training/utils/trainingPositions";
+import { TextField } from "@/shared/ui";
 import styles from "./training-upload.module.css";
 
 export type TrainingUploadPosition = {
@@ -61,7 +62,7 @@ export default function TrainingUploadPositionPicker({
         <span>适用岗位（可多选）</span>
         <strong>{selectedCodes.length > 0 ? `已选 ${selectedCodes.length} 个` : "尚未选择"}</strong>
       </div>
-      <input
+      <TextField
         type="search"
         value={query}
         disabled={isDisabled}

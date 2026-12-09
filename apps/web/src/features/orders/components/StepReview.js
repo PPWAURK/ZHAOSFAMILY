@@ -11,6 +11,7 @@ import {
   getOrderProductUnit,
   getOrderProductVariants,
 } from "@/features/orders/services/orderCatalogApi";
+import { DatePicker } from "@/shared/ui";
 import styles from "@/features/orders/new-order-page.module.css";
 
 function formatMoney(amount, symbol) {
@@ -90,11 +91,14 @@ export default function StepReview({
         <div className={styles.reviewRow}>
           <dt>{copy.reviewDeliveryDateLabel}</dt>
           <dd>
-            <input
-              type="date"
+            <DatePicker
               className={styles.reviewDateInput}
+              locale={copy.datePickerLocale}
+              todayLabel={copy.datePickerToday}
+              clearLabel={copy.datePickerClear}
+              aria-label={copy.reviewDeliveryDateLabel}
               value={deliveryDate}
-              onChange={(event) => onChangeDeliveryDate(event.target.value)}
+              onChange={onChangeDeliveryDate}
             />
           </dd>
         </div>

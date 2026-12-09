@@ -11,6 +11,7 @@ import {
   updateRecruitmentRequest,
 } from "@/features/recruitment-requests/services/recruitmentRequestsApi";
 import { useToast } from "@/shared/components/toast/ToastProvider";
+import { Select, TextArea } from "@/shared/ui";
 import styles from "@/features/recruitment-requests/recruitment-requests-page.module.css";
 
 function formatDate(value) {
@@ -175,20 +176,16 @@ export default function HeadquartersDesk({ lang }) {
       <p className={styles.lede}>{t.lede}</p>
 
       <div className={styles.filters}>
-        <label className={styles.filterField}>
+        <div className={styles.filterField}>
           <span className={styles.filterLabel}>{t.filters.status}</span>
-          <select
-            className={styles.filterSelect}
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-          >
+          <Select value={statusFilter} onChange={setStatusFilter} aria-label={t.filters.status}>
             {RECRUITMENT_REQUEST_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {status === "all" ? t.filters.all : t.statuses[status]}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </div>
 
         <button type="button" className={styles.btn} onClick={() => setStatusFilter("all")}>
           {t.filters.reset}
@@ -246,10 +243,10 @@ export default function HeadquartersDesk({ lang }) {
                   {request.headcount} {t.peopleUnit}
                 </div>
                 <div>
-                  <select
-                    className={styles.rowSelect}
+                  <Select
                     value={draft.status}
-                    onChange={(event) => patchDraft(request.id, "status", event.target.value)}
+                    onChange={(value) => patchDraft(request.id, "status", value)}
+                    aria-label={t.filters.status}
                   >
                     {RECRUITMENT_REQUEST_STATUSES.filter((status) => status !== "all").map(
                       (status) => (
@@ -258,7 +255,7 @@ export default function HeadquartersDesk({ lang }) {
                         </option>
                       ),
                     )}
-                  </select>
+                  </Select>
                 </div>
                 <div className={styles.rowNotes}>
                   {request.notes ? <p>{request.notes}</p> : null}
@@ -267,7 +264,7 @@ export default function HeadquartersDesk({ lang }) {
                       {t.handledByLabel}: {request.handledBy.name}
                     </small>
                   ) : null}
-                  <textarea
+                  <TextArea
                     placeholder={t.handledNotesPlaceholder}
                     value={draft.handledNotes}
                     onChange={(event) => patchDraft(request.id, "handledNotes", event.target.value)}

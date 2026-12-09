@@ -10,6 +10,7 @@ import {
   fetchRecruitmentRequests,
 } from "@/features/recruitment-requests/services/recruitmentRequestsApi";
 import { useToast } from "@/shared/components/toast/ToastProvider";
+import { Checkbox, Select, TextArea, TextField } from "@/shared/ui";
 import styles from "@/features/recruitment-requests/recruitment-requests-page.module.css";
 
 function formatDate(value) {
@@ -200,40 +201,39 @@ export default function StoreRequestPanel({ lang }) {
         <p className={styles.formTitle}>{send.formTitle}</p>
 
         <div className={styles.formGrid}>
-          <label className={styles.filterField}>
+          <div className={styles.filterField}>
             <span className={styles.filterLabel}>{send.positionLabel}</span>
-            <select
-              className={styles.filterSelect}
+            <Select
               value={form.position}
-              onChange={(event) => patchForm("position", event.target.value)}
+              onChange={(value) => patchForm("position", value)}
+              aria-label={send.positionLabel}
             >
-              {RECRUITMENT_POSITIONS.map((position) => (
-                <option key={position} value={position}>
-                  {t.positions[position]}
+              {RECRUITMENT_POSITIONS.map((item) => (
+                <option key={item} value={item}>
+                  {t.positions[item]}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </div>
 
-          <label className={styles.filterField}>
+          <div className={styles.filterField}>
             <span className={styles.filterLabel}>{send.contractLabel}</span>
-            <select
-              className={styles.filterSelect}
+            <Select
               value={form.contractType}
-              onChange={(event) => patchForm("contractType", event.target.value)}
+              onChange={(value) => patchForm("contractType", value)}
+              aria-label={send.contractLabel}
             >
-              {RECRUITMENT_CONTRACT_TYPES.map((contractType) => (
-                <option key={contractType} value={contractType}>
-                  {t.contracts[contractType]}
+              {RECRUITMENT_CONTRACT_TYPES.map((item) => (
+                <option key={item} value={item}>
+                  {t.contracts[item]}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </div>
 
           <label className={styles.filterField}>
             <span className={styles.filterLabel}>{send.headcountLabel}</span>
-            <input
-              className={styles.formInput}
+            <TextField
               type="number"
               min="1"
               step="1"
@@ -246,8 +246,8 @@ export default function StoreRequestPanel({ lang }) {
 
         <label className={styles.filterField}>
           <span className={styles.filterLabel}>{send.notesLabel}</span>
-          <textarea
-            className={`${styles.formInput} ${styles.formNotes}`}
+          <TextArea
+            className={styles.formNotes}
             placeholder={send.notesPlaceholder}
             value={form.notes}
             onChange={(event) => patchForm("notes", event.target.value)}
@@ -280,16 +280,13 @@ export default function StoreRequestPanel({ lang }) {
       {!isLoading && !loadError && sortedRequests.length > 0 ? (
         <>
           <div className={styles.sendToolbar}>
-            <label className={styles.sendCardCheck}>
-              <input
-                ref={selectAllRef}
-                type="checkbox"
-                className={styles.sendCheckbox}
-                aria-label={send.selectAll}
-                checked={selectedIds.length > 0 && selectedIds.length === sortedRequests.length}
-                onChange={toggleSelectAll}
-              />
-            </label>
+            <Checkbox
+              ref={selectAllRef}
+              className={styles.sendCardCheck}
+              aria-label={send.selectAll}
+              checked={selectedIds.length > 0 && selectedIds.length === sortedRequests.length}
+              onChange={toggleSelectAll}
+            />
 
             {selectedIds.length > 0 ? (
               <span className={styles.sendToolbarCount}>
@@ -330,15 +327,12 @@ export default function StoreRequestPanel({ lang }) {
                   key={request.id}
                   className={`${styles.sendCard} ${isSelected ? styles.sendCardSelected : ""}`}
                 >
-                  <label className={styles.sendCardCheck}>
-                    <input
-                      type="checkbox"
-                      className={styles.sendCheckbox}
-                      aria-label={`${t.positions[request.position]} · ${t.contracts[request.contractType]}`}
-                      checked={isSelected}
-                      onChange={() => toggleSelect(request.id)}
-                    />
-                  </label>
+                  <Checkbox
+                    className={styles.sendCardCheck}
+                    aria-label={`${t.positions[request.position]} · ${t.contracts[request.contractType]}`}
+                    checked={isSelected}
+                    onChange={() => toggleSelect(request.id)}
+                  />
 
                   <div className={styles.sendCardBody}>
                     <span className={styles.sendCardTitle}>

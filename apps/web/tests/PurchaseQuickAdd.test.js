@@ -1,4 +1,5 @@
 import React from "react";
+import { Select } from "@/shared/ui";
 import ReactTestRenderer from "react-test-renderer";
 
 import PurchaseQuickAdd from "@/features/inventory/components/PurchaseQuickAdd";
@@ -23,15 +24,19 @@ function renderForm() {
   return renderer;
 }
 
+// Fields render as <Field>: a <label> next to either a native input or the shared Select.
 function field(renderer, label) {
-  const wrapper = renderer.root
+  const labelNode = renderer.root
     .findAllByType("label")
-    .find((node) => node.findByType("span").children.join("") === label);
-  return wrapper.find((node) => node.type === "input" || node.type === "select");
+    .find((node) => node.children.join("") === label);
+  const wrapper = labelNode.parent;
+  const inputs = wrapper.findAllByType("input");
+  return inputs.length > 0 ? inputs[0] : wrapper.findByType(Select);
 }
 
 function type(renderer, label, value) {
-  act(() => field(renderer, label).props.onChange({ target: { value } }));
+  const control = field(renderer, label);
+  act(() => control.props.onChange(control.type === Select ? value : { target: { value } }));
 }
 
 function valueOf(renderer, label) {

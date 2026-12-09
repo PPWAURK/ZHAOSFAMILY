@@ -8,6 +8,7 @@ import {
   fetchTrainingMyBadges,
   updateTrainingBadgeRequirements,
 } from "@/features/training/services/trainingMediaApi";
+import { Checkbox, Select } from "@/shared/ui";
 import TrainingLayout from "@/features/training/components/TrainingLayout";
 import { TRAINING_COPY } from "@/features/training/constants/training-copy";
 import badgeStyles from "@/features/training/components/badges/training-badges.module.css";
@@ -397,19 +398,20 @@ export default function TrainingCertificationsPage() {
 
                 <div className={badgeStyles.bindingGrid}>
                   <div className={badgeStyles.bindingBadgeColumn}>
-                    <label className={badgeStyles.bindingField}>
+                    <div className={badgeStyles.bindingField}>
                       <span>目标徽章</span>
-                      <select
+                      <Select
+                        aria-label="目标徽章"
                         value={selectedBadgeCode}
-                        onChange={(e) => setSelectedBadgeCode(e.target.value)}
+                        onChange={setSelectedBadgeCode}
                       >
                         {adminBadges.map((b) => (
                           <option key={b.code} value={b.code}>
                             {b.name.zh}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </div>
 
                     {selectedBadge ? (
                       <div className={badgeStyles.bindingBadgePreview}>
@@ -441,25 +443,23 @@ export default function TrainingCertificationsPage() {
                         const checked = draftMaterialIds.includes(mid);
 
                         return (
-                          <label
+                          <Checkbox
                             key={mid}
                             className={`${badgeStyles.bindingMaterialItem} ${
                               checked ? badgeStyles.bindingMaterialItemActive : ""
                             }`}
-                          >
-                            <input
-                              type="checkbox"
-                              aria-label={getMaterialTitle(material)}
-                              checked={checked}
-                              onChange={() => toggleMaterial(mid)}
-                            />
-                            <span>
-                              <strong>{getMaterialTitle(material)}</strong>
-                              <small>
-                                #{mid} · {material.positionId ?? "-"} · {material.type ?? "-"}
-                              </small>
-                            </span>
-                          </label>
+                            aria-label={getMaterialTitle(material)}
+                            checked={checked}
+                            onChange={() => toggleMaterial(mid)}
+                            label={
+                              <span className={badgeStyles.bindingMaterialText}>
+                                <strong>{getMaterialTitle(material)}</strong>
+                                <small>
+                                  #{mid} · {material.positionId ?? "-"} · {material.type ?? "-"}
+                                </small>
+                              </span>
+                            }
+                          />
                         );
                       })}
                     </div>

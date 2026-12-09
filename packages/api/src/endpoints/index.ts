@@ -1,6 +1,7 @@
 export * from "./abc-scores";
 export * from "./auth";
 export * from "./case-shares";
+export * from "./google-reviews";
 export * from "./notifications";
 export * from "./products";
 export * from "./recruitment";

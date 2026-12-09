@@ -13,6 +13,7 @@ import {
 } from "@/features/training/services/trainingQuizApi";
 import AiConfigPanel from "@/features/training/components/AiConfigPanel";
 import { useConfirm } from "@/shared/components/confirm/ConfirmProvider";
+import { Checkbox, Radio, TextArea, TextField } from "@/shared/ui";
 import styles from "@/features/training/components/quiz-manager.module.css";
 
 const OPTION_LETTERS = "ABCDEFGH";
@@ -369,7 +370,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
               <div className={styles.settingsGrid}>
                 <label className={styles.field}>
                   及格分(%)
-                  <input
+                  <TextField
                     type="number"
                     min={1}
                     max={100}
@@ -384,7 +385,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
                 </label>
                 <label className={styles.field}>
                   每次抽题数(0=全部)
-                  <input
+                  <TextField
                     type="number"
                     min={0}
                     max={100}
@@ -399,7 +400,7 @@ export default function QuizManagerModal({ materialId, materialTitle, onClose })
                 </label>
                 <label className={styles.field}>
                   最大重考次数(空=不限)
-                  <input
+                  <TextField
                     type="number"
                     min={1}
                     max={50}
@@ -681,21 +682,20 @@ function QuestionEditor({ form, isEditing, isBusy, onChange, onCancel, onSave })
       <h3 className={styles.sectionTitle}>{isEditing ? "编辑题目" : "新增题目"}</h3>
       <div className={styles.typeRow}>
         {["single", "multiple", "boolean"].map((type) => (
-          <label key={type} className={styles.typeOption}>
-            <input
-              type="radio"
-              name="questionType"
-              checked={form.type === type}
-              onChange={() => setType(type)}
-            />
-            {QUESTION_TYPE_LABELS[type]}
-          </label>
+          <Radio
+            key={type}
+            className={styles.typeOption}
+            name="questionType"
+            checked={form.type === type}
+            onChange={() => setType(type)}
+            label={QUESTION_TYPE_LABELS[type]}
+          />
         ))}
       </div>
 
       <label className={styles.field}>
         题干
-        <textarea
+        <TextArea
           rows={2}
           value={form.prompt}
           onChange={(event) => onChange((prev) => ({ ...prev, prompt: event.target.value }))}
@@ -708,14 +708,22 @@ function QuestionEditor({ form, isEditing, isBusy, onChange, onCancel, onSave })
         </span>
         {form.options.map((option, index) => (
           <div key={option.key} className={styles.optionEditRow}>
-            <input
-              type={form.type === "multiple" ? "checkbox" : "radio"}
-              name="correctKey"
-              checked={form.correctKeys.includes(option.key)}
-              onChange={() => toggleCorrect(option.key)}
-            />
+            {form.type === "multiple" ? (
+              <Checkbox
+                aria-label={option.key.toUpperCase()}
+                checked={form.correctKeys.includes(option.key)}
+                onChange={() => toggleCorrect(option.key)}
+              />
+            ) : (
+              <Radio
+                aria-label={option.key.toUpperCase()}
+                name="correctKey"
+                checked={form.correctKeys.includes(option.key)}
+                onChange={() => toggleCorrect(option.key)}
+              />
+            )}
             <span className={styles.optionKey}>{option.key.toUpperCase()}</span>
-            <input
+            <TextField
               type="text"
               className={styles.optionInput}
               value={option.label}
@@ -743,7 +751,7 @@ function QuestionEditor({ form, isEditing, isBusy, onChange, onCancel, onSave })
 
       <label className={styles.field}>
         解析（答错后展示，可选）
-        <textarea
+        <TextArea
           rows={2}
           value={form.explanation}
           onChange={(event) => onChange((prev) => ({ ...prev, explanation: event.target.value }))}
