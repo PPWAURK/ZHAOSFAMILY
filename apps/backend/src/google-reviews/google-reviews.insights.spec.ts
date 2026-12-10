@@ -29,7 +29,7 @@ describe('buildInsights', () => {
     ]);
   });
 
-  it('counts ratings per store and Paris month', () => {
+  it('counts ratings per store and 25th-to-25th cycle', () => {
     const result = buildInsights([
       {
         ...base,
@@ -41,17 +41,39 @@ describe('buildInsights', () => {
     ]);
 
     expect(result.ratingByMonth).toEqual([
-      { month: '2026-11', storeId: base.storeId, counts: [0, 2, 0, 0, 1] },
+      { month: '2026-10', storeId: base.storeId, counts: [0, 2, 0, 0, 1] },
     ]);
   });
 
-  it('tracks handling and categories for negative reviews only, by Paris month', () => {
+  it('puts the 25th (Paris) in the new cycle only', () => {
+    const result = buildInsights([
+      // 24 Nov 23:59 in Paris: still the October cycle.
+      { ...base, rating: 1, reviewCreatedAt: new Date('2026-11-24T22:59:00Z') },
+      // 25 Nov 00:00 in Paris: the November cycle.
+      { ...base, rating: 3, reviewCreatedAt: new Date('2026-11-24T23:00:00Z') },
+    ]);
+
+    expect(result.ratingByMonth).toEqual([
+      { month: '2026-10', storeId: base.storeId, counts: [1, 0, 0, 0, 0] },
+      { month: '2026-11', storeId: base.storeId, counts: [0, 0, 1, 0, 0] },
+    ]);
+  });
+
+  it('names an early-January review after the December cycle', () => {
+    const result = buildInsights([
+      { ...base, reviewCreatedAt: new Date('2027-01-24T12:00:00Z') },
+    ]);
+
+    expect(result.ratingByMonth[0].month).toBe('2026-12');
+  });
+
+  it('tracks handling and categories for negative reviews only, by cycle', () => {
     const result = buildInsights([
       {
         ...base,
         rating: 2,
-        // 23:30 UTC on 31 Oct is already 1 Nov in Paris.
-        reviewCreatedAt: new Date('2026-10-31T23:30:00Z'),
+        // 23:30 UTC on 24 Oct is already 25 Oct in Paris.
+        reviewCreatedAt: new Date('2026-10-24T23:30:00Z'),
         hasReply: true,
         status: 'Traité',
         catService: 1,
@@ -65,7 +87,7 @@ describe('buildInsights', () => {
     ]);
     expect(result.categoryByMonth).toHaveLength(1);
     expect(result.categoryByMonth[0]).toMatchObject({
-      month: '2026-11',
+      month: '2026-10',
       storeId: 'ZHAO-001',
       byCategory: { SERVICE: 1, HYGIENE: 1, QUALITE: 0 },
     });
