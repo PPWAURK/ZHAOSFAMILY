@@ -32,24 +32,38 @@ export type Insights = {
 };
 
 const HANDLED_STATUS = 'Traité';
+// Same cycle as the n8n scorecard: the 25th 00:00 (Paris) up to, not including,
+// the next 25th. A cycle is named after the month it starts in.
+const CYCLE_CUTOFF_DAY = 25;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const parisParts = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Paris',
   year: 'numeric',
   month: '2-digit',
+  day: '2-digit',
   weekday: 'short',
   hour: '2-digit',
   hourCycle: 'h23',
 });
 
-function partsOf(date: Date): { month: string; weekday: number; hour: number } {
+function cycleMonth(year: number, month: number, day: number): string {
+  // Date.UTC rolls month 0 back to December of the previous year.
+  const offset = day < CYCLE_CUTOFF_DAY ? 2 : 1;
+  return new Date(Date.UTC(year, month - offset, 1)).toISOString().slice(0, 7);
+}
+
+function partsOf(date: Date): { cycle: string; weekday: number; hour: number } {
   const values: Record<string, string> = {};
   for (const part of parisParts.formatToParts(date)) {
     values[part.type] = part.value;
   }
   return {
-    month: `${values.year}-${values.month}`,
+    cycle: cycleMonth(
+      Number(values.year),
+      Number(values.month),
+      Number(values.day),
+    ),
     weekday: Math.max(0, WEEKDAYS.indexOf(values.weekday)),
     hour: Number(values.hour) % 24,
   };
@@ -91,9 +105,9 @@ export function buildInsights(rows: InsightRow[]): Insights {
     if (parts) weekdayHour[parts.weekday][parts.hour] += 1;
 
     if (parts && row.rating !== null && row.rating >= 1 && row.rating <= 5) {
-      const key = `${row.storeId}|${parts.month}`;
+      const key = `${row.storeId}|${parts.cycle}`;
       const entry = ratingMonths.get(key) ?? {
-        month: parts.month,
+        month: parts.cycle,
         storeId: row.storeId,
         counts: new Array<number>(5).fill(0),
       };
@@ -116,9 +130,9 @@ export function buildInsights(rows: InsightRow[]): Insights {
     handling.set(row.storeId, stats);
 
     if (!parts) continue;
-    const key = `${row.storeId}|${parts.month}`;
+    const key = `${row.storeId}|${parts.cycle}`;
     const entry = categories.get(key) ?? {
-      month: parts.month,
+      month: parts.cycle,
       storeId: row.storeId,
       byCategory: emptyCategories(),
     };
