@@ -1049,4 +1049,46 @@ describe('AuthService', () => {
       jest.useRealTimers();
     }
   });
+
+  describe('getAccessTokenSubject', () => {
+    it('returns the user id of a validly signed, unexpired token', () => {
+      const { authService } = createService();
+
+      expect(authService.getAccessTokenSubject(signTestAccessToken(42))).toBe(
+        42,
+      );
+    });
+
+    it('returns undefined instead of throwing for a forged signature', () => {
+      const { authService } = createService();
+      const [payload] = signTestAccessToken(42).split('.');
+
+      expect(
+        authService.getAccessTokenSubject(`${payload}.forged-signature`),
+      ).toBeUndefined();
+    });
+
+    it('returns undefined for an expired token', () => {
+      const { authService } = createService();
+      const payload = Buffer.from(
+        JSON.stringify({ sub: 42, exp: Math.floor(Date.now() / 1000) - 10 }),
+      ).toString('base64url');
+      const signature = createHmac('sha256', TEST_AUTH_TOKEN_SECRET)
+        .update(payload)
+        .digest('base64url');
+
+      expect(
+        authService.getAccessTokenSubject(`${payload}.${signature}`),
+      ).toBeUndefined();
+    });
+
+    it.each([undefined, '', 'not-a-token'])(
+      'returns undefined for missing or malformed input (%p)',
+      (token) => {
+        const { authService } = createService();
+
+        expect(authService.getAccessTokenSubject(token)).toBeUndefined();
+      },
+    );
+  });
 });
