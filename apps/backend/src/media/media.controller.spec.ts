@@ -56,12 +56,17 @@ describe('MediaController', () => {
     const authService = {
       getCurrentUser: jest.fn().mockResolvedValue({ id: 1 }),
     };
+    // Default: no optimized variant, so existing tests exercise raw streaming.
+    const storePhotoVariants = {
+      getVariant: jest.fn().mockResolvedValue(null),
+    };
     const controller = new MediaController(
       mediaService as never,
       authService as never,
+      storePhotoVariants as never,
     );
 
-    return { authService, controller, mediaService };
+    return { authService, controller, mediaService, storePhotoVariants };
   }
 
   it('allows browser media tags to embed full file responses cross-origin', async () => {
@@ -116,6 +121,100 @@ describe('MediaController', () => {
     );
 
     expect(stream.pipe).toHaveBeenCalledWith(response);
+  });
+
+  it('serves the optimized variant of a store photo with long-lived cache headers', async () => {
+    const { controller, mediaService, storePhotoVariants } = createController();
+    const response = createResponseMock();
+    const end = jest.fn();
+    Object.assign(response, { end });
+    const buffer = Buffer.from('optimized-bytes');
+    storePhotoVariants.getVariant.mockResolvedValue({
+      buffer,
+      mimeType: 'image/jpeg',
+    });
+
+    await controller.getPublicStorePhoto(
+      { objectKey: 'stores/photos/2026/07/huge.jpeg' },
+      { headers: {} } as Request,
+      response,
+    );
+
+    expect(storePhotoVariants.getVariant).toHaveBeenCalledWith(
+      'stores/photos/2026/07/huge.jpeg',
+    );
+    expect(response.setHeader).toHaveBeenCalledWith(
+      'Content-Type',
+      'image/jpeg',
+    );
+    expect(response.setHeader).toHaveBeenCalledWith(
+      'Content-Length',
+      String(buffer.length),
+    );
+    expect(response.setHeader).toHaveBeenCalledWith(
+      'Cache-Control',
+      'public, max-age=86400',
+    );
+    expect(response.setHeader).toHaveBeenCalledWith(
+      'Cross-Origin-Resource-Policy',
+      'cross-origin',
+    );
+    expect(end).toHaveBeenCalledWith(buffer);
+    expect(mediaService.getFile).not.toHaveBeenCalled();
+  });
+
+  it('lets clients cache store photos that are streamed as-is', async () => {
+    const { controller, mediaService } = createController();
+    const response = createResponseMock();
+    const stream = createStreamMock();
+    mediaService.getFileMetadata.mockResolvedValue({
+      mimeType: 'image/jpeg',
+      size: 123,
+    });
+    mediaService.getFile.mockResolvedValue({
+      mimeType: 'image/jpeg',
+      size: 123,
+      stream,
+    });
+
+    await controller.getPublicStorePhoto(
+      { objectKey: 'stores/photos/2026/07/small.jpg' },
+      { headers: {} } as Request,
+      response,
+    );
+
+    expect(response.setHeader).toHaveBeenCalledWith(
+      'Cache-Control',
+      'public, max-age=86400',
+    );
+    expect(stream.pipe).toHaveBeenCalledWith(response);
+  });
+
+  it('does not cache authenticated file responses publicly', async () => {
+    const { controller, mediaService } = createController();
+    const response = createResponseMock();
+    const stream = createStreamMock();
+    mediaService.getFileMetadata.mockResolvedValue({
+      mimeType: 'image/jpeg',
+      size: 123,
+    });
+    mediaService.getFile.mockResolvedValue({
+      mimeType: 'image/jpeg',
+      size: 123,
+      stream,
+    });
+
+    await controller.getFile(
+      'suppliers/products/photo.jpg',
+      undefined,
+      createRequest(),
+      response,
+    );
+
+    expect(response.setHeader).not.toHaveBeenCalledWith(
+      'Cache-Control',
+      expect.stringContaining('public'),
+    );
   });
 
   it('destroys the upstream object stream when the client disconnects', async () => {

@@ -1,10 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { unlink } from 'fs/promises';
+import { readFile, unlink } from 'fs/promises';
 import * as path from 'path';
 import type { Readable } from 'stream';
 import { fixMojibakeFileName } from './media-filename.utils';
 import { MinioService } from '../minio/minio.service';
+import {
+  isOptimizableImageMime,
+  optimizeImage,
+  type OptimizedImage,
+} from './image-optimizer';
+import {
+  STORE_PHOTO_FOLDER,
+  STORE_PHOTO_JPEG_QUALITY,
+  STORE_PHOTO_MAX_DIMENSION,
+  STORE_PHOTO_MAX_SOURCE_BYTES,
+} from './store-photo.constants';
 
 export type UploadedMedia = {
   success: true;
@@ -48,6 +59,8 @@ function sanitizeFolder(folder: string | undefined): string {
 
 @Injectable()
 export class MediaService {
+  private readonly logger = new Logger(MediaService.name);
+
   constructor(private readonly minioService: MinioService) {}
 
   async upload(
@@ -55,9 +68,10 @@ export class MediaService {
     options: UploadMediaOptions = {},
   ): Promise<UploadedMedia> {
     const originalName = fixMojibakeFileName(file.originalname || '');
-    const ext = path.extname(originalName);
     const now = new Date();
     const folder = sanitizeFolder(options.folder);
+    const optimized = await this.optimizeStorePhoto(file, folder);
+    const ext = optimized ? '.jpg' : path.extname(originalName);
     const objectKey = [
       folder,
       now.getFullYear(),
@@ -65,23 +79,75 @@ export class MediaService {
       `${randomUUID()}${ext}`,
     ].join('/');
 
-    const result = file.path
-      ? await this.uploadTemporaryFile(file, objectKey)
-      : await this.minioService.uploadFile({
-          objectKey,
-          buffer: file.buffer,
-          mimeType: file.mimetype,
-        });
+    const result = optimized
+      ? await this.uploadOptimized(file, objectKey, optimized)
+      : file.path
+        ? await this.uploadTemporaryFile(file, objectKey)
+        : await this.minioService.uploadFile({
+            objectKey,
+            buffer: file.buffer,
+            mimeType: file.mimetype,
+          });
 
     return {
       success: true,
       originalName,
-      mimeType: file.mimetype,
-      size: file.size,
+      mimeType: optimized ? optimized.mimeType : file.mimetype,
+      size: optimized ? optimized.buffer.length : file.size,
       bucket: result.bucket,
       folder,
       objectKey: result.objectKey,
     };
+  }
+
+  /**
+   * Store photos are shown to every employee on launch, so raw camera originals
+   * (10-15 MB) are re-encoded to a web-sized JPEG. Returns null when the upload
+   * is not a store photo, or cannot be decoded; the original is then stored as-is.
+   */
+  private async optimizeStorePhoto(
+    file: Express.Multer.File,
+    folder: string,
+  ): Promise<OptimizedImage | null> {
+    if (
+      folder !== STORE_PHOTO_FOLDER ||
+      !isOptimizableImageMime(file.mimetype) ||
+      file.size > STORE_PHOTO_MAX_SOURCE_BYTES
+    ) {
+      return null;
+    }
+
+    try {
+      const input = file.path ? await readFile(file.path) : file.buffer;
+
+      return await optimizeImage(input, {
+        maxDimension: STORE_PHOTO_MAX_DIMENSION,
+        quality: STORE_PHOTO_JPEG_QUALITY,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Storing ${file.originalname} unoptimized, could not decode it: ${String(error)}`,
+      );
+      return null;
+    }
+  }
+
+  private async uploadOptimized(
+    file: Express.Multer.File,
+    objectKey: string,
+    optimized: OptimizedImage,
+  ): Promise<{ bucket: string; objectKey: string }> {
+    try {
+      return await this.minioService.uploadFile({
+        objectKey,
+        buffer: optimized.buffer,
+        mimeType: optimized.mimeType,
+      });
+    } finally {
+      if (file.path) {
+        await unlink(file.path).catch(() => undefined);
+      }
+    }
   }
 
   private async uploadTemporaryFile(
