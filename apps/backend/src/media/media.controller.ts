@@ -14,6 +14,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { SkipThrottle } from '@nestjs/throttler';
 import { randomUUID } from 'crypto';
 import { mkdirSync } from 'fs';
 import multer from 'multer';
@@ -26,6 +27,14 @@ import { AuthService } from '../auth/auth.service';
 import { parseBearerToken } from '../auth/auth-token.utils';
 import { Public } from '../auth/decorators/public.decorator';
 import { SignMediaQueryDto } from './dto/sign-media.dto';
+import {
+  StorePhotoVariantService,
+  type StorePhotoVariant,
+} from './store-photo-variant.service';
+import {
+  STORE_PHOTO_CACHE_CONTROL,
+  STORE_PHOTO_FOLDER,
+} from './store-photo.constants';
 import {
   ABC_INSPECTION_PERMISSIONS,
   ABC_LEGACY_SCORE_PERMISSIONS,
@@ -59,6 +68,7 @@ type ParsedRange = {
 };
 
 type MediaFileResponseHeaders = {
+  cacheControl?: string;
   contentLength: number;
   contentRange?: string;
   contentType: string;
@@ -76,6 +86,10 @@ function setMediaFileResponseHeaders(
 
   if (headers.contentRange) {
     response.setHeader('Content-Range', headers.contentRange);
+  }
+
+  if (headers.cacheControl) {
+    response.setHeader('Cache-Control', headers.cacheControl);
   }
 }
 
@@ -112,6 +126,7 @@ export class MediaController {
   constructor(
     private readonly mediaService: MediaService,
     private readonly authService: AuthService,
+    private readonly storePhotoVariants: StorePhotoVariantService,
   ) {}
 
   @Post('upload')
@@ -209,6 +224,10 @@ export class MediaController {
   // unauthenticated registration flow. Restrict this route to the dedicated
   // upload folder so it cannot expose arbitrary private media.
   @Public()
+  // Photos are fetched anonymously (an <Image> cannot send a token), so the
+  // per-address default budget would throttle a whole store opening the app at
+  // once. The per-address backstop ('ip') still applies.
+  @SkipThrottle({ default: true })
   @Get('public-file')
   async getPublicStorePhoto(
     @Query() query: SignMediaQueryDto,
@@ -219,13 +238,32 @@ export class MediaController {
       throw new ForbiddenException('PUBLIC_MEDIA_ACCESS_DENIED');
     }
 
-    await this.streamFile(query.objectKey, request, response);
+    const variant = await this.storePhotoVariants.getVariant(query.objectKey);
+
+    if (variant) {
+      this.sendVariant(response, variant);
+      return;
+    }
+
+    await this.streamFile(query.objectKey, request, response, {
+      cacheControl: STORE_PHOTO_CACHE_CONTROL,
+    });
+  }
+
+  private sendVariant(response: Response, variant: StorePhotoVariant): void {
+    setMediaFileResponseHeaders(response, {
+      cacheControl: STORE_PHOTO_CACHE_CONTROL,
+      contentType: variant.mimeType,
+      contentLength: variant.buffer.length,
+    });
+    response.status(200).end(variant.buffer);
   }
 
   private async streamFile(
     objectKey: string,
     request: Request,
     response: Response,
+    options: { cacheControl?: string } = {},
   ): Promise<void> {
     const metadata = await this.mediaService.getFileMetadata(objectKey);
     const range = parseRangeHeader(request.headers.range, metadata.size);
@@ -247,6 +285,7 @@ export class MediaController {
 
       response.status(206);
       setMediaFileResponseHeaders(response, {
+        cacheControl: options.cacheControl,
         contentType: file.mimeType,
         contentLength: chunkSize,
         contentRange: `bytes ${range.start}-${range.end}/${file.size}`,
@@ -259,6 +298,7 @@ export class MediaController {
     const file = await this.mediaService.getFile(objectKey);
 
     setMediaFileResponseHeaders(response, {
+      cacheControl: options.cacheControl,
       contentType: file.mimeType,
       contentLength: file.size,
     });
@@ -321,6 +361,6 @@ export class MediaController {
   }
 
   private isStorePhoto(objectKey: string): boolean {
-    return objectKey.startsWith('stores/photos/');
+    return objectKey.startsWith(`${STORE_PHOTO_FOLDER}/`);
   }
 }

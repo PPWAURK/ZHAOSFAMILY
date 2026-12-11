@@ -695,6 +695,21 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     return { message: 'PASSWORD_RESET' };
   }
 
+  /**
+   * Cheap, DB-free read of the user id carried by a validly signed, unexpired
+   * access token. Returns undefined (never throws) for anything else, so rate
+   * limiting can key on the account when it can and fall back to the IP when
+   * it cannot. It is NOT an authentication check: the AuthGuard still decides
+   * access.
+   */
+  getAccessTokenSubject(accessToken: string | undefined): number | undefined {
+    try {
+      return this.verifyAccessToken(accessToken).sub;
+    } catch {
+      return undefined;
+    }
+  }
+
   async getCurrentUser(accessToken: string | undefined): Promise<AuthUser> {
     const payload = this.verifyAccessToken(accessToken);
     const user = await this.findAuthUserById(payload.sub);

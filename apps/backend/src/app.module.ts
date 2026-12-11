@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { THROTTLER_OPTIONS } from './throttle/throttle.config';
+import { UserAwareThrottlerGuard } from './throttle/user-aware-throttler.guard';
 import { AbcScoresModule } from './abc-scores/abc-scores.module';
 import { GoogleReviewsModule } from './google-reviews/google-reviews.module';
 import { AnalyticsModule } from './analytics/analytics.module';
@@ -34,13 +36,7 @@ import { WaitingQueueModule } from './waiting-queue/waiting-queue.module';
       isGlobal: true,
       envFilePath: ['.env'],
     }),
-    ThrottlerModule.forRoot([
-      {
-        name: 'default',
-        ttl: 60_000,
-        limit: 100,
-      },
-    ]),
+    ThrottlerModule.forRoot(THROTTLER_OPTIONS),
     PrismaModule,
     AuthModule,
     AnalyticsModule,
@@ -67,6 +63,6 @@ import { WaitingQueueModule } from './waiting-queue/waiting-queue.module';
     NotificationsModule,
     WaitingQueueModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: UserAwareThrottlerGuard }],
 })
 export class AppModule {}

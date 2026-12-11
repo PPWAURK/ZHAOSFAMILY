@@ -7,7 +7,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
+import { ThrottleByAccount } from '../throttle/throttle-presets';
 import {
   AuthService,
   type AuthUser,
@@ -33,14 +33,14 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
-  @Throttle({ default: { ttl: 60_000, limit: 5 } })
+  @ThrottleByAccount({ perAccount: 5, perAddress: 30 })
   @Post('login')
   login(@Body() loginDto: LoginDto): Promise<AuthSessionResponse> {
     return this.authService.login(loginDto);
   }
 
   @Public()
-  @Throttle({ default: { ttl: 60_000, limit: 3 } })
+  @ThrottleByAccount({ perAccount: 3, perAddress: 30 })
   @Post('register')
   register(@Body() registerDto: RegisterDto): Promise<RegisterResponse> {
     return this.authService.register(registerDto);
@@ -61,7 +61,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { ttl: 60_000, limit: 3 } })
+  @ThrottleByAccount({ perAccount: 3, perAddress: 10 })
   @Post('forgot-password')
   forgotPassword(
     @Body() dto: ForgotPasswordDto,
@@ -70,7 +70,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { ttl: 60_000, limit: 5 } })
+  @ThrottleByAccount({ perAccount: 5, perAddress: 10 })
   @Post('reset-password')
   resetPassword(
     @Body() dto: ResetPasswordDto,
