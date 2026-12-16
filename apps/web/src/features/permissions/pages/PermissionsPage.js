@@ -1,8 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
+import PermissionPagination from "@/features/permissions/components/PermissionPagination";
+import PermissionUserToolbar from "@/features/permissions/components/PermissionUserToolbar";
+import {
+  EMPTY_PERMISSION_USER_FILTERS,
+  FILTER_ALL,
+  NO_ROLE_FILTER,
+  STATUS_FILTER_ACTIVE,
+  collectPermissionUserFilterOptions,
+  filterPermissionUsers,
+  getPermissionUserStoreKey,
+  paginateItems,
+  sortUsersByStoreGroup,
+} from "@/features/permissions/utils/permissionUserFilters";
 import TrainingLayout from "@/features/training/components/TrainingLayout";
 import { TRAINING_COPY } from "@/features/training/constants/training-copy";
 import {
@@ -13,7 +26,11 @@ import {
   updatePermissionUserRoles,
 } from "@/features/permissions/services/permissionsApi";
 import { useToast } from "@/shared/components/toast/ToastProvider";
-import { formatJobRoleLabel } from "@/shared/constants/job-roles";
+import {
+  formatJobRoleLabel,
+  getJobRoleLabel,
+  normalizeJobRoleValues,
+} from "@/shared/constants/job-roles";
 import { Checkbox } from "@/shared/ui";
 import permissionStyles from "@/features/permissions/permissions-page.module.css";
 
@@ -198,10 +215,33 @@ const PERMISSIONS_COPY = {
         saveStores: "保存范围",
         saving: "保存中",
       },
+      filters: {
+        searchLabel: "搜索",
+        searchPlaceholder: "输入姓名或邮箱",
+        storeLabel: "门店",
+        jobRoleLabel: "岗位",
+        roleLabel: "系统角色",
+        statusLabel: "账号状态",
+        allStores: "全部门店",
+        allJobRoles: "全部岗位",
+        allRoles: "全部角色",
+        noRole: "无系统角色",
+        allStatuses: "全部状态",
+        activeOnly: "有效账号（隐藏已拒绝/已移除/已删除）",
+        clear: "清除筛选",
+        resultCount: "显示 {shown} 人 / 共 {total} 人",
+        noResults: "没有符合条件的人员，请调整搜索或筛选。",
+        paginationLabel: "人员分页",
+        prevPage: "上一页",
+        nextPage: "下一页",
+      },
       status: {
         pending: "待审批",
         approved: "已通过",
         rejected: "已拒绝",
+        invited: "已邀请",
+        removed: "已移除",
+        deleted: "已删除",
       },
     },
   },
@@ -257,10 +297,33 @@ const PERMISSIONS_COPY = {
         saveStores: "Save scope",
         saving: "Saving",
       },
+      filters: {
+        searchLabel: "Search",
+        searchPlaceholder: "Name or email",
+        storeLabel: "Store",
+        jobRoleLabel: "Position",
+        roleLabel: "System role",
+        statusLabel: "Account status",
+        allStores: "All stores",
+        allJobRoles: "All positions",
+        allRoles: "All roles",
+        noRole: "No system role",
+        allStatuses: "All statuses",
+        activeOnly: "Active accounts (hide rejected/removed/deleted)",
+        clear: "Clear filters",
+        resultCount: "Showing {shown} of {total} people",
+        noResults: "No one matches. Adjust the search or filters.",
+        paginationLabel: "People pages",
+        prevPage: "Previous",
+        nextPage: "Next",
+      },
       status: {
         pending: "Pending",
         approved: "Approved",
         rejected: "Rejected",
+        invited: "Invited",
+        removed: "Removed",
+        deleted: "Deleted",
       },
     },
   },
@@ -319,10 +382,33 @@ const PERMISSIONS_COPY = {
         saveStores: "Enregistrer périmètre",
         saving: "Enregistrement",
       },
+      filters: {
+        searchLabel: "Recherche",
+        searchPlaceholder: "Nom ou email",
+        storeLabel: "Boutique",
+        jobRoleLabel: "Poste",
+        roleLabel: "Rôle système",
+        statusLabel: "Statut du compte",
+        allStores: "Toutes les boutiques",
+        allJobRoles: "Tous les postes",
+        allRoles: "Tous les rôles",
+        noRole: "Aucun rôle système",
+        allStatuses: "Tous les statuts",
+        activeOnly: "Comptes actifs (hors refusés/retirés/supprimés)",
+        clear: "Effacer les filtres",
+        resultCount: "{shown} personnes affichées sur {total}",
+        noResults: "Aucun résultat. Modifiez la recherche ou les filtres.",
+        paginationLabel: "Pages des personnes",
+        prevPage: "Précédent",
+        nextPage: "Suivant",
+      },
       status: {
         pending: "En attente",
         approved: "Approuvé",
         rejected: "Refusé",
+        invited: "Invité",
+        removed: "Retiré",
+        deleted: "Supprimé",
       },
     },
   },
@@ -426,12 +512,65 @@ function getJobRoleValues(jobRole) {
     .filter(Boolean);
 }
 
+/** Legacy rows store job roles like "FRONT_HOST"; map them onto the canonical "front-host". */
+function canonicalizeJobRole(jobRole) {
+  return getJobRoleValues(jobRole)
+    .map((value) =>
+      getJobRoleLabel(value, "zh") !== value ? value : value.toLowerCase().replace(/_/g, "-"),
+    )
+    .join(",");
+}
+
+function canonicalizeUser(item) {
+  return item?.jobRole ? { ...item, jobRole: canonicalizeJobRole(item.jobRole) } : item;
+}
+
 function isRegionalManager(user) {
   return getJobRoleValues(user?.jobRole).includes(REGIONAL_MANAGER_JOB_ROLE);
 }
 
-function getUserStoreKey(user) {
-  return user?.restaurant?.id ? `store-${user.restaurant.id}` : "unassigned";
+const ACCOUNT_STATUS_ORDER = ["pending", "invited", "approved", "rejected", "removed", "deleted"];
+
+function sortByKnownOrder(values, order) {
+  const rank = (value) => (order.includes(value) ? order.indexOf(value) : order.length);
+  return [...values].sort((left, right) => rank(left) - rank(right) || left.localeCompare(right));
+}
+
+function buildFilterChoices(users, roles, filterCopy, pageCopy, lang) {
+  const options = collectPermissionUserFilterOptions(users);
+
+  return {
+    stores: [
+      { value: FILTER_ALL, label: filterCopy.allStores },
+      ...options.stores.map((store) => ({
+        value: store.key,
+        label: `${store.name || pageCopy.unassignedStore} (${store.count})`,
+      })),
+    ],
+    jobRoles: [
+      { value: FILTER_ALL, label: filterCopy.allJobRoles },
+      ...normalizeJobRoleValues(options.jobRoles).map((jobRole) => ({
+        value: jobRole,
+        label: getJobRoleLabel(jobRole, lang),
+      })),
+    ],
+    roles: [
+      { value: FILTER_ALL, label: filterCopy.allRoles },
+      { value: NO_ROLE_FILTER, label: filterCopy.noRole },
+      ...roles.map((role) => ({
+        value: role.name,
+        label: getLocalizedLabel(ROLE_LABELS, role.name, lang),
+      })),
+    ],
+    statuses: [
+      { value: STATUS_FILTER_ACTIVE, label: filterCopy.activeOnly },
+      { value: FILTER_ALL, label: filterCopy.allStatuses },
+      ...sortByKnownOrder(options.statuses, ACCOUNT_STATUS_ORDER).map((status) => ({
+        value: status,
+        label: pageCopy.status[status] || status,
+      })),
+    ],
+  };
 }
 
 function getPermissionStoreAnchorId(storeKey) {
@@ -456,7 +595,7 @@ function groupUsersByStore(users, unassignedStoreName) {
   const groupsByStore = new Map();
 
   for (const item of users) {
-    const storeKey = getUserStoreKey(item);
+    const storeKey = getPermissionUserStoreKey(item);
     const storeName = item.restaurant?.name || unassignedStoreName;
     const currentGroup = groupsByStore.get(storeKey);
 
@@ -488,6 +627,19 @@ export default function PermissionsPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [savingUserId, setSavingUserId] = useState(null);
   const [savingManagedRestaurantsUserId, setSavingManagedRestaurantsUserId] = useState(null);
+  const [filters, setFilters] = useState(EMPTY_PERMISSION_USER_FILTERS);
+  const [currentPage, setCurrentPage] = useState(1);
+  const filterBarRef = useRef(null);
+
+  function updateFilters(nextFilters) {
+    setFilters(nextFilters);
+    setCurrentPage(1);
+  }
+
+  function changePage(nextPage) {
+    setCurrentPage(nextPage);
+    filterBarRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
 
   useEffect(() => {
     let isActive = true;
@@ -506,13 +658,14 @@ export default function PermissionsPage() {
       setErrorMessage("");
 
       try {
-        const [nextRoles, nextUsers, nextRestaurants] = await Promise.all([
+        const [nextRoles, fetchedUsers, nextRestaurants] = await Promise.all([
           fetchPermissionRoles(),
           fetchPermissionUsers(),
           fetchManageableRestaurants(),
         ]);
 
         if (isActive) {
+          const nextUsers = fetchedUsers.map(canonicalizeUser);
           setRoles(nextRoles);
           setRestaurants(nextRestaurants);
           setUsers(nextUsers);
@@ -584,7 +737,9 @@ export default function PermissionsPage() {
 
     try {
       const updatedUser = await updatePermissionUserRoles(userIdKey, roleNames);
-      setUsers((prev) => prev.map((item) => (item.id === userId ? updatedUser : item)));
+      setUsers((prev) =>
+        prev.map((item) => (item.id === userId ? canonicalizeUser(updatedUser) : item)),
+      );
       setDraftRolesByUserId((prev) => ({
         ...prev,
         [getUserIdKey(updatedUser.id)]: normalizeRoleNames(updatedUser.roles),
@@ -605,7 +760,9 @@ export default function PermissionsPage() {
 
     try {
       const updatedUser = await updatePermissionUserManagedRestaurants(userIdKey, restaurantIds);
-      setUsers((prev) => prev.map((item) => (item.id === userId ? updatedUser : item)));
+      setUsers((prev) =>
+        prev.map((item) => (item.id === userId ? canonicalizeUser(updatedUser) : item)),
+      );
       setDraftManagedRestaurantsByUserId((prev) => ({
         ...prev,
         [getUserIdKey(updatedUser.id)]: normalizeRestaurantIds(
@@ -623,7 +780,22 @@ export default function PermissionsPage() {
   return (
     <TrainingLayout pageCopy={PERMISSIONS_COPY}>
       {({ lang, t, styles }) => {
-        const permissionStoreGroups = groupUsersByStore(users, t.page.unassignedStore);
+        const filteredUsers = sortUsersByStoreGroup(filterPermissionUsers(users, filters));
+        const pagedUsers = paginateItems(filteredUsers, currentPage);
+        const permissionStoreGroups = groupUsersByStore(pagedUsers.items, t.page.unassignedStore);
+        const filterChoices = buildFilterChoices(users, roles, t.page.filters, t.page, lang);
+        const pagination = (
+          <PermissionPagination
+            copy={{
+              label: t.page.filters.paginationLabel,
+              prev: t.page.filters.prevPage,
+              next: t.page.filters.nextPage,
+            }}
+            page={pagedUsers.page}
+            pageCount={pagedUsers.pageCount}
+            onPageChange={changePage}
+          />
+        );
         const actorRoleNames =
           users.find((item) => getUserIdKey(item.id) === getUserIdKey(user?.id))?.roles || [];
 
@@ -661,26 +833,44 @@ export default function PermissionsPage() {
                   <div className={styles.materialEmpty}>{t.page.loadingData}</div>
                 ) : users.length > 0 ? (
                   <>
-                    <nav
-                      className={styles.permissionStoreJumpNav}
-                      aria-label={t.page.storeJumpLabel}
-                    >
-                      <span className={styles.permissionStoreJumpLabel}>
-                        {t.page.storeJumpLabel}
-                      </span>
-                      <div className={styles.permissionStoreJumpButtons}>
-                        {permissionStoreGroups.map((group) => (
-                          <a
-                            key={group.key}
-                            className={styles.permissionStoreJumpButton}
-                            href={`#${getPermissionStoreAnchorId(group.key)}`}
-                          >
-                            <span>{group.storeName}</span>
-                            <strong>{group.users.length}</strong>
-                          </a>
-                        ))}
-                      </div>
-                    </nav>
+                    <div ref={filterBarRef} className={permissionStyles.scrollAnchor}>
+                      <PermissionUserToolbar
+                        copy={t.page.filters}
+                        choices={filterChoices}
+                        filters={filters}
+                        shownCount={filteredUsers.length}
+                        totalCount={users.length}
+                        onFiltersChange={updateFilters}
+                        onClear={() => updateFilters(EMPTY_PERMISSION_USER_FILTERS)}
+                      />
+                    </div>
+
+                    {permissionStoreGroups.length > 1 ? (
+                      <nav
+                        className={styles.permissionStoreJumpNav}
+                        aria-label={t.page.storeJumpLabel}
+                      >
+                        <span className={styles.permissionStoreJumpLabel}>
+                          {t.page.storeJumpLabel}
+                        </span>
+                        <div className={styles.permissionStoreJumpButtons}>
+                          {permissionStoreGroups.map((group) => (
+                            <a
+                              key={group.key}
+                              className={styles.permissionStoreJumpButton}
+                              href={`#${getPermissionStoreAnchorId(group.key)}`}
+                            >
+                              <span>{group.storeName}</span>
+                              <strong>{group.users.length}</strong>
+                            </a>
+                          ))}
+                        </div>
+                      </nav>
+                    ) : null}
+
+                    {filteredUsers.length === 0 ? (
+                      <div className={styles.materialEmpty}>{t.page.filters.noResults}</div>
+                    ) : null}
 
                     <div className={styles.permissionStoreGroups}>
                       {permissionStoreGroups.map((group) => (
@@ -883,6 +1073,8 @@ export default function PermissionsPage() {
                         </details>
                       ))}
                     </div>
+
+                    {pagination}
                   </>
                 ) : (
                   <div className={styles.materialEmpty}>{t.page.emptyUsers}</div>
