@@ -34,3 +34,30 @@ describe("dashboard navigation: recipes", () => {
     expect(canSeeNavEntry({ jobRole: "front-cashier", permissions: [] }, entry)).toBe(false);
   });
 });
+
+describe("dashboard navigation: recipe cards", () => {
+  const entry = () => findEntry("recipe-cards");
+
+  it("lists the recipe card library", () => {
+    expect(entry()).toMatchObject({ href: "/dashboard/recipes/cards", zh: "食谱" });
+  });
+
+  it("shows the entry to headquarters, store partners and regional managers", () => {
+    expect(canSeeNavEntry({ jobRole: "holding", permissions: [] }, entry())).toBe(true);
+    expect(
+      canSeeNavEntry({ jobRole: "store-manager,STORE_MANAGER_PARTNER", permissions: [] }, entry()),
+    ).toBe(true);
+    expect(canSeeNavEntry({ jobRole: "regional-manager", permissions: [] }, entry())).toBe(true);
+  });
+
+  it("hides the entry from plain store managers and from permission holders", () => {
+    expect(canSeeNavEntry({ jobRole: "store-manager", permissions: [] }, entry())).toBe(false);
+    expect(canSeeNavEntry({ jobRole: "front-manager", permissions: [] }, entry())).toBe(false);
+    expect(
+      canSeeNavEntry(
+        { jobRole: "store-manager", permissions: ["recipe.manage", "system.permission.manage"] },
+        entry(),
+      ),
+    ).toBe(false);
+  });
+});

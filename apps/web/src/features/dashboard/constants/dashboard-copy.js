@@ -108,6 +108,15 @@ export const DASHBOARD_NAV = [
         visibleForJobRoles: ["holding"],
       },
       {
+        id: "recipe-cards",
+        href: "/dashboard/recipes/cards",
+        zh: "食谱",
+        en: "Recipes",
+        fr: "Recettes",
+        // 食谱卡片仅向总部、店长合伙人、区域经理开放（与后端 buildCardVisibilityWhere 保持一致）。
+        visibleForJobRoles: ["holding", "STORE_MANAGER_PARTNER", "regional-manager"],
+      },
+      {
         id: "recipes",
         href: "/dashboard/recipes",
         zh: "食谱管理",
