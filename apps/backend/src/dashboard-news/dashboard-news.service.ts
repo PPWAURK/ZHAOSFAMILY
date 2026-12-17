@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import { splitJobRoles } from '../auth/access-scope';
 import { ACCOUNT_STATUS } from '../auth/account-status';
 import { MediaService } from '../media/media.service';
 import {
@@ -620,20 +621,13 @@ export class DashboardNewsService {
   }
 
   private isHoldingActor(actor: DashboardNewsActor): boolean {
-    return this.parseJobRoles(actor.jobRole).includes(HOLDING_JOB_ROLE);
+    return splitJobRoles(actor.jobRole).includes(HOLDING_JOB_ROLE);
   }
 
   private hasManagementJobRole(jobRole: string | null): boolean {
-    const jobRoles = this.parseJobRoles(jobRole);
+    const jobRoles = splitJobRoles(jobRole);
 
     return MANAGEMENT_JOB_ROLES.some((role) => jobRoles.includes(role));
-  }
-
-  private parseJobRoles(jobRole: string | null): string[] {
-    return `${jobRole || ''}`
-      .split(',')
-      .map((role) => role.trim().toLowerCase())
-      .filter(Boolean);
   }
 
   private async deleteDashboardAttachment(

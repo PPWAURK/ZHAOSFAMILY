@@ -1771,6 +1771,30 @@ describe('TrainingService', () => {
     );
   });
 
+  it('treats holding mixed with other roles as headquarters for store progress', async () => {
+    const { service, prismaService } = createService();
+    prismaService.trainingPosition.findMany.mockResolvedValue([]);
+    prismaService.trainingJobRolePosition.findMany.mockResolvedValue([]);
+    prismaService.trainingMaterial.findMany.mockResolvedValue([]);
+    prismaService.user.findMany.mockResolvedValue([]);
+    prismaService.trainingMaterialProgress.findMany.mockResolvedValue([]);
+
+    await expect(
+      service.getStoreProgress({
+        id: 15,
+        jobRole: 'holding,store-manager',
+        restaurantId: 13,
+        store: { id: 13, name: 'ZHAO Groupe' },
+        permissions: [],
+      }),
+    ).resolves.toMatchObject({ restaurant: { id: 0, name: '全部门店' } });
+    expect(prismaService.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { accountStatus: 'approved', jobRole: { not: 'holding' } },
+      }),
+    );
+  });
+
   describe('job-role position mapping', () => {
     it('keeps store manager partner visible when its mapping is missing', async () => {
       const { service, prismaService } = createService();

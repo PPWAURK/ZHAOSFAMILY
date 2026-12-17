@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import { isHolding, splitJobRoles } from '../auth/access-scope';
 import { MediaService } from '../media/media.service';
 import { fixMojibakeFileName } from '../media/media-filename.utils';
 import { PrismaService } from '../prisma/prisma.service';
@@ -39,7 +40,6 @@ import type {
 } from './training.types';
 import {
   ALL_POSITION_CODE,
-  getRoleValues,
   resolveTrainingMaterialRecipients,
   resolveTrainingPositionCodes,
 } from './training-position-resolver';
@@ -268,11 +268,7 @@ function buildPositionTree(
 }
 
 function hasJobRole(jobRole: string | null, expectedRole: string): boolean {
-  return getRoleValues(jobRole).includes(expectedRole);
-}
-
-function isHoldingJobRole(jobRole: string | null): boolean {
-  return `${jobRole || ''}`.toLowerCase() === HOLDING_JOB_ROLE;
+  return splitJobRoles(jobRole).includes(expectedRole);
 }
 
 function buildProgressMap(
@@ -1290,7 +1286,7 @@ export class TrainingService {
 
   private canViewStoreProgress(viewer: TrainingStoreViewer): boolean {
     return (
-      isHoldingJobRole(viewer.jobRole) ||
+      isHolding(viewer.jobRole) ||
       hasJobRole(viewer.jobRole, STORE_MANAGER_JOB_ROLE) ||
       hasJobRole(viewer.jobRole, REGIONAL_MANAGER_JOB_ROLE)
     );
@@ -1299,7 +1295,7 @@ export class TrainingService {
   private async getStoreProgressScope(
     viewer: TrainingStoreViewer,
   ): Promise<TrainingStoreProgressScope> {
-    if (isHoldingJobRole(viewer.jobRole)) {
+    if (isHolding(viewer.jobRole)) {
       return {
         userWhere: {
           jobRole: {

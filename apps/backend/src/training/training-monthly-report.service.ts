@@ -4,15 +4,13 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import { isHolding, splitJobRoles } from '../auth/access-scope';
 import { PrismaService } from '../prisma/prisma.service';
 import type {
   TrainingMonthlyReport,
   TrainingMonthlyReportStoreItem,
 } from './training.types';
-import {
-  getRoleValues,
-  resolveTrainingPositionCodes,
-} from './training-position-resolver';
+import { resolveTrainingPositionCodes } from './training-position-resolver';
 import type {
   TrainingJobRolePositionRow,
   TrainingPositionResolverPositionRow,
@@ -77,11 +75,7 @@ const STORE_MANAGER_JOB_ROLE = 'store-manager';
 const REGIONAL_MANAGER_JOB_ROLE = 'regional-manager';
 
 function hasJobRole(jobRole: string | null, expectedRole: string): boolean {
-  return getRoleValues(jobRole).includes(expectedRole);
-}
-
-function isHoldingJobRole(jobRole: string | null): boolean {
-  return `${jobRole || ''}`.toLowerCase() === HOLDING_JOB_ROLE;
+  return splitJobRoles(jobRole).includes(expectedRole);
 }
 
 function calculatePercent(total: number, value: number): number {
@@ -387,7 +381,7 @@ export class TrainingMonthlyReportService {
 
   private canViewReports(viewer: ReportViewer): boolean {
     return (
-      isHoldingJobRole(viewer.jobRole) ||
+      isHolding(viewer.jobRole) ||
       hasJobRole(viewer.jobRole, STORE_MANAGER_JOB_ROLE) ||
       hasJobRole(viewer.jobRole, REGIONAL_MANAGER_JOB_ROLE)
     );
@@ -403,7 +397,7 @@ export class TrainingMonthlyReportService {
       name: string;
     };
   }> {
-    if (isHoldingJobRole(viewer.jobRole)) {
+    if (isHolding(viewer.jobRole)) {
       return this.buildHoldingScope(restaurantId);
     }
 

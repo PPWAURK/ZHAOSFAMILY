@@ -439,5 +439,39 @@ describe('DashboardNewsService publish notifications', () => {
         expect.anything(),
       );
     });
+
+    it('matches management job roles by case and ignores legacy aliases', async () => {
+      const { service, prismaService } = createService();
+      prismaService.dashboardPost.findUnique.mockResolvedValue(existingRow);
+      prismaService.dashboardPost.update.mockResolvedValue({
+        ...createdPostRow(),
+        visibility: 'management',
+      });
+      const row = (id: number, jobRole: string) => ({
+        id,
+        restaurantId: 5,
+        jobRole,
+        preferredLanguage: 'fr',
+      });
+      prismaService.user.findMany.mockResolvedValue([
+        row(2, ' Store-Manager '),
+        row(3, 'front-server, FRONT-MANAGER'),
+        row(4, 'RM'),
+        row(5, 'SM'),
+        row(6, 'STORE_MANAGER_PARTNER'),
+      ]);
+      prismaService.dashboardPostReadReceipt.findMany.mockResolvedValue([]);
+
+      await service.updatePost(holdingActor, 7, { visibility: 'management' });
+
+      expect(
+        prismaService.dashboardPostReadReceipt.createMany,
+      ).toHaveBeenCalledWith({
+        data: [
+          { postId: 7, userId: 2, restaurantId: 5 },
+          { postId: 7, userId: 3, restaurantId: 5 },
+        ],
+      });
+    });
   });
 });

@@ -151,4 +151,26 @@ describe('TrainingMonthlyReportService', () => {
       lt: new Date('2026-08-01T00:00:00.000Z'),
     });
   });
+
+  it('treats holding mixed with other roles as headquarters for the monthly report', async () => {
+    const { service, prismaService } = createService();
+    prismaService.trainingPosition.findMany.mockResolvedValue([]);
+    prismaService.trainingJobRolePosition.findMany.mockResolvedValue([]);
+    prismaService.trainingMaterial.findMany.mockResolvedValue([]);
+    prismaService.user.findMany.mockResolvedValue([]);
+    prismaService.trainingMaterialProgress.findMany.mockResolvedValue([]);
+
+    const report = await service.getMonthlyReport(
+      {
+        id: 15,
+        jobRole: 'holding,store-manager',
+        restaurantId: 13,
+        store: { id: 13, name: 'ZHAO Groupe' },
+      },
+      '2026-07',
+      undefined,
+    );
+
+    expect(report.scope.restaurantId).toBe(0);
+  });
 });

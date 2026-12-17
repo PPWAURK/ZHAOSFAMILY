@@ -1,3 +1,5 @@
+import { splitJobRoles } from '../auth/access-scope';
+
 export const ALL_POSITION_CODE = 'ALL';
 const STORE_MANAGER_JOB_ROLE = 'store-manager';
 const STORE_MANAGER_PARTNER_POSITION_CODE = 'STORE_MANAGER_PARTNER';
@@ -31,21 +33,14 @@ export type TrainingPositionResolveResult = {
   warnings: TrainingPositionResolveWarning[];
 };
 
-export function getRoleValues(jobRole: string | null): string[] {
-  return `${jobRole || ''}`
-    .split(',')
-    .map((role) => role.trim())
-    .filter(Boolean);
-}
-
 export function resolveTrainingPositionCodes(
   jobRole: string | null,
   positions: TrainingPositionResolverPositionRow[],
   mappings: TrainingJobRolePositionRow[],
 ): TrainingPositionResolveResult {
-  const roleValues = getRoleValues(jobRole);
+  const roleValues = splitJobRoles(jobRole);
   const mappingByRole = new Map(
-    mappings.map((mapping) => [mapping.jobRole, mapping]),
+    mappings.map((mapping) => [mapping.jobRole.trim().toLowerCase(), mapping]),
   );
   const positionByCode = new Map(
     positions.map((position) => [position.code, position]),
@@ -54,9 +49,7 @@ export function resolveTrainingPositionCodes(
   const warnings: TrainingPositionResolveWarning[] = [];
 
   for (const roleValue of roleValues) {
-    const normalizedRole = roleValue.toLowerCase();
-    const mapping =
-      mappingByRole.get(roleValue) ?? mappingByRole.get(normalizedRole);
+    const mapping = mappingByRole.get(roleValue);
 
     if (!mapping) {
       const directPosition = positionByCode.get(roleValue.toUpperCase());
@@ -84,7 +77,7 @@ export function resolveTrainingPositionCodes(
 
     if (mapping.grantsAllPositions) {
       const excludedPositionCodes =
-        normalizedRole === STORE_MANAGER_JOB_ROLE
+        roleValue === STORE_MANAGER_JOB_ROLE
           ? new Set([STORE_MANAGER_PARTNER_POSITION_CODE])
           : new Set<string>();
 
