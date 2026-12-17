@@ -21,7 +21,6 @@ import multer from 'multer';
 import type { Response } from 'express';
 import { AuthService } from '../auth/auth.service';
 import { Public } from '../auth/decorators/public.decorator';
-import { parseBearerToken } from '../auth/auth-token.utils';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { ListRecipesQueryDto } from './dto/list-recipes-query.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
@@ -29,8 +28,13 @@ import {
   RecipeImagesService,
   type UploadedRecipeImage,
 } from './recipe-images.service';
+import { resolveRecipeActor } from './recipe-actor';
 import { RecipesService } from './recipes.service';
-import type { RecipeActor, RecipeItem } from './recipes.types';
+import type {
+  RecipeActor,
+  RecipeCategoryItem,
+  RecipeItem,
+} from './recipes.types';
 
 const RECIPE_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const RECIPE_IMAGE_MIME_TYPES = new Set([
@@ -98,6 +102,14 @@ export class RecipesController {
     return this.recipesService.list(await this.getActor(authorization), query);
   }
 
+  @Get('categories')
+  async listCategories(
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<RecipeCategoryItem[]> {
+    await this.getActor(authorization);
+    return this.recipesService.listCategories();
+  }
+
   @Get(':id')
   async get(
     @Headers('authorization') authorization: string | undefined,
@@ -139,14 +151,6 @@ export class RecipesController {
   private async getActor(
     authorization: string | undefined,
   ): Promise<RecipeActor> {
-    const user = await this.authService.getCurrentUser(
-      parseBearerToken(authorization),
-    );
-
-    return {
-      id: user.id,
-      jobRole: user.jobRole,
-      permissions: user.permissions,
-    };
+    return resolveRecipeActor(this.authService, authorization);
   }
 }

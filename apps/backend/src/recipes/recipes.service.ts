@@ -10,7 +10,13 @@ import type { CreateRecipeDto } from './dto/create-recipe.dto';
 import type { ListRecipesQueryDto } from './dto/list-recipes-query.dto';
 import type { UpdateRecipeDto } from './dto/update-recipe.dto';
 import { isRecipeImagePath } from './recipe-images.service';
-import type { RecipeActor, RecipeItem, RecipeStatus } from './recipes.types';
+import type {
+  RecipeActor,
+  RecipeCardDetails,
+  RecipeCategoryItem,
+  RecipeItem,
+  RecipeStatus,
+} from './recipes.types';
 
 const MANAGEMENT_JOB_ROLES = new Set([
   'holding',
@@ -104,11 +110,59 @@ function toOptionalLocalizedText(
   };
 }
 
+const CARD_DETAIL_TEXT_KEYS = [
+  'utilisation',
+  'utensils',
+  'allergens',
+  'storageInService',
+  'storageAfterService',
+  'shelfLife',
+] as const;
+
+function toCardText(value: unknown): RecipeLocalizedText {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { zh: '', fr: '' };
+  }
+  const text = value as Record<string, unknown>;
+  return {
+    zh: typeof text.zh === 'string' ? text.zh : '',
+    fr: typeof text.fr === 'string' ? text.fr : '',
+  };
+}
+
+function toCardDetails(
+  value: Prisma.JsonValue | null,
+): RecipeCardDetails | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const stored = value as Record<string, unknown>;
+  const [
+    utilisation,
+    utensils,
+    allergens,
+    storageInService,
+    storageAfterService,
+    shelfLife,
+  ] = CARD_DETAIL_TEXT_KEYS.map((key) => toCardText(stored[key]));
+
+  return {
+    utilisation,
+    utensils,
+    allergens,
+    storageInService,
+    storageAfterService,
+    shelfLife,
+    sourcePage:
+      typeof stored.sourcePage === 'number' ? stored.sourcePage : null,
+  };
+}
+
 function toRecipeItem(recipe: RecipeRecord): RecipeItem {
   return {
     id: recipe.id,
     name: { zh: recipe.name, fr: recipe.nameFr ?? recipe.name },
     category: { zh: recipe.category, fr: recipe.categoryFr ?? recipe.category },
+    categoryId: recipe.categoryId,
+    cardDetails: toCardDetails(recipe.cardDetails),
     tags: toLocalizedTags(recipe.tags),
     servings: recipe.servings,
     preparationMinutes: recipe.preparationMinutes,
@@ -123,6 +177,7 @@ function toRecipeItem(recipe: RecipeRecord): RecipeItem {
       name: { zh: ingredient.name, fr: ingredient.nameFr ?? ingredient.name },
       quantity: Number(ingredient.quantity),
       unit: { zh: ingredient.unit, fr: ingredient.unitFr ?? ingredient.unit },
+      rawQuantity: ingredient.rawQuantity,
       sortOrder: ingredient.sortOrder,
     })),
     steps: recipe.steps.map((step) => ({
@@ -177,12 +232,12 @@ export class RecipesService {
 
   async create(actor: RecipeActor, dto: CreateRecipeDto): Promise<RecipeItem> {
     this.ensureCanManage(actor);
+    const category = await this.resolveCategory(dto.category, dto.categoryId);
     const recipe = await this.prismaService.recipe.create({
       data: {
         name: dto.name.zh.trim(),
         nameFr: dto.name.fr.trim(),
-        category: dto.category.zh.trim(),
-        categoryFr: dto.category.fr.trim(),
+        ...category,
         tags: normalizeLocalizedList(dto.tags ?? []),
         servings: dto.servings,
         preparationMinutes: dto.preparationMinutes,
@@ -211,18 +266,17 @@ export class RecipesService {
   ): Promise<RecipeItem> {
     this.ensureCanManage(actor);
     await this.findManagedRecipeOrThrow(id);
+    const category =
+      dto.category !== undefined || dto.categoryId !== undefined
+        ? await this.resolveCategory(dto.category, dto.categoryId)
+        : null;
     const recipe = await this.prismaService.recipe.update({
       where: { id },
       data: {
         ...(dto.name !== undefined
           ? { name: dto.name.zh.trim(), nameFr: dto.name.fr.trim() }
           : {}),
-        ...(dto.category !== undefined
-          ? {
-              category: dto.category.zh.trim(),
-              categoryFr: dto.category.fr.trim(),
-            }
-          : {}),
+        ...(category ?? {}),
         ...(dto.tags !== undefined
           ? { tags: normalizeLocalizedList(dto.tags) }
           : {}),
@@ -298,6 +352,9 @@ export class RecipesService {
     if (category) {
       where.category = category;
     }
+    if (query.categoryId !== undefined) {
+      where.categoryId = query.categoryId;
+    }
     if (search) {
       where.OR = [
         { name: { contains: search } },
@@ -310,7 +367,7 @@ export class RecipesService {
     return where;
   }
 
-  private buildVisibilityWhere(actor: RecipeActor): Prisma.RecipeWhereInput {
+  buildVisibilityWhere(actor: RecipeActor): Prisma.RecipeWhereInput {
     if (this.canManage(actor)) {
       return {};
     }
@@ -355,6 +412,45 @@ export class RecipesService {
     return normalizedPath;
   }
 
+  async listCategories(): Promise<RecipeCategoryItem[]> {
+    const categories = await this.prismaService.recipeCategory.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    });
+
+    return categories.map((category) => ({
+      id: category.id,
+      code: category.code,
+      name: { zh: category.nameZh, fr: category.nameFr },
+    }));
+  }
+
+  /** A category id wins over free text and keeps both columns in step. */
+  private async resolveCategory(
+    text: RecipeLocalizedText | undefined,
+    categoryId: number | undefined,
+  ): Promise<{
+    category: string;
+    categoryFr: string;
+    categoryId: number | null;
+  }> {
+    if (categoryId !== undefined) {
+      const found = await this.prismaService.recipeCategory.findUnique({
+        where: { id: categoryId },
+      });
+      if (!found) {
+        throw new BadRequestException('RECIPE_CATEGORY_NOT_FOUND');
+      }
+      return { category: found.nameZh, categoryFr: found.nameFr, categoryId };
+    }
+
+    return {
+      category: (text?.zh ?? '').trim(),
+      categoryFr: (text?.fr ?? '').trim(),
+      categoryId: null,
+    };
+  }
+
   private async findManagedRecipeOrThrow(id: number): Promise<void> {
     const recipe = await this.prismaService.recipe.findUnique({
       where: { id },
@@ -375,6 +471,7 @@ export class RecipesService {
       name: RecipeLocalizedText;
       quantity: number;
       unit: RecipeLocalizedText;
+      rawQuantity?: string;
     }[],
   ): {
     name: string;
@@ -382,6 +479,7 @@ export class RecipesService {
     quantity: number;
     unit: string;
     unitFr: string;
+    rawQuantity: string | null;
     sortOrder: number;
   }[] {
     return ingredients.map((ingredient, index) => ({
@@ -390,6 +488,7 @@ export class RecipesService {
       quantity: ingredient.quantity,
       unit: ingredient.unit.zh.trim(),
       unitFr: ingredient.unit.fr.trim(),
+      rawQuantity: ingredient.rawQuantity?.trim() || null,
       sortOrder: index,
     }));
   }

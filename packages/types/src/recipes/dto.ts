@@ -4,6 +4,7 @@ export type RecipeIngredientInput = {
   name: RecipeLocalizedText;
   quantity: number;
   unit: RecipeLocalizedText;
+  rawQuantity?: string;
 };
 
 export type RecipeStepInput = {
@@ -13,6 +14,7 @@ export type RecipeStepInput = {
 export type CreateRecipeRequest = {
   name: RecipeLocalizedText;
   category: RecipeLocalizedText;
+  categoryId?: number;
   tags?: RecipeLocalizedText[];
   servings: number;
   preparationMinutes: number;
@@ -31,6 +33,7 @@ export type UpdateRecipeRequest = Partial<CreateRecipeRequest>;
 export type ListRecipesQuery = {
   status?: RecipeStatus;
   category?: string;
+  categoryId?: number;
   search?: string;
   page?: number;
   pageSize?: number;

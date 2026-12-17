@@ -34,6 +34,12 @@ export class CreateRecipeDto {
   category!: RecipeLocalizedLabelDto;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'RECIPE_CATEGORY_INVALID' })
+  @Min(1, { message: 'RECIPE_CATEGORY_INVALID' })
+  categoryId?: number;
+
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(20)
   @ValidateNested({ each: true })
