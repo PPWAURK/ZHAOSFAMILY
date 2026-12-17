@@ -1,0 +1,96 @@
+/* Search + filter bar for the system roles page. Colour tokens come from the
+   training page shell (.page) that wraps this feature. */
+.toolbar {
+  display: grid;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ink-10, #e8e8e8);
+  background: var(--paper, #fff);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(140px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.searchField,
+.selectField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: var(--ink-50, #6b6b6b);
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resultCount {
+  color: var(--ink, #0a0a0a);
+  font-size: 13px;
+}
+
+.clearButton,
+.pageButton {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--ink, #0a0a0a);
+  background: var(--paper, #fff);
+  color: var(--ink, #0a0a0a);
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.clearButton:disabled,
+.pageButton:disabled {
+  border-color: var(--ink-20, #d4d4d4);
+  color: var(--ink-30, #b8b8b8);
+  cursor: not-allowed;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.pageInfo {
+  min-width: 64px;
+  color: var(--ink-50, #6b6b6b);
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .searchField {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+}

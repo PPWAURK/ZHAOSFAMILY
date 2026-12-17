@@ -2,3 +2,9 @@
 .tooltipWrap {
   display: contents;
 }
+
+/* Scroll target on page change; clears the sticky page header (same offset
+   as the store anchors in training-page.module.css). */
+.scrollAnchor {
+  scroll-margin-top: 104px;
+}
