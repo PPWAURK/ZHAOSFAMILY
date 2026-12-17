@@ -4,44 +4,50 @@ function actor(jobRole: string | null, permissions: string[] = []) {
   return { id: 1, jobRole, permissions };
 }
 
+const ASSIGNED_ONLY = (roles: string[]) => ({
+  status: 'published',
+  jobRoles: { some: { jobRole: { in: roles } } },
+});
+
 describe('buildCardVisibilityWhere', () => {
-  it('lets a recipe manager see every card, drafts included', () => {
-    expect(
-      buildCardVisibilityWhere(actor('holding', ['recipe.manage'])),
-    ).toEqual({});
+  it('lets headquarters see every card, drafts included', () => {
+    expect(buildCardVisibilityWhere(actor('holding'))).toEqual({});
   });
 
-  it('lets a permission administrator see every card', () => {
-    expect(
-      buildCardVisibilityWhere(actor(null, ['system.permission.manage'])),
-    ).toEqual({});
+  it('lets headquarters see every card even with other job roles listed', () => {
+    expect(buildCardVisibilityWhere(actor('store-manager,holding'))).toEqual(
+      {},
+    );
   });
 
   it('limits a store partner to published cards for the partner role', () => {
-    const where = buildCardVisibilityWhere(
-      actor('store-manager,STORE_MANAGER_PARTNER'),
-    );
-
-    expect(where).toEqual({
-      status: 'published',
-      jobRoles: {
-        some: { jobRole: { in: ['store-manager', 'STORE_MANAGER_PARTNER'] } },
-      },
-    });
+    expect(
+      buildCardVisibilityWhere(actor('store-manager,STORE_MANAGER_PARTNER')),
+    ).toEqual(ASSIGNED_ONLY(['store-manager', 'STORE_MANAGER_PARTNER']));
   });
 
   it('limits a regional manager to published cards for that role', () => {
-    expect(buildCardVisibilityWhere(actor('regional-manager'))).toEqual({
-      status: 'published',
-      jobRoles: { some: { jobRole: { in: ['regional-manager'] } } },
+    expect(buildCardVisibilityWhere(actor('regional-manager'))).toEqual(
+      ASSIGNED_ONLY(['regional-manager']),
+    );
+  });
+
+  it('does not let permissions open cards to non-headquarters staff', () => {
+    const permissions = ['recipe.manage', 'system.permission.manage'];
+
+    expect(
+      buildCardVisibilityWhere(actor('store-manager', permissions)),
+    ).toEqual(ASSIGNED_ONLY(['store-manager']));
+    expect(buildCardVisibilityWhere(actor(null, permissions))).toEqual({
+      id: -1,
     });
   });
 
-  it('does not treat management job titles as administrators', () => {
+  it('does not treat other management job titles as headquarters', () => {
     for (const role of [
-      'holding',
       'store-manager',
       'front-manager',
+      'back-manager',
       'back-assistant',
     ]) {
       expect(buildCardVisibilityWhere(actor(role))).toHaveProperty(
