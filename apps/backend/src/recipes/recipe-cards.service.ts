@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MediaFile, MediaService } from '../media/media.service';
 import { RecipeActor, RecipeCardPageItem } from './recipes.types';
-import { RecipesService } from './recipes.service';
+import { buildCardVisibilityWhere } from './recipe-card-visibility';
 
 type CardRecord = {
   id: number;
@@ -46,7 +46,6 @@ function comparePages(a: RecipeCardPageItem, b: RecipeCardPageItem): number {
 export class RecipeCardsService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly recipesService: RecipesService,
     private readonly mediaService: MediaService,
   ) {}
 
@@ -56,7 +55,7 @@ export class RecipeCardsService {
   ): Promise<RecipeCardPageItem[]> {
     const records = (await this.prismaService.recipe.findMany({
       where: {
-        ...this.recipesService.buildVisibilityWhere(actor),
+        ...buildCardVisibilityWhere(actor),
         cardPdfObjectKey: CARD_PDF_NOT_NULL,
         ...(categoryId !== undefined ? { categoryId } : {}),
       },
@@ -76,7 +75,7 @@ export class RecipeCardsService {
   async getCardPdf(actor: RecipeActor, id: number): Promise<MediaFile> {
     const record = await this.prismaService.recipe.findFirst({
       where: {
-        ...this.recipesService.buildVisibilityWhere(actor),
+        ...buildCardVisibilityWhere(actor),
         id,
         cardPdfObjectKey: CARD_PDF_NOT_NULL,
       },

@@ -45,7 +45,7 @@ type RecipeLocalizedText = {
   fr: string;
 };
 
-function parseJobRoles(jobRole: string | null): string[] {
+export function parseJobRoles(jobRole: string | null): string[] {
   return `${jobRole ?? ''}`
     .split(',')
     .map((role) => role.trim())
