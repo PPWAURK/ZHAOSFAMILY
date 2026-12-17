@@ -79,6 +79,9 @@ type OrdersPrismaServiceMock = {
   purchaseReturnItem: {
     findMany: AsyncMock;
   };
+  legacyUserManagedRestaurant: {
+    findMany: AsyncMock;
+  };
   $transaction: jest.MockedFunction<
     (
       callback: (tx: TransactionClientMock) => Promise<unknown>,
@@ -182,6 +185,9 @@ describe('OrdersService', () => {
       },
       purchaseReturnItem: {
         findMany: createAsyncMock(),
+      },
+      legacyUserManagedRestaurant: {
+        findMany: createAsyncMock().mockResolvedValue([]),
       },
       $transaction: jest.fn((callback) =>
         callback({
@@ -1095,5 +1101,185 @@ describe('OrdersService', () => {
       where: { purchaseOrder: Record<string, unknown> };
     };
     expect(where.where.purchaseOrder.restaurantId).toBeUndefined();
+  });
+
+  describe('store scope for order returns', () => {
+    const scopeFor = async (jobRole: string, permissions: string[] = []) => {
+      prismaService.purchaseReturn.findMany.mockResolvedValue([]);
+      await service.listOrderReturns({
+        id: 1,
+        restaurantId: 3,
+        jobRole,
+        permissions,
+      });
+      const call = prismaService.purchaseReturn.findMany.mock.calls.at(
+        -1,
+      )?.[0] as {
+        where: Record<string, unknown>;
+      };
+      return call.where;
+    };
+
+    it('gives holding among several roles, with spaces, all stores', async () => {
+      expect(await scopeFor(' store-manager , holding ')).toEqual({});
+    });
+
+    it('no longer treats the permission manager as holding', async () => {
+      expect(
+        await scopeFor('store-manager', ['system.permission.manage']),
+      ).toEqual({ restaurantId: 3 });
+    });
+
+    it('matches job roles case-insensitively: HOLDING is holding, the RM alias stays on its own store', async () => {
+      expect(await scopeFor('HOLDING')).toEqual({});
+      expect(await scopeFor('Store-Manager')).toEqual({ restaurantId: 3 });
+      expect(await scopeFor('RM')).toEqual({ restaurantId: 3 });
+    });
+  });
+
+  describe('regional manager read scope', () => {
+    const regional = {
+      id: 20,
+      restaurantId: 3,
+      jobRole: 'regional-manager',
+      permissions: [],
+    };
+
+    beforeEach(() => {
+      prismaService.legacyUserManagedRestaurant.findMany.mockResolvedValue([
+        { restaurantId: 8 },
+        { restaurantId: 9 },
+      ]);
+    });
+
+    it('lists orders of the own store and every managed store', async () => {
+      prismaService.purchaseOrder.findMany.mockResolvedValue([]);
+      prismaService.supplier.findMany.mockResolvedValue([]);
+
+      await service.listOrders(regional, {} as never);
+
+      expect(
+        prismaService.legacyUserManagedRestaurant.findMany,
+      ).toHaveBeenCalledWith({
+        where: { userId: 20 },
+        select: { restaurantId: true },
+      });
+      expect(prismaService.purchaseOrder.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { restaurantId: { in: [3, 8, 9] } },
+        }),
+      );
+    });
+
+    it('lists order returns of the own store and every managed store', async () => {
+      prismaService.purchaseReturn.findMany.mockResolvedValue([]);
+
+      await service.listOrderReturns(regional);
+
+      expect(prismaService.purchaseReturn.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { restaurantId: { in: [3, 8, 9] } },
+        }),
+      );
+    });
+
+    it('aggregates stats over all managed stores and offers them as choices', async () => {
+      prismaService.purchaseOrderItem.groupBy.mockResolvedValue([]);
+      prismaService.purchaseOrderItem.findMany.mockResolvedValue([]);
+      prismaService.supplier.findMany.mockResolvedValue([]);
+      prismaService.restaurant.findMany.mockResolvedValue([
+        { id: 3, name: 'A' },
+        { id: 8, name: 'B' },
+        { id: 9, name: 'C' },
+      ]);
+
+      const result = await service.getProductOrderStats(regional, {});
+
+      expect(result.canViewAllStores).toBe(true);
+      expect(result.restaurantId).toBeNull();
+      expect(result.stores).toHaveLength(3);
+      expect(prismaService.restaurant.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: { in: [3, 8, 9] } } }),
+      );
+      const call = prismaService.purchaseOrderItem.groupBy.mock.calls[0][0] as {
+        where: { purchaseOrder: Record<string, unknown> };
+      };
+      expect(call.where.purchaseOrder.restaurantId).toEqual({
+        in: [3, 8, 9],
+      });
+    });
+
+    it('lets stats target one managed store but not a foreign one', async () => {
+      prismaService.purchaseOrderItem.groupBy.mockResolvedValue([]);
+      prismaService.purchaseOrderItem.findMany.mockResolvedValue([]);
+      prismaService.supplier.findMany.mockResolvedValue([]);
+      prismaService.restaurant.findMany.mockResolvedValue([]);
+
+      const result = await service.getProductOrderStats(regional, {
+        restaurantId: 8,
+      });
+      expect(result.restaurantId).toBe(8);
+
+      await expect(
+        service.getProductOrderStats(regional, { restaurantId: 50 }),
+      ).rejects.toEqual(
+        new ForbiddenException('ORDER_OUTSIDE_RESTAURANT_SCOPE'),
+      );
+    });
+
+    it('reads a managed store order but rejects a foreign one', async () => {
+      const orderIn = (restaurantId: number) => ({
+        id: 42,
+        number: 'PO-1',
+        supplierId: 1,
+        restaurantId,
+        deliveryDate: new Date('2026-04-30T00:00:00.000Z'),
+        supplier: { id: 1, name: 'Metro' },
+        items: [],
+      });
+      prismaService.purchaseReturnItem.findMany.mockResolvedValue([]);
+
+      prismaService.purchaseOrder.findUnique.mockResolvedValue(orderIn(8));
+      await expect(
+        service.getOrderReturnDraft(42, regional),
+      ).resolves.toMatchObject({ orderId: 42 });
+
+      prismaService.purchaseOrder.findUnique.mockResolvedValue(orderIn(50));
+      await expect(service.getOrderReturnDraft(42, regional)).rejects.toEqual(
+        new ForbiddenException('ORDER_OUTSIDE_RESTAURANT_SCOPE'),
+      );
+    });
+
+    it('still blocks editing orders of managed stores', async () => {
+      prismaService.purchaseOrder.findUnique.mockResolvedValue({
+        id: 42,
+        supplierId: 1,
+        restaurantId: 8,
+        bonFileName: 'order.pdf',
+        returns: [],
+        items: [],
+      });
+
+      await expect(service.deleteOrder(42, regional)).rejects.toEqual(
+        new ForbiddenException('ORDER_OUTSIDE_RESTAURANT_SCOPE'),
+      );
+    });
+
+    it('does not query managed stores for other job roles', async () => {
+      prismaService.purchaseOrder.findMany.mockResolvedValue([]);
+      prismaService.supplier.findMany.mockResolvedValue([]);
+
+      await service.listOrders(
+        { ...regional, jobRole: 'store-manager' },
+        {} as never,
+      );
+
+      expect(
+        prismaService.legacyUserManagedRestaurant.findMany,
+      ).not.toHaveBeenCalled();
+      expect(prismaService.purchaseOrder.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { restaurantId: 3 } }),
+      );
+    });
   });
 });

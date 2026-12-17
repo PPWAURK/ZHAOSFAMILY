@@ -6,6 +6,11 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { renameSync } from 'fs';
+import {
+  resolveStoreScope,
+  splitJobRoles,
+  type StoreScope,
+} from '../auth/access-scope';
 import { ORDER_CREATION_JOB_ROLE_VALUES } from '../auth/job-roles';
 import { PrismaService } from '../prisma/prisma.service';
 import { SuppliersService } from '../suppliers/suppliers.service';
@@ -155,8 +160,9 @@ type OrderStockContext = {
   occurredAt: Date;
   userId: number;
 };
+// Job roles are compared lowercased (splitJobRoles), so the allow-list is too.
 const ORDER_CREATION_JOB_ROLES = new Set<string>(
-  ORDER_CREATION_JOB_ROLE_VALUES,
+  ORDER_CREATION_JOB_ROLE_VALUES.map((role) => role.toLowerCase()),
 );
 
 @Injectable()
@@ -333,10 +339,9 @@ export class OrdersService {
     actor: OrderActor,
     request: OrdersRequestContext,
   ): Promise<unknown[]> {
-    const canViewAllStores = this.hasHoldingScope(actor);
-    const where: Prisma.PurchaseOrderWhereInput = canViewAllStores
-      ? {}
-      : { restaurantId: actor.restaurantId };
+    const where: Prisma.PurchaseOrderWhereInput = this.buildRestaurantWhere(
+      await this.resolveReadScope(actor),
+    );
 
     const [orders, orderableSupplierIds] = await Promise.all([
       this.prismaService.purchaseOrder.findMany({
@@ -396,23 +401,69 @@ export class OrdersService {
   }
 
   private hasHoldingScope(actor: OrderActor): boolean {
-    const roles = `${actor.jobRole ?? ''}`
-      .split(',')
-      .map((role) => role.trim());
+    return splitJobRoles(actor.jobRole).includes('holding');
+  }
 
-    return (
-      roles.includes('holding') ||
-      (actor.permissions ?? []).includes('system.permission.manage')
-    );
+  /**
+   * Stores the actor may read orders of. Writes stay limited to the actor's own
+   * store (see canManageRestaurantOrder). Regional managers read their own
+   * store plus the stores they manage; the managed-stores lookup only happens
+   * for them.
+   */
+  private async resolveReadScope(actor: OrderActor): Promise<StoreScope> {
+    if (this.hasHoldingScope(actor)) {
+      return { kind: 'all' };
+    }
+
+    if (!splitJobRoles(actor.jobRole).includes('regional-manager')) {
+      return { kind: 'stores', restaurantIds: [actor.restaurantId] };
+    }
+
+    const managed =
+      await this.prismaService.legacyUserManagedRestaurant.findMany({
+        where: { userId: actor.id },
+        select: { restaurantId: true },
+      });
+
+    return resolveStoreScope({
+      jobRole: 'regional-manager',
+      restaurantId: actor.restaurantId,
+      managedRestaurantIds: managed.map((row) => row.restaurantId),
+    });
+  }
+
+  private buildRestaurantWhere(scope: StoreScope): {
+    restaurantId?: number | { in: number[] };
+  } {
+    if (scope.kind === 'all') {
+      return {};
+    }
+
+    const ids = scope.kind === 'stores' ? [...scope.restaurantIds] : [];
+
+    return ids.length === 1
+      ? { restaurantId: ids[0] }
+      : { restaurantId: { in: ids } };
   }
 
   async getProductOrderStats(
     actor: OrderActor,
     query: { from?: string; to?: string; restaurantId?: number },
   ): Promise<ProductOrderStats> {
-    const canViewAllStores = this.hasHoldingScope(actor);
-    // A store user is always pinned to their own restaurant; only holding may
-    // target another store (or all stores when no restaurantId is given).
+    const scope = await this.resolveReadScope(actor);
+    const scopeIds = scope.kind === 'stores' ? scope.restaurantIds : [];
+    const canViewAllStores = scope.kind === 'all' || scopeIds.length > 1;
+    // A single-store user is pinned to their own restaurant. Holding and
+    // multi-store viewers may target one store they can read, or all of them
+    // when no restaurantId is given.
+    if (
+      scope.kind === 'stores' &&
+      canViewAllStores &&
+      query.restaurantId !== undefined &&
+      !scopeIds.includes(query.restaurantId)
+    ) {
+      throw new ForbiddenException('ORDER_OUTSIDE_RESTAURANT_SCOPE');
+    }
     const targetRestaurantId = canViewAllStores
       ? (query.restaurantId ?? null)
       : actor.restaurantId;
@@ -434,7 +485,7 @@ export class OrdersService {
       purchaseOrder: {
         ...(targetRestaurantId !== null
           ? { restaurantId: targetRestaurantId }
-          : {}),
+          : this.buildRestaurantWhere(scope)),
         ...(query.from || query.to ? { createdAt } : {}),
       },
     };
@@ -459,6 +510,9 @@ export class OrdersService {
       }),
       canViewAllStores
         ? this.prismaService.restaurant.findMany({
+            ...(scope.kind === 'stores'
+              ? { where: { id: { in: [...scopeIds] } } }
+              : {}),
             select: { id: true, name: true },
             orderBy: { id: 'asc' },
           })
@@ -558,7 +612,7 @@ export class OrdersService {
       throw new NotFoundException('ORDER_NOT_FOUND');
     }
 
-    this.assertRestaurantReadScope(actor, order.restaurantId);
+    await this.assertRestaurantReadScope(actor, order.restaurantId);
 
     const supplierIsOrderable = await this.suppliersService.isSupplierOrderable(
       order.supplierId,
@@ -794,9 +848,9 @@ export class OrdersService {
   }
 
   async listOrderReturns(actor: OrderActor): Promise<unknown[]> {
-    const where: Prisma.PurchaseReturnWhereInput = this.hasHoldingScope(actor)
-      ? {}
-      : { restaurantId: actor.restaurantId };
+    const where: Prisma.PurchaseReturnWhereInput = this.buildRestaurantWhere(
+      await this.resolveReadScope(actor),
+    );
 
     const returns = await this.prismaService.purchaseReturn.findMany({
       where,
@@ -860,7 +914,7 @@ export class OrdersService {
       throw new NotFoundException('ORDER_NOT_FOUND');
     }
 
-    this.assertRestaurantReadScope(actor, order.restaurantId);
+    await this.assertRestaurantReadScope(actor, order.restaurantId);
 
     const returnedItems = await this.prismaService.purchaseReturnItem.findMany({
       where: { purchaseReturn: { purchaseOrderId: orderId } },
@@ -1101,7 +1155,7 @@ export class OrdersService {
       throw new NotFoundException('ORDER_NOT_FOUND');
     }
 
-    this.assertRestaurantReadScope(actor, order.restaurantId);
+    await this.assertRestaurantReadScope(actor, order.restaurantId);
 
     const expectedFileName = this.buildOrderFileName(
       order.restaurant.name,
@@ -1634,24 +1688,25 @@ export class OrdersService {
   }
 
   private assertCanCreateOrder(actor: OrderActor): void {
-    const canCreateOrder = `${actor.jobRole ?? ''}`
-      .split(',')
-      .map((role) => role.trim())
-      .some((role) => ORDER_CREATION_JOB_ROLES.has(role));
+    const canCreateOrder = splitJobRoles(actor.jobRole).some((role) =>
+      ORDER_CREATION_JOB_ROLES.has(role),
+    );
 
     if (!canCreateOrder) {
       throw new ForbiddenException('ORDER_CREATE_FORBIDDEN');
     }
   }
 
-  private assertRestaurantReadScope(
+  private async assertRestaurantReadScope(
     actor: OrderActor,
     restaurantId: number,
-  ): void {
-    if (
-      !this.hasHoldingScope(actor) &&
-      !this.canManageRestaurantOrder(actor, restaurantId)
-    ) {
+  ): Promise<void> {
+    const scope = await this.resolveReadScope(actor);
+    const canRead =
+      scope.kind === 'all' ||
+      (scope.kind === 'stores' && scope.restaurantIds.includes(restaurantId));
+
+    if (!canRead) {
       throw new ForbiddenException('ORDER_OUTSIDE_RESTAURANT_SCOPE');
     }
   }
