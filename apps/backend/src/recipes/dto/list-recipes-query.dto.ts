@@ -20,6 +20,12 @@ export class ListRecipesQueryDto {
   category?: string;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  categoryId?: number;
+
+  @IsOptional()
   @IsString()
   @MaxLength(100)
   search?: string;

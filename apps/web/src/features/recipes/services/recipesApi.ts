@@ -3,6 +3,7 @@ import type {
   CreateRecipeRequest,
   ListRecipesQuery,
   Recipe,
+  RecipeCategory,
   UpdateRecipeRequest,
 } from "@zhao/types";
 import { API_URL, apiClient } from "@/shared/api/api-client";
@@ -15,6 +16,10 @@ type RecipeImageUploadResult = {
 
 export function fetchRecipes(query?: ListRecipesQuery): Promise<Recipe[]> {
   return recipesApi.list(query);
+}
+
+export function fetchRecipeCategories(): Promise<RecipeCategory[]> {
+  return recipesApi.categories();
 }
 
 export function createRecipe(input: CreateRecipeRequest): Promise<Recipe> {

@@ -137,6 +137,25 @@ export const recipeStyles = StyleSheet.create(
       height: 196,
       width: "100%",
     },
+    cardInfoLabel: {
+      color: colors.ink40,
+      fontFamily: "monospace",
+      fontSize: 10,
+      fontWeight: "700",
+      letterSpacing: 0.6,
+    },
+    cardInfoRow: {
+      borderBottomColor: colors.ink10,
+      borderBottomWidth: 1,
+      gap: 4,
+      paddingBottom: 10,
+    },
+    cardInfoValue: {
+      color: colors.ink,
+      fontFamily: "serif",
+      fontSize: 15,
+      lineHeight: 22,
+    },
     ingredientAmount: {
       color: colors.red,
       fontFamily: "monospace",

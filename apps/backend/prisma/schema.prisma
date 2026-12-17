@@ -875,17 +875,39 @@ model Recipe {
   status             String             @default("draft") @db.VarChar(20)
   createdByUserId    Int?               @map("created_by_user_id")
   updatedByUserId    Int?               @map("updated_by_user_id")
+  categoryId         Int?               @map("category_id")
+  /// Stable key of the printed card this recipe was imported from (idempotent import).
+  sourceKey          String?            @unique @map("source_key") @db.VarChar(64)
+  /// Printed card fields: utilisation, utensils, allergens, storage, shelf life (zh/fr).
+  cardDetails        Json?              @map("card_details")
+  cardPdfObjectKey   String?            @map("card_pdf_object_key") @db.VarChar(255)
   createdAt          DateTime           @default(now()) @map("created_at")
   updatedAt          DateTime           @updatedAt @map("updated_at")
   createdBy          User?              @relation("RecipeCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   updatedBy          User?              @relation("RecipeUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  refCategory        RecipeCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   jobRoles           RecipeJobRole[]
   ingredients        RecipeIngredient[]
   steps              RecipeStep[]
 
   @@index([status, category])
   @@index([createdAt])
+  @@index([categoryId])
   @@map("recipes")
+}
+
+model RecipeCategory {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique @db.VarChar(40)
+  nameZh    String   @map("name_zh") @db.VarChar(100)
+  nameFr    String   @map("name_fr") @db.VarChar(100)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  recipes   Recipe[]
+
+  @@map("recipe_categories")
 }
 
 model RecipeJobRole {
@@ -900,15 +922,17 @@ model RecipeJobRole {
 }
 
 model RecipeIngredient {
-  id        Int     @id @default(autoincrement())
-  recipeId  Int     @map("recipe_id")
-  name      String  @db.VarChar(255)
-  nameFr    String? @map("name_fr") @db.VarChar(255)
-  quantity  Decimal @db.Decimal(10, 2)
-  unit      String  @db.VarChar(30)
-  unitFr    String? @map("unit_fr") @db.VarChar(30)
-  sortOrder Int     @default(0) @map("sort_order")
-  recipe    Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  id          Int     @id @default(autoincrement())
+  recipeId    Int     @map("recipe_id")
+  name        String  @db.VarChar(255)
+  nameFr      String? @map("name_fr") @db.VarChar(255)
+  quantity    Decimal @db.Decimal(10, 2)
+  unit        String  @db.VarChar(30)
+  unitFr      String? @map("unit_fr") @db.VarChar(30)
+  /// Original quantity text from the source card, kept when it does not fit quantity + unit.
+  rawQuantity String? @map("raw_quantity") @db.VarChar(255)
+  sortOrder   Int     @default(0) @map("sort_order")
+  recipe      Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
   @@index([recipeId, sortOrder])
   @@map("recipe_ingredients")

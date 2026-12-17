@@ -1,5 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsDefined, IsNumber, Min, ValidateNested } from 'class-validator';
+import {
+  IsDefined,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import {
   RecipeLocalizedLabelDto,
   RecipeLocalizedUnitDto,
@@ -23,4 +31,9 @@ export class RecipeIngredientDto {
   @ValidateNested()
   @Type(() => RecipeLocalizedUnitDto)
   unit!: RecipeLocalizedUnitDto;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  rawQuantity?: string;
 }
