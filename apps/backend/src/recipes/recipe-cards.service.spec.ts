@@ -1,9 +1,12 @@
 import { NotFoundException } from '@nestjs/common';
 import type { MediaFile } from '../media/media.service';
 import { RecipeCardsService } from './recipe-cards.service';
-import { RecipesService } from './recipes.service';
 
-const manager = { id: 1, jobRole: 'store-manager', permissions: [] };
+const manager = {
+  id: 1,
+  jobRole: 'holding',
+  permissions: ['recipe.manage'],
+};
 const employee = { id: 2, jobRole: 'cook', permissions: [] };
 
 function cardRecord(overrides: Record<string, unknown> = {}) {
@@ -37,12 +40,7 @@ function setup() {
   const media = {
     getFile: jest.fn(),
   };
-  const recipes = new RecipesService(prisma as never);
-  const service = new RecipeCardsService(
-    prisma as never,
-    recipes,
-    media as never,
-  );
+  const service = new RecipeCardsService(prisma as never, media as never);
 
   return { prisma, media, service };
 }
