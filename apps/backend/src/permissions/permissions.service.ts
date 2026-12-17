@@ -13,6 +13,7 @@ import { ACCOUNT_STATUS } from '../auth/account-status';
 import { accountApprovedNotification } from '../notifications/notification-content';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { splitJobRoles } from '../auth/access-scope';
 import { JOB_ROLE_VALUES } from '../auth/job-roles';
 import { UpdateUserApprovalDto } from './dto/update-user-approval.dto';
 import { SendEmployeeInvitationDto } from './dto/send-employee-invitation.dto';
@@ -97,7 +98,6 @@ const ELEVATED_APPLICATION_JOB_ROLES = new Set([
   STORE_MANAGER_JOB_ROLE,
 ]);
 const MANAGE_STORE_JOB_ROLES_PERMISSION = 'employee.job_role.manage_store';
-const SYSTEM_PERMISSION_MANAGE = 'system.permission.manage';
 const STORE_MANAGER_ASSIGNABLE_JOB_ROLE_VALUES = new Set([
   'front-manager',
   'back-manager',
@@ -1014,10 +1014,7 @@ export class PermissionsService {
   }
 
   private hasHoldingScope(viewer: AuthUser): boolean {
-    return (
-      this.parseJobRoles(viewer.jobRole).has(HOLDING_JOB_ROLE) ||
-      viewer.permissions.includes(SYSTEM_PERMISSION_MANAGE)
-    );
+    return this.parseJobRoles(viewer.jobRole).has(HOLDING_JOB_ROLE);
   }
 
   private async resolveAssignableJobRole(
@@ -1177,12 +1174,7 @@ export class PermissionsService {
   }
 
   private parseJobRoles(jobRole: string | null | undefined): Set<string> {
-    return new Set(
-      `${jobRole || ''}`
-        .split(',')
-        .map((role) => role.trim())
-        .filter(Boolean),
-    );
+    return new Set(splitJobRoles(jobRole));
   }
 
   private async getUser(userId: number): Promise<PermissionUserItem> {

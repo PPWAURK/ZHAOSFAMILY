@@ -38,6 +38,17 @@ describe('RecipesService', () => {
     );
   });
 
+  it('matches job roles case-insensitively and with spaces', async () => {
+    await service.list(
+      { id: 2, jobRole: ' Front-Cashier , HOLDING ', permissions: [] },
+      {},
+    );
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: {} }),
+    );
+  });
+
   it('allows management roles to list draft and published recipes', async () => {
     await service.list(
       {
@@ -55,7 +66,18 @@ describe('RecipesService', () => {
     );
   });
 
-  it('allows system administrators to list every recipe', async () => {
+  it('allows recipe managers to list every recipe', async () => {
+    await service.list(
+      { id: 3, jobRole: 'front-cashier', permissions: ['recipe.manage'] },
+      {},
+    );
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: {} }),
+    );
+  });
+
+  it('does not let the permission manager list every recipe by that permission alone', async () => {
     await service.list(
       {
         id: 3,
@@ -67,7 +89,10 @@ describe('RecipesService', () => {
 
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: {},
+        where: {
+          status: 'published',
+          jobRoles: { some: { jobRole: { in: ['front-cashier'] } } },
+        },
       }),
     );
   });

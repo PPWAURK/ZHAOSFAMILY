@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import { splitJobRoles } from '../auth/access-scope';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateRecipeDto } from './dto/create-recipe.dto';
 import type { ListRecipesQueryDto } from './dto/list-recipes-query.dto';
@@ -22,7 +23,6 @@ const MANAGEMENT_JOB_ROLES = new Set([
   'back-assistant',
 ]);
 const RECIPE_MANAGE_PERMISSION = 'recipe.manage';
-const SYSTEM_PERMISSION_MANAGE = 'system.permission.manage';
 const MAX_PAGE_SIZE = 100;
 
 const RECIPE_INCLUDE = {
@@ -38,13 +38,6 @@ type RecipeLocalizedText = {
   zh: string;
   fr: string;
 };
-
-function parseJobRoles(jobRole: string | null): string[] {
-  return `${jobRole ?? ''}`
-    .split(',')
-    .map((role) => role.trim())
-    .filter(Boolean);
-}
 
 function normalizeTextList(values: string[]): string[] {
   return [...new Set(values.map((value) => value.trim()).filter(Boolean))];
@@ -315,7 +308,7 @@ export class RecipesService {
       return {};
     }
 
-    const roles = parseJobRoles(actor.jobRole);
+    const roles = splitJobRoles(actor.jobRole);
     if (roles.length === 0) {
       return { id: -1 };
     }
@@ -329,8 +322,7 @@ export class RecipesService {
   private canManage(actor: RecipeActor): boolean {
     return (
       actor.permissions.includes(RECIPE_MANAGE_PERMISSION) ||
-      actor.permissions.includes(SYSTEM_PERMISSION_MANAGE) ||
-      parseJobRoles(actor.jobRole).some((role) =>
+      splitJobRoles(actor.jobRole).some((role) =>
         MANAGEMENT_JOB_ROLES.has(role),
       )
     );
