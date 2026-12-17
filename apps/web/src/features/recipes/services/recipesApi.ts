@@ -3,6 +3,7 @@ import type {
   CreateRecipeRequest,
   ListRecipesQuery,
   Recipe,
+  RecipeCardPage,
   RecipeCategory,
   UpdateRecipeRequest,
 } from "@zhao/types";
@@ -20,6 +21,22 @@ export function fetchRecipes(query?: ListRecipesQuery): Promise<Recipe[]> {
 
 export function fetchRecipeCategories(): Promise<RecipeCategory[]> {
   return recipesApi.categories();
+}
+
+export function fetchRecipeCardPages(): Promise<RecipeCardPage[]> {
+  return recipesApi.cardPages();
+}
+
+/**
+ * Downloads a card's PDF with the session token and returns an object URL the
+ * viewer can open. The caller must `URL.revokeObjectURL` it when done.
+ */
+export async function fetchRecipeCardPdfUrl(cardId: number): Promise<string> {
+  const blob = await apiClient.get<Blob>(`/recipes/cards/${cardId}/pdf`, {
+    responseType: "blob",
+  });
+
+  return URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
 }
 
 export function createRecipe(input: CreateRecipeRequest): Promise<Recipe> {

@@ -13,7 +13,13 @@ type PdfCanvasViewerProps = {
   pagesClassName: string;
   source: string;
   title: string;
+  /** "width" (default) fills the width; "page" shows each whole page inside the box. */
+  fit?: "width" | "page";
+  /** Multiplier on top of `fit` (1 = fitted). Larger values make the pages scroll. */
+  zoom?: number;
 };
+
+const MAX_CANVAS_PIXEL_WIDTH = 4096;
 
 type PdfJsPage = {
   getViewport: (options: { scale: number }) => {
@@ -75,12 +81,26 @@ function loadPdfJs(): Promise<PdfJsLibrary> {
   return pdfJsPromise;
 }
 
-async function renderPdfPage(page: PdfJsPage, container: HTMLDivElement): Promise<void> {
+async function renderPdfPage(
+  page: PdfJsPage,
+  container: HTMLDivElement,
+  fit: "width" | "page",
+  zoom: number,
+): Promise<void> {
   const baseViewport = page.getViewport({ scale: 1 });
   const availableWidth = Math.max(container.clientWidth - 24, 1);
-  const viewport = page.getViewport({
-    scale: availableWidth / baseViewport.width,
-  });
+  const availableHeight = Math.max(container.clientHeight - 24, 1);
+  const widthScale = availableWidth / baseViewport.width;
+  const fittedScale =
+    fit === "page" ? Math.min(widthScale, availableHeight / baseViewport.height) : widthScale;
+  const scale = fittedScale * zoom;
+  // Page-fit pages are small on screen, so draw them at device resolution to stay sharp.
+  const cssWidth = baseViewport.width * scale;
+  const pixelRatio =
+    fit === "page"
+      ? Math.max(1, Math.min(window.devicePixelRatio || 1, 3, MAX_CANVAS_PIXEL_WIDTH / cssWidth))
+      : 1;
+  const viewport = page.getViewport({ scale: scale * pixelRatio });
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
 
@@ -88,8 +108,8 @@ async function renderPdfPage(page: PdfJsPage, container: HTMLDivElement): Promis
 
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
-  canvas.style.width = `${viewport.width}px`;
-  canvas.style.height = `${viewport.height}px`;
+  canvas.style.width = `${viewport.width / pixelRatio}px`;
+  canvas.style.height = `${viewport.height / pixelRatio}px`;
   container.appendChild(canvas);
 
   await page.render({ canvasContext: context, viewport }).promise;
@@ -102,6 +122,8 @@ export default function PdfCanvasViewer({
   pagesClassName,
   source,
   title,
+  fit = "width",
+  zoom = 1,
 }: PdfCanvasViewerProps): React.JSX.Element {
   const pagesRef = useRef<HTMLDivElement>(null);
   const [hasError, setHasError] = useState(false);
@@ -132,7 +154,7 @@ export default function PdfCanvasViewer({
           if (isCancelled) return;
 
           const page = await pdfDocument.getPage(pageNumber);
-          await renderPdfPage(page, pages);
+          await renderPdfPage(page, pages, fit, zoom);
         }
       } catch {
         if (!isCancelled) setHasError(true);
@@ -148,7 +170,7 @@ export default function PdfCanvasViewer({
       loadingTask?.destroy();
       pdfDocument?.destroy();
     };
-  }, [source]);
+  }, [source, fit, zoom]);
 
   return (
     <div className={className} aria-label={title}>
