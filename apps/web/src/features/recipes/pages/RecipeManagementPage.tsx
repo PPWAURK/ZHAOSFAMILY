@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import type {
   CreateRecipeRequest,
   Recipe,
+  RecipeCategory,
   RecipeIngredientInput,
   RecipeLocalizedText,
   RecipeStatus,
@@ -16,15 +17,17 @@ import {
   DASHBOARD_LANGUAGES,
   DASHBOARD_MENU_LABELS,
 } from "@/features/dashboard/constants/dashboard-copy";
+import RecipeCardDetailsPanel from "@/features/recipes/components/RecipeCardDetailsPanel";
 import { RECIPE_ROLE_OPTIONS } from "@/features/recipes/constants/recipe-role-options";
 import {
   createRecipe,
+  fetchRecipeCategories,
   fetchRecipes,
   resolveRecipeImageUrl,
   updateRecipe,
   uploadRecipeImage,
 } from "@/features/recipes/services/recipesApi";
-import { Field, TextArea, TextField } from "@/shared/ui";
+import { Field, Select, TextArea, TextField } from "@/shared/ui";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import styles from "@/features/recipes/recipe-management-page.module.css";
 
@@ -50,7 +53,12 @@ function toEditableRecipe(recipe: Recipe): EditableRecipe {
     coverImageUrl: recipe.coverImageUrl ?? "",
     finishedImageUrl: recipe.finishedImageUrl ?? "",
     note: recipe.note ?? { zh: "", fr: "" },
-    ingredients: recipe.ingredients.map(({ name, quantity, unit }) => ({ name, quantity, unit })),
+    ingredients: recipe.ingredients.map(({ name, quantity, unit, rawQuantity }) => ({
+      name,
+      quantity,
+      unit,
+      ...(rawQuantity ? { rawQuantity } : {}),
+    })),
     steps: recipe.steps.map(({ instruction }) => ({ instruction })),
   };
 }
@@ -60,6 +68,8 @@ function createDraftRecipe(): EditableRecipe {
     id: `draft-${Date.now()}`,
     name: { zh: "未命名食谱", fr: "Recette sans nom" },
     category: { zh: "未分类", fr: "Non classée" },
+    categoryId: null,
+    cardDetails: null,
     tags: [],
     servings: 1,
     preparationMinutes: 0,
@@ -101,6 +111,7 @@ function toSaveRequest(recipe: EditableRecipe): CreateRecipeRequest {
       zh: recipe.category.zh.trim(),
       fr: recipe.category.fr.trim(),
     },
+    ...(recipe.categoryId ? { categoryId: recipe.categoryId } : {}),
     tags: recipe.tags,
     servings: recipe.servings,
     preparationMinutes: recipe.preparationMinutes,
@@ -167,6 +178,8 @@ export default function RecipeManagementPage() {
   const [selectedId, setSelectedId] = useState<number | string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | RecipeStatus>("all");
+  const [categories, setCategories] = useState<RecipeCategory[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [imageError, setImageError] = useState("");
@@ -191,10 +204,12 @@ export default function RecipeManagementPage() {
             .toLowerCase()
             .includes(query);
         const matchesStatus = statusFilter === "all" || recipe.status === statusFilter;
+        const matchesCategory =
+          categoryFilter === "all" || String(recipe.categoryId) === categoryFilter;
 
-        return matchesSearch && matchesStatus;
+        return matchesSearch && matchesStatus && matchesCategory;
       }),
-    [recipes, searchTerm, statusFilter],
+    [recipes, searchTerm, statusFilter, categoryFilter],
   );
 
   useEffect(() => {
@@ -217,6 +232,27 @@ export default function RecipeManagementPage() {
       isActive = false;
     };
   }, []);
+
+  useEffect(() => {
+    let isActive = true;
+
+    fetchRecipeCategories()
+      .then((loaded) => {
+        if (isActive) setCategories(loaded);
+      })
+      .catch(() => {
+        // The editor still works with the recipe's own category text.
+      });
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  function selectCategory(value: string): void {
+    const category = categories.find((item) => String(item.id) === value);
+    if (!category) return;
+    updateSelectedRecipe({ categoryId: category.id, category: category.name });
+  }
 
   function updateSelectedRecipe(patch: Partial<EditableRecipe>): void {
     if (!selectedRecipe) return;
@@ -244,7 +280,11 @@ export default function RecipeManagementPage() {
     if (!selectedRecipe) return;
     const ingredients = selectedRecipe.ingredients.map((ingredient, ingredientIndex) =>
       ingredientIndex === index
-        ? { ...ingredient, [field]: { ...ingredient[field], [language]: value } }
+        ? {
+            ...ingredient,
+            [field]: { ...ingredient[field], [language]: value },
+            ...(field === "unit" ? { rawQuantity: undefined } : {}),
+          }
         : ingredient,
     );
     updateSelectedRecipe({ ingredients });
@@ -254,7 +294,9 @@ export default function RecipeManagementPage() {
     if (!selectedRecipe) return;
     updateSelectedRecipe({
       ingredients: selectedRecipe.ingredients.map((ingredient, ingredientIndex) =>
-        ingredientIndex === index ? { ...ingredient, quantity: Number(value) } : ingredient,
+        ingredientIndex === index
+          ? { ...ingredient, quantity: Number(value), rawQuantity: undefined }
+          : ingredient,
       ),
     });
   }
@@ -434,6 +476,18 @@ export default function RecipeManagementPage() {
                 placeholder="搜索名称、分类或标签"
                 aria-label="搜索食谱"
               />
+              <Select
+                aria-label="按分类筛选"
+                value={categoryFilter}
+                onChange={setCategoryFilter}
+                options={[
+                  { value: "all", label: "全部分类" },
+                  ...categories.map((category) => ({
+                    value: String(category.id),
+                    label: `${category.name.zh} / ${category.name.fr}`,
+                  })),
+                ]}
+              />
               <div className={styles.statusFilters}>
                 {[
                   ["all", "全部"],
@@ -544,23 +598,27 @@ export default function RecipeManagementPage() {
                     }
                   />
                 </Field>
-                <Field label="分类（中文）">
-                  <TextField
-                    value={selectedRecipe.category.zh}
-                    onChange={(event) =>
-                      updateSelectedRecipe({
-                        category: { ...selectedRecipe.category, zh: event.target.value },
-                      })
-                    }
-                  />
-                </Field>
-                <Field label="Catégorie (FR)">
-                  <TextField
-                    value={selectedRecipe.category.fr}
-                    onChange={(event) =>
-                      updateSelectedRecipe({
-                        category: { ...selectedRecipe.category, fr: event.target.value },
-                      })
+                <Field label="分类 / Catégorie">
+                  <Select
+                    value={selectedRecipe.categoryId ?? ""}
+                    onChange={selectCategory}
+                    options={
+                      selectedRecipe.categoryId === null
+                        ? [
+                            {
+                              value: "",
+                              label: `${selectedRecipe.category.zh}（自定义）`,
+                              disabled: true,
+                            },
+                            ...categories.map((category) => ({
+                              value: String(category.id),
+                              label: `${category.name.zh} / ${category.name.fr}`,
+                            })),
+                          ]
+                        : categories.map((category) => ({
+                            value: String(category.id),
+                            label: `${category.name.zh} / ${category.name.fr}`,
+                          }))
                     }
                   />
                 </Field>
@@ -650,6 +708,9 @@ export default function RecipeManagementPage() {
                   ))}
                 </div>
               </section>
+              {selectedRecipe.cardDetails ? (
+                <RecipeCardDetailsPanel details={selectedRecipe.cardDetails} />
+              ) : null}
               <div className={styles.contentColumns}>
                 <section>
                   <div className={styles.sectionHeading}>
@@ -704,6 +765,11 @@ export default function RecipeManagementPage() {
                             updateIngredientText(index, "unit", "fr", event.target.value)
                           }
                         />
+                        {ingredient.rawQuantity ? (
+                          <small className={styles.rawQuantity}>
+                            原文用量：{ingredient.rawQuantity}
+                          </small>
+                        ) : null}
                       </div>
                     ))}
                   </div>

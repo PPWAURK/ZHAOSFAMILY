@@ -1,0 +1,50 @@
+.panel {
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.heading {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.heading h3 {
+  margin: 0;
+}
+
+.heading small {
+  color: rgba(10, 10, 10, 0.55);
+  font:
+    11px/1.4 "JetBrains Mono",
+    monospace;
+}
+
+.list {
+  display: grid;
+  gap: 10px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  gap: 4px;
+}
+
+.row dt {
+  color: rgba(10, 10, 10, 0.55);
+  font:
+    11px/1.4 "JetBrains Mono",
+    monospace;
+}
+
+.row dd {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}

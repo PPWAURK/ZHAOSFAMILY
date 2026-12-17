@@ -639,3 +639,11 @@
     padding: 0 0 16px;
   }
 }
+
+.rawQuantity {
+  color: rgba(10, 10, 10, 0.55);
+  font:
+    11px/1.4 "JetBrains Mono",
+    monospace;
+  grid-column: 1 / -1;
+}

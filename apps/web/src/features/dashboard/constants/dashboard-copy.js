@@ -107,6 +107,16 @@ export const DASHBOARD_NAV = [
         // 学习资料仅向总部（holding）账号开放。
         visibleForJobRoles: ["holding"],
       },
+      {
+        id: "recipes",
+        href: "/dashboard/recipes",
+        zh: "食谱管理",
+        en: "Recipe management",
+        fr: "Gestion des recettes",
+        // 与后端 RecipesService.canManage 保持一致：管理岗位或持有食谱/系统权限。
+        visibleForJobRoles: MANAGEMENT_JOB_ROLES,
+        visibleForPermissions: ["recipe.manage", "system.permission.manage"],
+      },
     ],
   },
   {
