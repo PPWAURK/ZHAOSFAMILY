@@ -10,6 +10,8 @@ import { ErrorState, EmptyState } from "@/components/ContentState";
 import { FeedbackPressable } from "@/components/FeedbackPressable";
 import { RemoteImage } from "@/components/RemoteImage";
 import type { AuthLanguage } from "@/features/auth/authCopy";
+import { RecipeCardInfo } from "@/features/recipes/RecipeCardInfo";
+import { getRecipeText, ingredientAmount } from "@/features/recipes/recipeDisplay";
 import { fetchRecipes } from "@/features/recipes/recipesApi";
 import { recipeStyles as styles } from "@/features/recipes/recipeStyles";
 import { MOBILE_API_URL } from "@/lib/env";
@@ -103,11 +105,6 @@ const COPY = {
   },
 };
 
-function scaledQuantity(quantity: number, factor: number): string {
-  const value = quantity * factor;
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
-}
-
 function formatRoleLabels(roles: string[]): string {
   if (roles.length === 0) return "未设置岗位";
 
@@ -139,10 +136,6 @@ function RecipeImage({
       style={style}
     />
   );
-}
-
-function getRecipeText(value: RecipeLocalizedText, language: AuthLanguage): string {
-  return language === "zh" ? value.zh || value.fr : value.fr || value.zh;
 }
 
 function RecipeTags({
@@ -300,15 +293,20 @@ export function RecipeModuleScreen({ isActive = true, language, user }: RecipeMo
         </View>
         <View style={styles.section}>
           <Text style={styles.sectionKicker}>02 · {copy.ingredients}</Text>
-          {selectedRecipe.ingredients.map((ingredient) => (
-            <View key={ingredient.id} style={styles.ingredientRow}>
-              <Text style={styles.ingredientName}>{getRecipeText(ingredient.name, language)}</Text>
-              <Text style={styles.ingredientAmount}>
-                {scaledQuantity(ingredient.quantity, multiplier)}
-              </Text>
-              <Text style={styles.ingredientUnit}>{getRecipeText(ingredient.unit, language)}</Text>
-            </View>
-          ))}
+          {selectedRecipe.ingredients.map((ingredient) => {
+            const amount = ingredientAmount(ingredient.quantity, multiplier);
+            return (
+              <View key={ingredient.id} style={styles.ingredientRow}>
+                <Text style={styles.ingredientName}>
+                  {getRecipeText(ingredient.name, language)}
+                </Text>
+                {amount ? <Text style={styles.ingredientAmount}>{amount}</Text> : null}
+                <Text style={styles.ingredientUnit}>
+                  {getRecipeText(ingredient.unit, language)}
+                </Text>
+              </View>
+            );
+          })}
         </View>
         <View style={styles.section}>
           <Text style={styles.sectionKicker}>03 · {copy.steps}</Text>
@@ -340,6 +338,11 @@ export function RecipeModuleScreen({ isActive = true, language, user }: RecipeMo
             <Text style={styles.noteText}>{getRecipeText(selectedRecipe.note, language)}</Text>
           </View>
         ) : null}
+        <RecipeCardInfo
+          details={selectedRecipe.cardDetails}
+          kicker={selectedRecipe.note ? "05" : "04"}
+          language={language}
+        />
       </View>
     );
   }

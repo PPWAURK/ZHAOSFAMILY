@@ -82,7 +82,7 @@ import { OrderModuleScreen } from "@/features/orders/OrderModuleScreen";
 import { ORDER_COPY } from "@/features/orders/orderCopy";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
 import { RecruitmentModuleScreen } from "@/features/recruitment/RecruitmentModuleScreen";
-import { RecipeModuleScreen } from "@/features/recipes/RecipeModuleScreen";
+import { RecipeCardLibraryScreen } from "@/features/recipes/RecipeCardLibraryScreen";
 import { ExamModuleScreen } from "@/features/exams/ExamModuleScreen";
 import { StoresModuleScreen } from "@/features/stores/StoresModuleScreen";
 import { InvitePartnerScreen } from "@/features/stores/InvitePartnerScreen";
@@ -1026,7 +1026,7 @@ export function DashboardHomeScreen({
                         onDirtyStateChange={handleRecruitmentDirtyStateChange}
                       />
                     ) : entryId === "recipes" ? (
-                      <RecipeModuleScreen
+                      <RecipeCardLibraryScreen
                         isActive={entryId === activeEntry}
                         language={language}
                         user={user}
