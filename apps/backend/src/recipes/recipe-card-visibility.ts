@@ -1,31 +1,25 @@
 import type { Prisma } from '@prisma/client';
-import { RECIPE_PERMISSIONS, SYSTEM_PERMISSIONS } from '../auth/permissions';
 import { parseJobRoles } from './recipes.service';
 import type { RecipeActor } from './recipes.types';
 
+const HEADQUARTERS_JOB_ROLE = 'holding';
 const NO_MATCH: Prisma.RecipeWhereInput = { id: -1 };
 
-function canSeeEveryCard(actor: RecipeActor): boolean {
-  return (
-    actor.permissions.includes(RECIPE_PERMISSIONS.manage) ||
-    actor.permissions.includes(SYSTEM_PERMISSIONS.managePermissions)
-  );
-}
-
 /**
- * Who may see recipe cards. Unlike the general recipe list, management job
- * titles (store manager, front/back manager, ...) get no automatic access:
- * only people who administer recipes see everything, everyone else needs a
- * published card assigned to one of their job roles.
+ * Who may see recipe cards. Headquarters sees everything, drafts included.
+ * Everyone else needs a published card assigned to one of their job roles, so
+ * a store manager only sees cards when the card was assigned to a role they
+ * hold (e.g. store partner, regional manager). Permissions and other
+ * management job titles grant nothing here.
  */
 export function buildCardVisibilityWhere(
   actor: RecipeActor,
 ): Prisma.RecipeWhereInput {
-  if (canSeeEveryCard(actor)) {
+  const roles = parseJobRoles(actor.jobRole);
+
+  if (roles.includes(HEADQUARTERS_JOB_ROLE)) {
     return {};
   }
-
-  const roles = parseJobRoles(actor.jobRole);
   if (roles.length === 0) {
     return NO_MATCH;
   }
