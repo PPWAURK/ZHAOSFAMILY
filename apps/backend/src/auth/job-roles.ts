@@ -50,3 +50,7 @@ export const JOB_ROLE_PATTERN = new RegExp(
 // really exist before they are assigned.
 export const JOB_ROLE_ASSIGNMENT_PATTERN =
   /^[A-Za-z0-9_-]{2,40}(,[A-Za-z0-9_-]{2,40})*$/;
+
+// Size of users.job_role. Several roles are stored comma-joined in that single
+// column, so keep this in sync with the column in schema.prisma.
+export const JOB_ROLE_MAX_LENGTH = 1024;
