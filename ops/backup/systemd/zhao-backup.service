@@ -1,0 +1,11 @@
+[Unit]
+Description=Zhao Family database and uploads backup
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+Environment=ZHAO_BACKUP_ENV_FILE=/etc/zhao-family/backup.env
+ExecStart=/opt/zhao-family/ops/backup/zhao-backup.sh
