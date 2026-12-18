@@ -116,16 +116,6 @@ export const DASHBOARD_NAV = [
         // 食谱卡片仅向总部、店长合伙人、区域经理开放（与后端 buildCardVisibilityWhere 保持一致）。
         visibleForJobRoles: ["holding", "STORE_MANAGER_PARTNER", "regional-manager"],
       },
-      {
-        id: "recipes",
-        href: "/dashboard/recipes",
-        zh: "食谱管理",
-        en: "Recipe management",
-        fr: "Gestion des recettes",
-        // 与后端 RecipesService.canManage 保持一致：管理岗位或持有食谱/系统权限。
-        visibleForJobRoles: MANAGEMENT_JOB_ROLES,
-        visibleForPermissions: ["recipe.manage", "system.permission.manage"],
-      },
     ],
   },
   {
