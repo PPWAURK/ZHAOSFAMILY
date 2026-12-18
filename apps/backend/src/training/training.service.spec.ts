@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { NotFoundException } from '@nestjs/common';
 import {
   resolveTrainingPositionCodes,
@@ -942,6 +943,50 @@ describe('TrainingService', () => {
           },
         },
       }),
+    );
+  });
+
+  it('retries when two concurrent progress updates collide on the unique key', async () => {
+    const { service, prismaService } = createService();
+    const progressRow = {
+      materialId: 12,
+      status: 'in_progress',
+      progressPct: 40,
+      lastOpenedAt: new Date('2026-05-05T08:00:00.000Z'),
+      completedAt: null,
+    };
+
+    prismaService.trainingMaterial.findUnique.mockResolvedValue({
+      id: 12,
+      positionId: 'FOH',
+      type: 'VIDEO',
+      isRequired: true,
+      isPrintable: false,
+      title: 'Greeting SOP',
+      description: null,
+      originalName: 'greeting.mp4',
+      mimeType: 'video/mp4',
+      sizeBytes: BigInt(120),
+      bucket: 'company-private-files',
+      objectKey: 'training/FOH/VIDEO/greeting.mp4',
+      createdAt: new Date('2026-04-27T08:00:00.000Z'),
+      updatedAt: new Date('2026-04-27T08:00:00.000Z'),
+    });
+    // ZHAO-BACKEND-4: the other request inserted the row first (P2002).
+    prismaService.trainingMaterialProgress.upsert
+      .mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('unique constraint', {
+          code: 'P2002',
+          clientVersion: 'test',
+        }),
+      )
+      .mockResolvedValueOnce(progressRow);
+
+    await expect(
+      service.updateProgress(7, 12, { status: 'in_progress', progressPct: 40 }),
+    ).resolves.toMatchObject({ materialId: 12, progressPct: 40 });
+    expect(prismaService.trainingMaterialProgress.upsert).toHaveBeenCalledTimes(
+      2,
     );
   });
 

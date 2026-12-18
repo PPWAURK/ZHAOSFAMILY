@@ -1,57 +1,99 @@
+import { Prisma } from '@prisma/client';
 import { TrafficService } from './traffic.service';
 
 describe('TrafficService', () => {
-  it('increments pageviews and new visitors in one transaction', async () => {
-    type UpsertArgument = {
-      where: { date: Date };
-      create: { date: Date };
-      update: Record<string, never>;
+  type Statement = { sql: string; values: unknown[] };
+  type UpdateArgument = {
+    where: { date: Date };
+    data: {
+      pageviews: { increment: number };
+      uniqueVisitors: { increment: number };
     };
-    type UpdateArgument = {
-      where: { date: Date };
-      data: {
-        pageviews: { increment: number };
-        uniqueVisitors: { increment: number };
-      };
-    };
+  };
 
-    let upsertArgument: UpsertArgument | undefined;
-    let updateArgument: UpdateArgument | undefined;
-    let executeRawCalls = 0;
-    const transaction = {
-      webTrafficDaily: {
-        upsert: (argument: UpsertArgument): Promise<void> => {
-          upsertArgument = argument;
-          return Promise.resolve();
+  function createPrisma(options: {
+    visitorInserted: number;
+    updateFailures?: Error[];
+  }) {
+    const statements: Statement[] = [];
+    const failures = [...(options.updateFailures ?? [])];
+    const update = jest
+      .fn<Promise<unknown>, [UpdateArgument]>()
+      .mockImplementation(() => {
+        const failure = failures.shift();
+        return failure ? Promise.reject(failure) : Promise.resolve({});
+      });
+    const executeRaw = jest
+      .fn()
+      .mockImplementation(
+        (strings: TemplateStringsArray, ...values: unknown[]) => {
+          const sql = strings.join('?');
+          statements.push({ sql, values });
+          return Promise.resolve(
+            sql.includes('web_traffic_daily_visitors')
+              ? options.visitorInserted
+              : 0,
+          );
         },
-        update: (argument: UpdateArgument): Promise<void> => {
-          updateArgument = argument;
-          return Promise.resolve();
-        },
-      },
-      $executeRaw: (
-        strings: TemplateStringsArray,
-        ...values: unknown[]
-      ): Promise<number> => {
-        void strings;
-        void values;
-        executeRawCalls += 1;
-        return Promise.resolve(1);
-      },
-    };
-    const service = new TrafficService({
-      $transaction: async <Result>(
-        callback: (client: typeof transaction) => Promise<Result>,
-      ): Promise<Result> => callback(transaction),
-    } as never);
+      );
+    // No $transaction on purpose: running these statements in one transaction
+    // caused the deadlock in ZHAO-BACKEND-3 (shared FK lock then X lock).
+    const prisma = { $executeRaw: executeRaw, webTrafficDaily: { update } };
+
+    return { prisma, statements, update };
+  }
+
+  it('records a pageview and a new visitor with autocommit statements', async () => {
+    const { prisma, statements, update } = createPrisma({ visitorInserted: 1 });
+    const service = new TrafficService(prisma as never);
 
     await service.recordWebPageview('2c5cda49-9b0b-4202-b3cb-d46c2e8052db');
 
-    expect(upsertArgument?.create.date).toBeInstanceOf(Date);
-    expect(executeRawCalls).toBe(1);
-    expect(updateArgument?.data).toEqual({
+    expect(statements).toHaveLength(2);
+    expect(statements[0].sql).toContain(
+      'INSERT IGNORE INTO web_traffic_daily ',
+    );
+    expect(statements[1].sql).toContain(
+      'INSERT IGNORE INTO web_traffic_daily_visitors',
+    );
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update.mock.calls[0][0].data).toEqual({
       pageviews: { increment: 1 },
       uniqueVisitors: { increment: 1 },
+    });
+  });
+
+  it('does not count a returning visitor twice', async () => {
+    const { prisma, update } = createPrisma({ visitorInserted: 0 });
+    const service = new TrafficService(prisma as never);
+
+    await service.recordWebPageview('2c5cda49-9b0b-4202-b3cb-d46c2e8052db');
+
+    expect(update.mock.calls[0][0].data).toEqual({
+      pageviews: { increment: 1 },
+      uniqueVisitors: { increment: 0 },
+    });
+  });
+
+  it('retries the counter update once on a write conflict without re-inserting the visitor', async () => {
+    const conflict = new Prisma.PrismaClientKnownRequestError('deadlock', {
+      code: 'P2034',
+      clientVersion: 'test',
+    });
+    const { prisma, statements, update } = createPrisma({
+      visitorInserted: 1,
+      updateFailures: [conflict],
+    });
+    const service = new TrafficService(prisma as never);
+
+    await service.recordWebPageview('2c5cda49-9b0b-4202-b3cb-d46c2e8052db');
+
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(
+      statements.filter((s) => s.sql.includes('web_traffic_daily_visitors')),
+    ).toHaveLength(1);
+    expect(update.mock.calls[1][0].data.uniqueVisitors).toEqual({
+      increment: 1,
     });
   });
 

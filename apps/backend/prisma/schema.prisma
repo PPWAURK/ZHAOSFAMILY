@@ -21,7 +21,7 @@ model User {
   restaurantId                Int                        @map("restaurant_id")
   restaurant                  Restaurant                 @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
   birthday                    DateTime?                  @db.Date
-  jobRole                     String?                    @map("job_role")
+  jobRole                     String?                    @map("job_role") @db.VarChar(1024)
   phone                       String?                    @db.VarChar(50)
   address                     String?                    @db.VarChar(255)
   profilePhoto                String?                    @map("profile_photo") @db.LongText

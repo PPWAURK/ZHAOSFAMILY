@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { retryOnConflict } from '../prisma/retry-on-conflict';
 import type { TodayWebTraffic } from './traffic.types';
 
 @Injectable()
@@ -11,26 +12,31 @@ export class TrafficService {
     const date = startOfUtcDay(new Date());
     const visitorHash = hashDailyVisitorId(visitorId, date);
 
-    await this.prismaService.$transaction(async (transaction) => {
-      await transaction.webTrafficDaily.upsert({
-        where: { date },
-        create: { date },
-        update: {},
-      });
+    // Deliberately not one transaction: inside a transaction the visitor insert
+    // holds a shared lock on the daily row (foreign key) and the update then
+    // needs an exclusive one, so two concurrent pageviews deadlocked
+    // (ZHAO-BACKEND-3). As separate autocommit statements each lock is released
+    // immediately. A failure between them can only under-count by one.
+    await this.prismaService.$executeRaw`
+      INSERT IGNORE INTO web_traffic_daily (date) VALUES (${date})
+    `;
 
-      const createdVisitor = await transaction.$executeRaw`
-        INSERT IGNORE INTO web_traffic_daily_visitors (date, visitor_hash)
-        VALUES (${date}, ${visitorHash})
-      `;
+    const createdVisitor = await this.prismaService.$executeRaw`
+      INSERT IGNORE INTO web_traffic_daily_visitors (date, visitor_hash)
+      VALUES (${date}, ${visitorHash})
+    `;
 
-      await transaction.webTrafficDaily.update({
+    // Retried alone so a retry never re-inserts (and so never re-counts) the
+    // visitor.
+    await retryOnConflict(() =>
+      this.prismaService.webTrafficDaily.update({
         where: { date },
         data: {
           pageviews: { increment: 1 },
           uniqueVisitors: { increment: createdVisitor },
         },
-      });
-    });
+      }),
+    );
   }
 
   async getTodayWebTraffic(): Promise<TodayWebTraffic> {
