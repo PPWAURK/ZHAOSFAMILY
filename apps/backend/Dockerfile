@@ -29,6 +29,9 @@ COPY packages/api/package.json packages/api/
 COPY packages/auth/package.json packages/auth/
 COPY packages/types/package.json packages/types/
 COPY packages/utils/package.json packages/utils/
+# patchedDependencies in pnpm-workspace.yaml are verified on every install, even
+# for packages outside the backend subtree, so the patch files must be present.
+COPY patches/ patches/
 # Install only the backend subtree (skips web/mobile deps).
 RUN pnpm install --frozen-lockfile --filter backend...
 # Backend source (+ prisma schema/migrations); prebuild runs `prisma generate`.
