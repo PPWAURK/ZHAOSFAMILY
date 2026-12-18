@@ -49,7 +49,7 @@ notify_failure() {
   host_name="$(hostname)"
 
   send_email "[ZHAO] BACKUP FAILED on $host_name" \
-    "The nightly backup failed (exit code $exit_code, line ${failed_line:-?}).\nHost: $host_name\nTime: $(date -u +%FT%TZ)\nSee /home/ubuntu/zhao-backups/backup.log on the server."
+    "The nightly backup failed (exit code $exit_code, line ${failed_line:-?}).\nHost: $host_name\nTime: $(date -u +%FT%TZ)\nn8n: ${n8n_status:-not reached}\nSecrets bundle: ${secrets_status:-not reached}\nOffsite copy: ${offsite_status:-not reached}\nSee /home/ubuntu/zhao-backups/backup.log on the server."
 
   if [[ -n "${BACKUP_FAILURE_WEBHOOK_URL:-}" ]]; then
     curl -fsS \
@@ -68,14 +68,14 @@ notify_success() {
   disk_free="$(df -h --output=avail "$BACKUP_ROOT" | tail -n1 | tr -d ' ')"
 
   send_email "[ZHAO] backup OK $(date -u +%F)" \
-    "Backup completed.\nHost: $host_name\nFolder: $(basename "${backup_dir:-?}")\nDatabase dump: $(du -h "${db_file:-/dev/null}" 2>/dev/null | cut -f1)\nUploads archive: $(du -h "${uploads_file:-/dev/null}" 2>/dev/null | cut -f1)\nOffsite copy: ${offsite_status:-not configured}\nOffsite prune: ${prune_status:-off}\nFree disk space: $disk_free"
+    "Backup completed.\nHost: $host_name\nFolder: $(basename "${backup_dir:-?}")\nDatabase dump: $(du -h "${db_file:-/dev/null}" 2>/dev/null | cut -f1)\nUploads archive: $(du -h "${uploads_file:-/dev/null}" 2>/dev/null | cut -f1)\nn8n: ${n8n_status:-n/a}\nSecrets bundle: ${secrets_status:-n/a}\nOffsite copy: ${offsite_status:-not configured}\nOffsite prune: ${prune_status:-off}\nFree disk space: $disk_free"
 }
 
 # EXIT (not ERR) so that the explicit `exit 2/3/4` paths below notify as well.
 backup_ok=0
 failed_line=""
 trap 'failed_line=$LINENO' ERR
-trap 'exit_code=$?; if [[ $exit_code -ne 0 ]]; then notify_failure "$exit_code"; elif [[ $backup_ok -eq 1 ]]; then notify_success; fi' EXIT
+trap 'exit_code=$?; if declare -F cleanup_secret_stage >/dev/null; then cleanup_secret_stage; fi; if [[ $exit_code -ne 0 ]]; then notify_failure "$exit_code"; elif [[ $backup_ok -eq 1 ]]; then notify_success; fi' EXIT
 
 : "${DB_HOST:=127.0.0.1}"
 : "${DB_PORT:=3310}"
@@ -92,8 +92,21 @@ trap 'exit_code=$?; if [[ $exit_code -ne 0 ]]; then notify_failure "$exit_code";
 : "${REMOTE_PRUNE_MODE:=dry-run}"
 : "${REMOTE_MIN_KEEP:=14}"
 
+# n8n runs next to the backend. Set N8N_POSTGRES_CONTAINER to an empty string to
+# skip n8n entirely. The secrets bundle (n8n encryption key, n8n and backend
+# .env) is only made when BACKUP_AGE_RECIPIENT, an age *public* key, is set:
+# secrets are never written to the backup or R2 unencrypted.
+: "${N8N_POSTGRES_CONTAINER=n8n-postgres}"
+: "${N8N_CONTAINER:=n8n}"
+: "${N8N_DIR:=/home/ubuntu/n8n}"
+: "${N8N_CONFIG_PATH:=/home/node/.n8n/config}"
+: "${BACKEND_ENV_FILE:=/opt/zhao-family/apps/backend/.env}"
+: "${BACKUP_AGE_RECIPIENT:=}"
+
 # shellcheck source=retention.sh
 source "$(dirname "${BASH_SOURCE[0]}")/retention.sh"
+# shellcheck source=extras.sh
+source "$(dirname "${BASH_SOURCE[0]}")/extras.sh"
 
 if [[ -z "${DB_PASSWORD:-}" ]]; then
   echo "DB_PASSWORD is required. Set it in $ENV_FILE or the environment." >&2
@@ -139,10 +152,15 @@ db_dir="$backup_dir/db"
 uploads_dir="$backup_dir/uploads"
 manifest_dir="$backup_dir/manifests"
 
-mkdir -p "$db_dir" "$uploads_dir" "$manifest_dir"
+n8n_dir="$backup_dir/n8n"
+secrets_dir="$backup_dir/secrets"
+
+mkdir -p "$db_dir" "$uploads_dir" "$manifest_dir" "$n8n_dir" "$secrets_dir"
 
 db_file="$db_dir/${DB_NAME}_$timestamp.sql.gz"
 uploads_file="$uploads_dir/uploads_$timestamp.tar.gz"
+n8n_file="$n8n_dir/n8n_postgres_$timestamp.sql.gz"
+secrets_file="$secrets_dir/secrets_$timestamp.tar.age"
 manifest_file="$manifest_dir/zhao_backup_$timestamp.sha256"
 
 export MYSQL_PWD="$DB_PASSWORD"
@@ -165,9 +183,36 @@ else
   exit 3
 fi
 
+# A failing extra must not cost us the offsite copy of the main database, so it
+# is only recorded here; the script still exits 5 (and alerts) at the very end.
+extras_failed=0
+
+n8n_status="skipped (N8N_POSTGRES_CONTAINER empty)"
+if [[ -n "$N8N_POSTGRES_CONTAINER" ]]; then
+  if backup_n8n_db "$n8n_file"; then
+    n8n_status="database dumped"
+  else
+    n8n_status="FAILED"
+    extras_failed=1
+  fi
+fi
+
+secrets_status="NOT backed up (BACKUP_AGE_RECIPIENT is not set)"
+if [[ -n "$BACKUP_AGE_RECIPIENT" ]]; then
+  if backup_secrets_bundle "$secrets_file"; then
+    secrets_status="encrypted bundle created"
+  else
+    secrets_status="FAILED"
+    extras_failed=1
+  fi
+fi
+
 (
   cd "$backup_dir"
   sha256sum db/*.sql.gz uploads/*.tar.gz > "$manifest_file"
+  for extra in "$n8n_file" "$secrets_file"; do
+    [[ ! -f "$extra" ]] || sha256sum "${extra#"$backup_dir"/}" >> "$manifest_file"
+  done
 )
 
 if [[ -n "${RCLONE_DEST:-}" ]]; then
@@ -180,6 +225,10 @@ if [[ -n "${RCLONE_DEST:-}" ]]; then
   "$RCLONE_BIN" copyto "$db_file" "$remote_backup_dir/db/$(basename "$db_file")" --checksum
   "$RCLONE_BIN" copyto "$uploads_file" "$remote_backup_dir/uploads/$(basename "$uploads_file")" --checksum
   "$RCLONE_BIN" copyto "$manifest_file" "$remote_backup_dir/manifests/$(basename "$manifest_file")" --checksum
+  [[ ! -f "$n8n_file" ]] ||
+    "$RCLONE_BIN" copyto "$n8n_file" "$remote_backup_dir/n8n/$(basename "$n8n_file")" --checksum
+  [[ ! -f "$secrets_file" ]] ||
+    "$RCLONE_BIN" copyto "$secrets_file" "$remote_backup_dir/secrets/$(basename "$secrets_file")" --checksum
   offsite_status="uploaded to $RCLONE_DEST (checksum verified)"
 
   # A prune problem must not fail an otherwise good backup; it is reported in
@@ -202,4 +251,8 @@ fi
 
 echo "Backup created: $backup_dir"
 
+if [[ "$extras_failed" -ne 0 ]]; then
+  echo "Extras incomplete: n8n: $n8n_status; secrets bundle: $secrets_status" >&2
+  exit 5
+fi
 backup_ok=1

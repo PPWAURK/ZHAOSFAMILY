@@ -33,6 +33,24 @@ answers `mysqladmin ping` during its temporary init server.
 `rclone copy "$RCLONE_DEST/<dir>/uploads" .` then verify against the manifest and
 `tar -xzf uploads_<ts>.tar.gz -C /opt/zhao-family/apps/backend/` (about 2 GB).
 
-## Not covered by backups yet
+## n8n and secrets
 
-n8n data (Postgres + volume), Redis (presence only, disposable), the backend `.env`.
+Each backup also holds `n8n/n8n_postgres_<ts>.sql.gz` (the n8n database) and,
+when `BACKUP_AGE_RECIPIENT` is set, `secrets/secrets_<ts>.tar.age`: the n8n
+encryption key (`n8n-config`), the n8n `.env` and compose file, and the backend
+`.env`, encrypted to an age public key. Only the private key can open it; keep
+that off the server. Without the `n8n-config` key the credentials inside the n8n
+database cannot be decrypted, so restore both together.
+
+```
+age -d -i key.txt secrets_<ts>.tar.age | tar -xf -     # needs the private key
+gunzip -c n8n_postgres_<ts>.sql.gz | docker exec -i n8n-postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Put `n8n-config` back at `/home/node/.n8n/config` in the n8n container (volume
+`n8n_n8n_data`) before starting n8n. Not drilled on real hardware yet; the
+script was tested end to end with a stub `docker` and real `age` in a container.
+
+## Not backed up on purpose
+
+Redis (presence only, disposable).
