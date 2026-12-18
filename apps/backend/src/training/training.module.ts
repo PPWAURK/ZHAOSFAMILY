@@ -7,6 +7,7 @@ import { TrainingController } from './training.controller';
 import { TrainingQuizAdminController } from './training-quiz-admin.controller';
 import { ScreenSecurityEventService } from './screenshot-event.service';
 import { TrainingService } from './training.service';
+import { TrainingPositionService } from './training-position.service';
 import { TrainingQuizService } from './training-quiz.service';
 import { TrainingQuizAdminService } from './training-quiz-admin.service';
 import { TrainingQuizGeneratorService } from './training-quiz-generator.service';
@@ -20,6 +21,7 @@ import { TrainingMonthlyReportService } from './training-monthly-report.service'
   controllers: [TrainingController, TrainingQuizAdminController],
   providers: [
     TrainingService,
+    TrainingPositionService,
     TrainingQuizService,
     TrainingQuizAdminService,
     TrainingQuizGeneratorService,

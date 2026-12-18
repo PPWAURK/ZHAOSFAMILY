@@ -5,6 +5,7 @@ import {
   type TrainingPositionResolverPositionRow,
 } from './training-position-resolver';
 import { TrainingService } from './training.service';
+import { TrainingPositionService } from './training-position.service';
 
 describe('TrainingService', () => {
   function createService() {
@@ -98,16 +99,20 @@ describe('TrainingService', () => {
       unregisterToken: jest.fn(),
     };
 
+    const positionService = new TrainingPositionService(prismaService as never);
+
     return {
       prismaService,
       mediaService,
       badgeService,
       notificationsService,
+      positionService,
       service: new TrainingService(
         prismaService as never,
         mediaService as never,
         badgeService as never,
         notificationsService as never,
+        positionService,
       ),
     };
   }
@@ -343,7 +348,7 @@ describe('TrainingService', () => {
   });
 
   it('lists only active training positions as a tree', async () => {
-    const { service, prismaService } = createService();
+    const { prismaService, positionService } = createService();
     prismaService.trainingPosition.findMany.mockResolvedValue([
       {
         code: 'FOH',
@@ -365,7 +370,7 @@ describe('TrainingService', () => {
       },
     ]);
 
-    await expect(service.listPositions()).resolves.toEqual([
+    await expect(positionService.listPositions()).resolves.toEqual([
       {
         code: 'FOH',
         name: { zh: '前厅', en: 'Front of House', fr: 'Salle' },
@@ -391,13 +396,13 @@ describe('TrainingService', () => {
   });
 
   it('rejects duplicate training position codes', async () => {
-    const { service, prismaService } = createService();
+    const { prismaService, positionService } = createService();
     prismaService.trainingPosition.findUnique.mockResolvedValue({
       code: 'FOH_WAITER',
     });
 
     await expect(
-      service.createPosition({
+      positionService.createPosition({
         code: 'FOH_WAITER',
         nameZh: '服务员',
         nameEn: 'Waiter',
@@ -803,7 +808,7 @@ describe('TrainingService', () => {
   });
 
   it('deletes an unused custom training position', async () => {
-    const { service, prismaService } = createService();
+    const { prismaService, positionService } = createService();
     const row = {
       code: 'CUSTOM_BARISTA',
       nameZh: '咖啡师',
@@ -819,7 +824,9 @@ describe('TrainingService', () => {
     prismaService.trainingMaterialPosition.count.mockResolvedValue(0);
     prismaService.trainingPosition.delete.mockResolvedValue(row);
 
-    await expect(service.deletePosition('CUSTOM_BARISTA')).resolves.toEqual({
+    await expect(
+      positionService.deletePosition('CUSTOM_BARISTA'),
+    ).resolves.toEqual({
       message: 'TRAINING_POSITION_DELETED',
     });
     expect(prismaService.trainingPosition.delete).toHaveBeenCalledWith({
@@ -828,7 +835,7 @@ describe('TrainingService', () => {
   });
 
   it('protects the store manager partner system position from deletion', async () => {
-    const { service, prismaService } = createService();
+    const { prismaService, positionService } = createService();
     prismaService.trainingPosition.findUnique.mockResolvedValue({
       code: 'STORE_MANAGER_PARTNER',
       nameZh: '店长合伙人',
@@ -840,13 +847,13 @@ describe('TrainingService', () => {
     });
 
     await expect(
-      service.deletePosition('STORE_MANAGER_PARTNER'),
+      positionService.deletePosition('STORE_MANAGER_PARTNER'),
     ).rejects.toThrow('TRAINING_SYSTEM_POSITION_CANNOT_DELETE');
     expect(prismaService.trainingPosition.delete).not.toHaveBeenCalled();
   });
 
   it('rejects deleting a training position with materials', async () => {
-    const { service, prismaService } = createService();
+    const { prismaService, positionService } = createService();
     prismaService.trainingPosition.findUnique.mockResolvedValue({
       code: 'CUSTOM_BARISTA',
       nameZh: '咖啡师',
@@ -860,7 +867,7 @@ describe('TrainingService', () => {
     prismaService.trainingMaterialPosition.count.mockResolvedValue(1);
 
     await expect(
-      service.deletePosition('CUSTOM_BARISTA'),
+      positionService.deletePosition('CUSTOM_BARISTA'),
     ).rejects.toMatchObject({
       status: 400,
     });
@@ -868,7 +875,7 @@ describe('TrainingService', () => {
   });
 
   it('rejects deleting a training position used by job role mappings', async () => {
-    const { service, prismaService } = createService();
+    const { prismaService, positionService } = createService();
     prismaService.trainingPosition.findUnique.mockResolvedValue({
       code: 'CUSTOM_BARISTA',
       nameZh: '咖啡师',
@@ -883,7 +890,7 @@ describe('TrainingService', () => {
     prismaService.trainingJobRolePosition.count.mockResolvedValue(1);
 
     await expect(
-      service.deletePosition('CUSTOM_BARISTA'),
+      positionService.deletePosition('CUSTOM_BARISTA'),
     ).rejects.toMatchObject({
       status: 400,
     });
@@ -1783,7 +1790,7 @@ describe('TrainingService', () => {
     });
 
     it('upserts a mapping after validating the role and position', async () => {
-      const { service, prismaService } = createService();
+      const { prismaService, positionService } = createService();
       prismaService.trainingPosition.findUnique.mockResolvedValue({
         isActive: true,
       });
@@ -1794,7 +1801,7 @@ describe('TrainingService', () => {
         grantsAllPositions: false,
       });
 
-      const result = await service.upsertJobRolePosition('front-host', {
+      const result = await positionService.upsertJobRolePosition('front-host', {
         positionCode: 'FRONT_HOST',
       });
 
@@ -1810,7 +1817,7 @@ describe('TrainingService', () => {
     });
 
     it('allows configuring the store manager partner mapping', async () => {
-      const { service, prismaService } = createService();
+      const { prismaService, positionService } = createService();
       prismaService.trainingPosition.findUnique.mockResolvedValue({
         isActive: true,
       });
@@ -1822,7 +1829,7 @@ describe('TrainingService', () => {
       });
 
       await expect(
-        service.upsertJobRolePosition('STORE_MANAGER_PARTNER', {
+        positionService.upsertJobRolePosition('STORE_MANAGER_PARTNER', {
           positionCode: 'STORE_MANAGER_PARTNER',
         }),
       ).resolves.toMatchObject({
@@ -1832,43 +1839,45 @@ describe('TrainingService', () => {
     });
 
     it('rejects an unknown job role', async () => {
-      const { service } = createService();
+      const { positionService } = createService();
 
       await expect(
-        service.upsertJobRolePosition('not-a-role', {
+        positionService.upsertJobRolePosition('not-a-role', {
           positionCode: 'FRONT_HOST',
         }),
       ).rejects.toThrow('INVALID_JOB_ROLE');
     });
 
     it('rejects a position that is missing or inactive', async () => {
-      const { service, prismaService } = createService();
+      const { prismaService, positionService } = createService();
       prismaService.trainingPosition.findUnique.mockResolvedValue(null);
 
       await expect(
-        service.upsertJobRolePosition('front-host', { positionCode: 'GHOST' }),
+        positionService.upsertJobRolePosition('front-host', {
+          positionCode: 'GHOST',
+        }),
       ).rejects.toThrow('TRAINING_POSITION_NOT_FOUND');
     });
 
     it('deletes an existing mapping', async () => {
-      const { service, prismaService } = createService();
+      const { prismaService, positionService } = createService();
       prismaService.trainingJobRolePosition.findUnique.mockResolvedValue({
         jobRole: 'front-host',
       });
       prismaService.trainingJobRolePosition.delete.mockResolvedValue({});
 
       await expect(
-        service.deleteJobRolePosition('front-host'),
+        positionService.deleteJobRolePosition('front-host'),
       ).resolves.toEqual({ message: 'TRAINING_JOB_ROLE_POSITION_DELETED' });
     });
 
     it('throws when deleting a mapping that does not exist', async () => {
-      const { service, prismaService } = createService();
+      const { prismaService, positionService } = createService();
       prismaService.trainingJobRolePosition.findUnique.mockResolvedValue(null);
 
-      await expect(service.deleteJobRolePosition('front-host')).rejects.toThrow(
-        'TRAINING_JOB_ROLE_POSITION_NOT_FOUND',
-      );
+      await expect(
+        positionService.deleteJobRolePosition('front-host'),
+      ).rejects.toThrow('TRAINING_JOB_ROLE_POSITION_NOT_FOUND');
     });
   });
 });
