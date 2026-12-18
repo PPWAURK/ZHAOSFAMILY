@@ -97,6 +97,33 @@ Authorization is RBAC via Prisma tables `Role`, `Permission`, `UserRole`, `RoleP
 
 Permission keys live in [permissions.ts](apps/backend/src/auth/permissions.ts). `PermissionGuard` resolves the bearer token's permissions via `AuthService.getPermissionsForToken` and 403s on missing keys.
 
+### Job role vs permission key — which one to check
+
+Two independent axes exist; do not mix them up (verified against code, Dec 2026):
+
+- **Job role (`user.jobRole`, comma-separated string)** — *who the person is and where they sit* (`holding`, `regional-manager`, `store-manager`, `front-*`, `back-*`; list in [job-roles.ts](apps/backend/src/auth/job-roles.ts)). It decides **data scope** (own store / managed stores / everything) and maps to training positions. The DB does not constrain it (free string; format checked by `JOB_ROLE_PATTERN` / `JOB_ROLE_ASSIGNMENT_PATTERN`).
+- **Permission key (via `Role` → `RolePermission`)** — *which feature may be used*. Enforced by `@RequirePermissions` + `PermissionGuard` (~57 routes). Keys live in [permissions.ts](apps/backend/src/auth/permissions.ts).
+
+Rule of thumb for new code:
+
+| Question | Use |
+|---|---|
+| "May this user call this admin/feature endpoint?" | **Permission key** (`@RequirePermissions`). Default choice. |
+| "Which rows may this user see/act on?" (store, region, all) | **Job role**, via the existing scope helpers (`holding` → all, `regional-manager` → managed stores, `store-manager` → own store). |
+| Both | Gate the route with a permission key, then narrow the data with job-role scope in the service. |
+
+Known exceptions where the **job role string alone** is the gate (no permission key). Keep them consistent, do not copy the pattern:
+
+- Orders: create is limited to `ORDER_CREATION_JOB_ROLE_VALUES` (also accepts legacy uppercase codes like `SM`, `RM`); read is scoped by restaurant, not by role ([orders.service.ts](apps/backend/src/orders/orders.service.ts)).
+- Dashboard news publishing, recipe card visibility ([recipe-card-visibility.ts](apps/backend/src/recipes/recipe-card-visibility.ts)), store approvals/invitations (store-manager / regional-manager / holding in [permissions.service.ts](apps/backend/src/permissions/permissions.service.ts)), and analytics ([holding-analytics.guard.ts](apps/backend/src/analytics/guards/holding-analytics.guard.ts), `holding` only).
+
+Gotchas:
+
+- `system.permission.manage` is treated as **headquarters scope** in several services (same as `holding`). Granting it to a non-HQ person lets them see company-wide data.
+- Role-string comparison is **not uniform**: some places lowercase (`holding-analytics.guard.ts`, dashboard news), orders keep the original case. A legacy uppercase account (e.g. `HOLDING`) can pass one check and fail another. Normalise with `trim().toLowerCase()` when adding a check, and prefer the lowercase slugs.
+- `training.material.read/play` exist in seeds but are **not checked** anywhere; training visibility is by job role → training position, and several training read routes have no guard (see the wiki synthesis on training access hardening).
+- Frontend menu visibility is UX only, never access control; the backend check is the source of truth. Web and mobile each keep their own copy of the job-role lists, so update both when roles change.
+
 ### Prisma Schema Notes
 
 [schema.prisma](apps/backend/prisma/schema.prisma) maps to a legacy database with mixed French/Chinese column names: e.g. `Supplier` is table `fournisseurs` with column `nom`; `Product` has `nom_cn`, `designation_fr`, `prix_u_ht`. Use the Prisma model field names in code; only map names appear in raw SQL or migrations. `Product.id` and `InventoryMovement.id` are `BigInt` — be careful when serializing to JSON.
