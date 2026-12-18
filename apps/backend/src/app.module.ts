@@ -7,6 +7,7 @@ import { UserAwareThrottlerGuard } from './throttle/user-aware-throttler.guard';
 import { AbcScoresModule } from './abc-scores/abc-scores.module';
 import { GoogleReviewsModule } from './google-reviews/google-reviews.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { AuditAdminModule } from './audit/audit-admin.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { CaseSharesModule } from './case-shares/case-shares.module';
@@ -40,6 +41,7 @@ import { WaitingQueueModule } from './waiting-queue/waiting-queue.module';
     ThrottlerModule.forRoot(THROTTLER_OPTIONS),
     PrismaModule,
     AuditModule,
+    AuditAdminModule,
     AuthModule,
     AnalyticsModule,
     AbcScoresModule,
