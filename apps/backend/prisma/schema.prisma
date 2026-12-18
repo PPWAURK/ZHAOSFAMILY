@@ -1813,3 +1813,25 @@ model GoogleAiReport {
   @@index([month, status])
   @@map("google_ai_reports")
 }
+
+// Append-only trail of who did what. No foreign key to users on purpose: rows
+// must outlive a deleted account. Never store credentials in `metadata`.
+model AuditLog {
+  id          BigInt   @id @default(autoincrement())
+  actorUserId Int?     @map("actor_user_id")
+  action      String   @db.VarChar(64)
+  targetType  String?  @map("target_type") @db.VarChar(40)
+  targetId    String?  @map("target_id") @db.VarChar(64)
+  outcome     String   @default("success") @db.VarChar(10)
+  metadata    Json?
+  ip          String?  @db.VarChar(45)
+  userAgent   String?  @map("user_agent") @db.VarChar(255)
+  requestId   String?  @map("request_id") @db.VarChar(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  @@index([actorUserId, createdAt])
+  @@index([targetType, targetId])
+  @@index([action, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
