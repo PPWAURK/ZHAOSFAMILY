@@ -26,5 +26,7 @@ export function requestIdMiddleware(
   const requestId = resolveRequestId(req.headers[REQUEST_ID_HEADER]);
 
   res.setHeader('X-Request-Id', requestId);
-  runWithRequestContext({ requestId }, () => next());
+  const userAgent = req.headers['user-agent'];
+
+  runWithRequestContext({ requestId, ip: req.ip, userAgent }, () => next());
 }

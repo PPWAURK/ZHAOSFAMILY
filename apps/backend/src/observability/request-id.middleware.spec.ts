@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { getRequestId } from './request-context';
+import { getRequestContext, getRequestId } from './request-context';
 import {
   REQUEST_ID_HEADER,
   requestIdMiddleware,
@@ -85,6 +85,23 @@ describe('requestIdMiddleware', () => {
     expect(seenInside).toBe('ctx-request-1');
     expect(seenAfterAwait).toBe('ctx-request-1');
     expect(getRequestId()).toBeUndefined();
+  });
+
+  it('exposes the client ip and user agent for the audit log', () => {
+    let seen: { ip?: string; userAgent?: string } = {};
+    const req = {
+      headers: { 'user-agent': 'Mozilla/5.0 Test' },
+      ip: '203.0.113.9',
+    } as unknown as Request;
+
+    requestIdMiddleware(req, createResponse(), () => {
+      seen = getRequestContext() ?? {};
+    });
+
+    expect(seen).toMatchObject({
+      ip: '203.0.113.9',
+      userAgent: 'Mozilla/5.0 Test',
+    });
   });
 
   it('isolates concurrent requests from each other', async () => {
