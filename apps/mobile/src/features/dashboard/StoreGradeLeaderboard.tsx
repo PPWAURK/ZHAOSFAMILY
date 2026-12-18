@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { TrackingText, authControlStyles } from "@/features/auth/AuthFormControls";
 import { RemoteImage } from "@/components/RemoteImage";
 import type { AuthLanguage } from "@/features/auth/authCopy";
-import zhaoLogo from "@/features/auth/assets/logozhao正方形.jpg";
+import zhaoLogo from "@/features/auth/assets/logo-zhao-square.jpg";
 import {
   fetchPublishedGradeBoard,
   fetchPublishedGradeCycles,

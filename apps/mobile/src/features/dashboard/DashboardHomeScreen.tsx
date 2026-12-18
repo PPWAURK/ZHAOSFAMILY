@@ -45,7 +45,7 @@ import { RemoteImage } from "@/components/RemoteImage";
 import { StoreGradeLeaderboard } from "@/features/dashboard/StoreGradeLeaderboard";
 import { TrackingText, authControlStyles } from "@/features/auth/AuthFormControls";
 import { crossPlatformShadow } from "@/lib/platform";
-import zhaoLogo from "@/features/auth/assets/logozhao正方形.jpg";
+import zhaoLogo from "@/features/auth/assets/logo-zhao-square.jpg";
 import type { AuthLanguage } from "@/features/auth/authCopy";
 import { LANGUAGE_OPTIONS } from "@/features/auth/authCopy";
 import {
