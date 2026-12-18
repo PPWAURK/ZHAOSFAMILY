@@ -68,7 +68,7 @@ notify_success() {
   disk_free="$(df -h --output=avail "$BACKUP_ROOT" | tail -n1 | tr -d ' ')"
 
   send_email "[ZHAO] backup OK $(date -u +%F)" \
-    "Backup completed.\nHost: $host_name\nFolder: $(basename "${backup_dir:-?}")\nDatabase dump: $(du -h "${db_file:-/dev/null}" 2>/dev/null | cut -f1)\nUploads archive: $(du -h "${uploads_file:-/dev/null}" 2>/dev/null | cut -f1)\nOffsite copy: ${offsite_status:-not configured}\nFree disk space: $disk_free"
+    "Backup completed.\nHost: $host_name\nFolder: $(basename "${backup_dir:-?}")\nDatabase dump: $(du -h "${db_file:-/dev/null}" 2>/dev/null | cut -f1)\nUploads archive: $(du -h "${uploads_file:-/dev/null}" 2>/dev/null | cut -f1)\nOffsite copy: ${offsite_status:-not configured}\nOffsite prune: ${prune_status:-off}\nFree disk space: $disk_free"
 }
 
 # EXIT (not ERR) so that the explicit `exit 2/3/4` paths below notify as well.
@@ -85,11 +85,53 @@ trap 'exit_code=$?; if [[ $exit_code -ne 0 ]]; then notify_failure "$exit_code";
 : "${UPLOADS_DIR:=/opt/zhao-family/apps/backend/uploads}"
 : "${LOCAL_RETENTION_DAYS:=7}"
 : "${RCLONE_BIN:=rclone}"
+# Remote retention: keep every backup from the last N days plus the first one
+# of each month. Defaults to dry-run (log what would go); set
+# REMOTE_PRUNE_MODE=apply to really delete.
+: "${REMOTE_RETENTION_DAYS:=30}"
+: "${REMOTE_PRUNE_MODE:=dry-run}"
+: "${REMOTE_MIN_KEEP:=14}"
+
+# shellcheck source=retention.sh
+source "$(dirname "${BASH_SOURCE[0]}")/retention.sh"
 
 if [[ -z "${DB_PASSWORD:-}" ]]; then
   echo "DB_PASSWORD is required. Set it in $ENV_FILE or the environment." >&2
   exit 2
 fi
+
+# prune_remote: apply the retention policy to $RCLONE_DEST. Safety rails: only
+# directories named scheduled-YYYYMMDD_HHMMSS are touched, at least
+# REMOTE_MIN_KEEP backups must remain, and the newest backup is never removed.
+prune_remote() {
+  local cutoff listing victims total victim_count
+  cutoff="$(date -u -d "-${REMOTE_RETENTION_DAYS} days" +%Y%m%d)"
+  listing="$("$RCLONE_BIN" lsf "$RCLONE_DEST" --dirs-only | sort)"
+  total="$(grep -c . <<<"$listing" || true)"
+  victims="$(select_prunable "$cutoff" <<<"$listing")"
+  victim_count="$(grep -c . <<<"$victims" || true)"
+
+  if (( total - victim_count < REMOTE_MIN_KEEP )); then
+    echo "prune: refusing, only $((total - victim_count)) of $total backups would remain (min $REMOTE_MIN_KEEP)" >&2
+    prune_status="refused (would leave fewer than $REMOTE_MIN_KEEP backups)"
+    return 1
+  fi
+
+  if [[ "$REMOTE_PRUNE_MODE" != "apply" ]]; then
+    echo "prune (dry-run): would delete $victim_count of $total remote backups (kept: newer than $cutoff, first of each month, newest)"
+    [[ "$victim_count" -eq 0 ]] || echo "prune (dry-run): oldest $(head -n1 <<<"$victims"), newest $(tail -n1 <<<"$victims")"
+    prune_status="dry-run: would delete $victim_count of $total backups"
+    return 0
+  fi
+
+  local victim
+  while IFS= read -r victim; do
+    [[ -n "$victim" ]] || continue
+    "$RCLONE_BIN" purge "$RCLONE_DEST/${victim%/}"
+  done <<<"$victims"
+  echo "prune: deleted $victim_count of $total remote backups"
+  prune_status="deleted $victim_count of $total old backups"
+}
 
 timestamp="$(date -u +%Y%m%d_%H%M%S)"
 backup_dir="$BACKUP_ROOT/scheduled-$timestamp"
@@ -139,6 +181,10 @@ if [[ -n "${RCLONE_DEST:-}" ]]; then
   "$RCLONE_BIN" copyto "$uploads_file" "$remote_backup_dir/uploads/$(basename "$uploads_file")" --checksum
   "$RCLONE_BIN" copyto "$manifest_file" "$remote_backup_dir/manifests/$(basename "$manifest_file")" --checksum
   offsite_status="uploaded to $RCLONE_DEST (checksum verified)"
+
+  # A prune problem must not fail an otherwise good backup; it is reported in
+  # the OK mail instead.
+  prune_remote || echo "prune: skipped, see message above" >&2
 fi
 
 if [[ "$LOCAL_RETENTION_DAYS" =~ ^[0-9]+$ ]] && [[ "$LOCAL_RETENTION_DAYS" -gt 0 ]]; then
@@ -155,4 +201,5 @@ if [[ "$LOCAL_RETENTION_DAYS" =~ ^[0-9]+$ ]] && [[ "$LOCAL_RETENTION_DAYS" -gt 0
 fi
 
 echo "Backup created: $backup_dir"
+
 backup_ok=1

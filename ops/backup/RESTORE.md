@@ -6,6 +6,14 @@ Each run writes `scheduled-<UTC timestamp>/{db,uploads,manifests}` locally
 A success or failure email goes to `BACKUP_ALERT_EMAIL`; no daily "backup OK"
 mail means the job did not run.
 
+## Retention
+
+Remote backups: every backup of the last 30 days, the first backup of each
+month, and the newest one are kept (`retention.sh`). `REMOTE_PRUNE_MODE` is
+`dry-run` unless set to `apply` in `backup.env`; the nightly OK mail says what
+it would delete or did delete. `retention.sh` must be copied to the server next
+to `zhao-backup.sh`. Tests: `tests/retention.test.sh` (see its header).
+
 ## Database (drilled 2026-12-08)
 
 1. Pick a backup dir: `rclone lsf "$RCLONE_DEST" --dirs-only | sort | tail`.
