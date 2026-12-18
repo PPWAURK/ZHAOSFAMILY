@@ -1,7 +1,7 @@
 import type { CallHandler, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { lastValueFrom, of, throwError } from 'rxjs';
-import { Audit } from './audit.decorator';
+import { Audit, actorFromSessionResult } from './audit.decorator';
 import { AuditInterceptor } from './audit.interceptor';
 import type { AuditEntry } from './audit.types';
 
@@ -15,6 +15,13 @@ class Probe {
 
   @Audit({ action: 'user.delete', targetType: 'user' })
   plain(): void {}
+
+  @Audit({
+    action: 'auth.login',
+    capture: ['email'],
+    actorFromResult: actorFromSessionResult,
+  })
+  login(): void {}
 
   notAudited(): void {}
 }
@@ -143,5 +150,67 @@ describe('AuditInterceptor', () => {
     await flush();
 
     expect(record.mock.calls[0][0]).toMatchObject({ actorUserId: null });
+  });
+
+  describe('actorFromResult (public routes such as login)', () => {
+    const publicRequest = {
+      params: {},
+      body: { email: 'a@b.fr', password: 'secret-pass' },
+    };
+
+    it('takes the actor from the response when the request has no user', async () => {
+      const { interceptor, record } = setup();
+
+      await lastValueFrom(
+        interceptor.intercept(createContext('login', publicRequest), {
+          handle: () => of({ accessToken: 't', user: { id: 42 } }),
+        }),
+      );
+      await flush();
+
+      expect(record).toHaveBeenCalledWith({
+        action: 'auth.login',
+        actorUserId: 42,
+        targetType: undefined,
+        targetId: undefined,
+        outcome: 'success',
+        metadata: { email: 'a@b.fr' },
+      });
+    });
+
+    it('records a failed login with the attempted email and no actor', async () => {
+      const { interceptor, record } = setup();
+      const error = Object.assign(new Error('nope'), { status: 401 });
+
+      await expect(
+        lastValueFrom(
+          interceptor.intercept(createContext('login', publicRequest), {
+            handle: () => throwError(() => error),
+          }),
+        ),
+      ).rejects.toBe(error);
+      await flush();
+
+      expect(record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          outcome: 'failure',
+          actorUserId: null,
+          metadata: { email: 'a@b.fr', status: 401 },
+        }),
+      );
+    });
+
+    it('falls back to null when the response has no user id', async () => {
+      const { interceptor, record } = setup();
+
+      await lastValueFrom(
+        interceptor.intercept(createContext('login', publicRequest), {
+          handle: () => of({ message: 'x' }),
+        }),
+      );
+      await flush();
+
+      expect(record.mock.calls[0][0].actorUserId).toBeNull();
+    });
   });
 });

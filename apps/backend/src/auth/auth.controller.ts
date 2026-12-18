@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { Audit, actorFromSessionResult } from '../audit/audit.decorator';
 import { ThrottleByAccount } from '../throttle/throttle-presets';
 import {
   AuthService,
@@ -35,6 +36,11 @@ export class AuthController {
   @Public()
   @ThrottleByAccount({ perAccount: 5, perAddress: 30 })
   @Post('login')
+  @Audit({
+    action: 'auth.login',
+    capture: ['email'],
+    actorFromResult: actorFromSessionResult,
+  })
   login(@Body() loginDto: LoginDto): Promise<AuthSessionResponse> {
     return this.authService.login(loginDto);
   }
@@ -42,6 +48,11 @@ export class AuthController {
   @Public()
   @ThrottleByAccount({ perAccount: 3, perAddress: 30 })
   @Post('register')
+  @Audit({
+    action: 'auth.register',
+    capture: ['email'],
+    actorFromResult: actorFromSessionResult,
+  })
   register(@Body() registerDto: RegisterDto): Promise<RegisterResponse> {
     return this.authService.register(registerDto);
   }
@@ -54,6 +65,10 @@ export class AuthController {
 
   @Public()
   @Post('accept-invitation')
+  @Audit({
+    action: 'auth.invitation.accept',
+    actorFromResult: actorFromSessionResult,
+  })
   acceptInvitation(
     @Body() dto: AcceptInvitationDto,
   ): Promise<AuthSessionResponse> {
@@ -63,6 +78,7 @@ export class AuthController {
   @Public()
   @ThrottleByAccount({ perAccount: 3, perAddress: 10 })
   @Post('forgot-password')
+  @Audit({ action: 'auth.password.forgot', capture: ['email'] })
   forgotPassword(
     @Body() dto: ForgotPasswordDto,
   ): Promise<ForgotPasswordResponse> {
@@ -72,6 +88,7 @@ export class AuthController {
   @Public()
   @ThrottleByAccount({ perAccount: 5, perAddress: 10 })
   @Post('reset-password')
+  @Audit({ action: 'auth.password.reset' })
   resetPassword(
     @Body() dto: ResetPasswordDto,
   ): Promise<{ message: 'PASSWORD_RESET' }> {
@@ -100,6 +117,7 @@ export class AuthController {
   }
 
   @Patch('me/password')
+  @Audit({ action: 'auth.password.change' })
   changeCurrentPassword(
     @Headers('authorization') authorization: string | undefined,
     @Body() dto: ChangeCurrentPasswordDto,
@@ -111,6 +129,7 @@ export class AuthController {
   }
 
   @Delete('me')
+  @Audit({ action: 'auth.account.delete' })
   deleteMe(
     @Headers('authorization') authorization: string | undefined,
     @Body() dto: DeleteAccountDto,

@@ -76,8 +76,13 @@ export class AuditInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap({
-        next: () =>
-          void this.auditService.record({ ...base, outcome: 'success' }),
+        next: (result: unknown) =>
+          void this.auditService.record({
+            ...base,
+            actorUserId:
+              base.actorUserId ?? options.actorFromResult?.(result) ?? null,
+            outcome: 'success',
+          }),
         error: (error: unknown) =>
           void this.auditService.record({
             ...base,
