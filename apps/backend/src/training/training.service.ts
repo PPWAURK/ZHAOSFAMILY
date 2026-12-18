@@ -10,6 +10,7 @@ import type { Prisma } from '@prisma/client';
 import { MediaService } from '../media/media.service';
 import { fixMojibakeFileName } from '../media/media-filename.utils';
 import { PrismaService } from '../prisma/prisma.service';
+import { retryOnConflict } from '../prisma/retry-on-conflict';
 import { ACCOUNT_STATUS } from '../auth/account-status';
 import { JOB_ROLE_VALUES } from '../auth/job-roles';
 import { newTrainingMaterialNotification } from '../notifications/notification-content';
@@ -816,61 +817,64 @@ export class TrainingService {
       },
     };
 
-    // Transaction ensures findUnique + upsert are atomic, preventing
-    // a race condition where two concurrent creates violate the
-    // unique(userId, materialId) constraint.
-    const row = await this.prismaService.$transaction(async (tx) => {
-      const existing = await tx.trainingMaterialProgress.findUnique({
-        where: progressKey,
-        select: {
-          status: true,
-          completedAt: true,
-        },
-      });
+    // Two requests for the same user and material can both see "no row yet"
+    // and both insert, so one hits unique(userId, materialId) (P2002,
+    // ZHAO-BACKEND-4). The whole transaction is retried once; the second
+    // attempt sees the committed row and updates it.
+    const row = await retryOnConflict(() =>
+      this.prismaService.$transaction(async (tx) => {
+        const existing = await tx.trainingMaterialProgress.findUnique({
+          where: progressKey,
+          select: {
+            status: true,
+            completedAt: true,
+          },
+        });
 
-      const keepCompleted =
-        existing?.status === 'completed' && requestedStatus !== 'completed';
-      const cappedPct = quiz
-        ? Math.min(dto.progressPct ?? 10, 99)
-        : dto.progressPct;
-      const progressPct = keepCompleted
-        ? 100
-        : requestedStatus === 'completed'
+        const keepCompleted =
+          existing?.status === 'completed' && requestedStatus !== 'completed';
+        const cappedPct = quiz
+          ? Math.min(dto.progressPct ?? 10, 99)
+          : dto.progressPct;
+        const progressPct = keepCompleted
           ? 100
-          : Math.max(cappedPct ?? 10, 1);
-      const status = keepCompleted
-        ? 'completed'
-        : (requestedStatus ??
-          (progressPct >= 100 ? 'completed' : 'in_progress'));
-      const completedAt = status === 'completed' ? new Date() : null;
-      const finalCompletedAt = keepCompleted
-        ? (existing?.completedAt ?? completedAt)
-        : completedAt;
+          : requestedStatus === 'completed'
+            ? 100
+            : Math.max(cappedPct ?? 10, 1);
+        const status = keepCompleted
+          ? 'completed'
+          : (requestedStatus ??
+            (progressPct >= 100 ? 'completed' : 'in_progress'));
+        const completedAt = status === 'completed' ? new Date() : null;
+        const finalCompletedAt = keepCompleted
+          ? (existing?.completedAt ?? completedAt)
+          : completedAt;
 
-      return tx.trainingMaterialProgress.upsert({
-        where: progressKey,
-        create: {
-          userId,
-          materialId,
-          status,
-          progressPct,
-          completedAt: finalCompletedAt,
-        },
-        update: {
-          status,
-          progressPct,
-          completedAt: finalCompletedAt,
-          lastOpenedAt: new Date(),
-        },
-        select: {
-          materialId: true,
-          status: true,
-          progressPct: true,
-          lastOpenedAt: true,
-          completedAt: true,
-        },
-      });
-    });
+        return tx.trainingMaterialProgress.upsert({
+          where: progressKey,
+          create: {
+            userId,
+            materialId,
+            status,
+            progressPct,
+            completedAt: finalCompletedAt,
+          },
+          update: {
+            status,
+            progressPct,
+            completedAt: finalCompletedAt,
+            lastOpenedAt: new Date(),
+          },
+          select: {
+            materialId: true,
+            status: true,
+            progressPct: true,
+            lastOpenedAt: true,
+            completedAt: true,
+          },
+        });
+      }),
+    );
 
     if (row.status === 'completed') {
       await this.badgeService.evaluateForMaterial(userId, materialId);
