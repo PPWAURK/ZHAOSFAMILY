@@ -1,3 +1,4 @@
+import { Audit } from '../audit/audit.decorator';
 import {
   Body,
   Controller,
@@ -66,6 +67,10 @@ export class PermissionsController {
   }
 
   @Post('invitations')
+  @Audit({
+    action: 'user.invite',
+    capture: ['email', 'jobRole', 'language'],
+  })
   @Throttle({ default: { ttl: 60_000, limit: 5 } })
   async sendEmployeeInvitation(
     @Headers('authorization') authorization: string | undefined,
@@ -81,6 +86,11 @@ export class PermissionsController {
   }
 
   @Patch('users/:id/roles')
+  @Audit({
+    action: 'user.roles.update',
+    targetType: 'user',
+    capture: ['roleNames'],
+  })
   @UseGuards(PermissionGuard)
   @RequirePermissions(SYSTEM_PERMISSIONS.managePermissions)
   updateUserRoles(
@@ -96,6 +106,11 @@ export class PermissionsController {
   }
 
   @Patch('users/:id/job-role')
+  @Audit({
+    action: 'user.job_role.update',
+    targetType: 'user',
+    capture: ['jobRole'],
+  })
   async updateUserJobRole(
     @Headers('authorization') authorization: string | undefined,
     @Param('id', ParseIntPipe) id: number,
@@ -109,6 +124,11 @@ export class PermissionsController {
   }
 
   @Patch('users/:id/managed-restaurants')
+  @Audit({
+    action: 'user.managed_restaurants.update',
+    targetType: 'user',
+    capture: ['restaurantIds'],
+  })
   @UseGuards(PermissionGuard)
   @RequirePermissions(SYSTEM_PERMISSIONS.managePermissions)
   updateManagedRestaurants(
@@ -122,6 +142,11 @@ export class PermissionsController {
   }
 
   @Patch('users/:id/approval')
+  @Audit({
+    action: 'user.approval.update',
+    targetType: 'user',
+    capture: ['accountStatus', 'restaurantId', 'jobRole'],
+  })
   async updateUserApproval(
     @Headers('authorization') authorization: string | undefined,
     @Param('id', ParseIntPipe) id: number,
@@ -135,6 +160,7 @@ export class PermissionsController {
   }
 
   @Delete('users/:id')
+  @Audit({ action: 'user.delete', targetType: 'user' })
   async removeUser(
     @Headers('authorization') authorization: string | undefined,
     @Param('id', ParseIntPipe) id: number,
