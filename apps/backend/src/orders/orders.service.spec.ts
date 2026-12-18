@@ -1,6 +1,8 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { OrdersDocumentService } from './orders-document.service';
 import { OrderQuantityConversionService } from './order-quantity-conversion.service';
+import { OrderDocumentItemsService } from './order-document-items.service';
+import { OrderStockService } from './order-stock.service';
 import { OrdersService } from './orders.service';
 import type { SuppliersService } from '../suppliers/suppliers.service';
 import type { UniformQuotaService } from '../uniform-quota/uniform-quota.service';
@@ -226,12 +228,18 @@ describe('OrdersService', () => {
       isSupplierOrderable: jest.fn().mockResolvedValue(true),
       listOrderableSupplierIds: jest.fn().mockResolvedValue(new Set([1, 2, 8])),
     };
+    const quantityConversionService = new OrderQuantityConversionService();
     service = new OrdersService(
       prismaService,
       suppliersService as unknown as SuppliersService,
       ordersDocumentService as unknown as OrdersDocumentService,
-      new OrderQuantityConversionService(),
+      quantityConversionService,
       uniformQuotaService as unknown as UniformQuotaService,
+      new OrderDocumentItemsService(
+        ordersDocumentService as unknown as OrdersDocumentService,
+        quantityConversionService,
+      ),
+      new OrderStockService(prismaService as never),
     );
   });
 

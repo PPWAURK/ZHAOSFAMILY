@@ -49,6 +49,7 @@ import { UpdateTrainingProgressDto } from './dto/update-training-progress.dto';
 import { UpsertJobRolePositionDto } from './dto/upsert-job-role-position.dto';
 import { ScreenSecurityEventService } from './screenshot-event.service';
 import { TrainingService } from './training.service';
+import { TrainingPositionService } from './training-position.service';
 import { TrainingQuizService } from './training-quiz.service';
 import { TrainingBadgeService } from './training-badge.service';
 import { TrainingMonthlyReportService } from './training-monthly-report.service';
@@ -92,6 +93,7 @@ function parseOptionalInteger(value: string | undefined): number | undefined {
 export class TrainingController {
   constructor(
     private readonly trainingService: TrainingService,
+    private readonly positionService: TrainingPositionService,
     private readonly quizService: TrainingQuizService,
     private readonly badgeService: TrainingBadgeService,
     private readonly monthlyReportService: TrainingMonthlyReportService,
@@ -114,14 +116,14 @@ export class TrainingController {
 
   @Get('positions')
   listPositions(): Promise<TrainingPositionItem[]> {
-    return this.trainingService.listPositions();
+    return this.positionService.listPositions();
   }
 
   @Get('positions/manage')
   @UseGuards(PermissionGuard)
   @RequirePermissions(TRAINING_POSITION_PERMISSIONS.manage)
   listManagedPositions(): Promise<TrainingPositionItem[]> {
-    return this.trainingService.listManagedPositions();
+    return this.positionService.listManagedPositions();
   }
 
   @Post('positions')
@@ -130,7 +132,7 @@ export class TrainingController {
   createPosition(
     @Body() dto: CreateTrainingPositionDto,
   ): Promise<TrainingPositionItem> {
-    return this.trainingService.createPosition(dto);
+    return this.positionService.createPosition(dto);
   }
 
   @Patch('positions/:code')
@@ -140,7 +142,7 @@ export class TrainingController {
     @Param('code') code: string,
     @Body() dto: UpdateTrainingPositionDto,
   ): Promise<TrainingPositionItem> {
-    return this.trainingService.updatePosition(code, dto);
+    return this.positionService.updatePosition(code, dto);
   }
 
   @Delete('positions/:code')
@@ -149,14 +151,14 @@ export class TrainingController {
   deletePosition(
     @Param('code') code: string,
   ): Promise<{ message: 'TRAINING_POSITION_DELETED' }> {
-    return this.trainingService.deletePosition(code);
+    return this.positionService.deletePosition(code);
   }
 
   @Get('job-role-positions')
   @UseGuards(PermissionGuard)
   @RequirePermissions(TRAINING_POSITION_PERMISSIONS.manage)
   listJobRolePositions(): Promise<TrainingJobRolePositionItem[]> {
-    return this.trainingService.listJobRolePositions();
+    return this.positionService.listJobRolePositions();
   }
 
   @Put('job-role-positions/:jobRole')
@@ -166,7 +168,7 @@ export class TrainingController {
     @Param('jobRole') jobRole: string,
     @Body() dto: UpsertJobRolePositionDto,
   ): Promise<TrainingJobRolePositionItem> {
-    return this.trainingService.upsertJobRolePosition(jobRole, dto);
+    return this.positionService.upsertJobRolePosition(jobRole, dto);
   }
 
   @Delete('job-role-positions/:jobRole')
@@ -175,7 +177,7 @@ export class TrainingController {
   deleteJobRolePosition(
     @Param('jobRole') jobRole: string,
   ): Promise<{ message: 'TRAINING_JOB_ROLE_POSITION_DELETED' }> {
-    return this.trainingService.deleteJobRolePosition(jobRole);
+    return this.positionService.deleteJobRolePosition(jobRole);
   }
 
   @Get('diagnostics')
