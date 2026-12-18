@@ -11,11 +11,18 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SuppliersService } from '../suppliers/suppliers.service';
 import { UniformQuotaService } from '../uniform-quota/uniform-quota.service';
 import { OrdersDocumentService } from './orders-document.service';
+import { OrderDocumentItemsService } from './order-document-items.service';
+import { OrderStockService } from './order-stock.service';
+import type {
+  OrderFileItemSnapshot,
+  OrderProduct,
+  PreparedOrderItem,
+} from './order-document-items.service';
 import { OrderQuantityConversionService } from './order-quantity-conversion.service';
 import type { CreateOrderReturnDto } from './dto/create-order-return.dto';
 import type { CreateOrderDto } from './dto/create-order.dto';
 import type { UpdateOrderDto } from './dto/update-order.dto';
-import type { OrderDocumentItem, OrdersRequestContext } from './orders.types';
+import type { OrdersRequestContext } from './orders.types';
 
 type OrderActor = {
   id: number;
@@ -55,78 +62,6 @@ type ProductOrderStats = {
   suppliers: SupplierOrderStatGroup[];
 };
 
-type OrderProduct = {
-  id: bigint;
-  supplierId: number;
-  isInStock: boolean;
-  category: string;
-  nameCn: string;
-  designationFr: string | null;
-  specification: string | null;
-  specification2: string | null;
-  specification3: string | null;
-  unit: string | null;
-  unit2: string | null;
-  unit3: string | null;
-  unitPriceHt: Prisma.Decimal | number | null;
-  unitPriceHt2: Prisma.Decimal | number | null;
-  unitPriceHt3: Prisma.Decimal | number | null;
-  caseSize: number | null;
-  caseSize2: number | null;
-  caseSize3: number | null;
-};
-
-type ProductSpecification = {
-  slot: number | null;
-  specification: string | null;
-  unit: string | null;
-  unitPrice: number;
-  caseSize: number | null;
-};
-
-type PreparedOrderItem = {
-  product: OrderProduct;
-  quantity: number;
-  specificationSlot: number | null;
-  specification: string | null;
-  unit: string | null;
-  unitPrice: number;
-  lineTotal: number;
-  caseSize: number | null;
-  /** Uniform pieces above the store's yearly quota. */
-  overQuota?: boolean;
-};
-
-type ExistingOrderItemQuantity = {
-  productId: bigint;
-  quantity: number;
-};
-
-const supplierDocumentUnitAbbreviations: Record<string, string> = {
-  盒: 'BTE',
-  箱: 'CTN',
-  瓶: 'BT',
-  桶: 'BDN',
-  袋: 'SAC',
-  公斤: 'KG',
-  千克: 'KG',
-  克: 'G',
-  升: 'L',
-  个: 'PCS',
-};
-
-type OrderFileItemSnapshot = {
-  nameZh: string;
-  nameFr: string | null;
-  specification: string | null;
-  unit: string | null;
-  caseSize: number | null;
-  quantity: number;
-  unitPriceHt: Prisma.Decimal | number;
-  lineTotal: Prisma.Decimal | number;
-  overQuota?: boolean;
-};
-
 type OrderFileSnapshot = {
   id: number;
   number: string;
@@ -141,20 +76,6 @@ type OrderFileSnapshot = {
   items: OrderFileItemSnapshot[];
 };
 
-const OVER_QUOTA_LABEL = '超额 Hors quota x2';
-
-// Suppliers whose orders block on insufficient stock.
-const STOCK_ENFORCED_SUPPLIER_IDS = new Set([8]);
-// Suppliers whose orders are booked as inventory movements (office inventory tabs).
-const STOCK_TRACKED_SUPPLIER_IDS = new Set([8, 6]);
-
-/** Store and business date written on every order-generated stock movement. */
-type OrderStockContext = {
-  orderId: number;
-  restaurantId: number;
-  occurredAt: Date;
-  userId: number;
-};
 const ORDER_CREATION_JOB_ROLES = new Set<string>(
   ORDER_CREATION_JOB_ROLE_VALUES,
 );
@@ -167,6 +88,8 @@ export class OrdersService {
     private readonly ordersDocumentService: OrdersDocumentService,
     private readonly orderQuantityConversionService: OrderQuantityConversionService,
     private readonly uniformQuotaService: UniformQuotaService,
+    private readonly documentItems: OrderDocumentItemsService,
+    private readonly stock: OrderStockService,
   ) {}
 
   async createOrder(
@@ -198,7 +121,7 @@ export class OrdersService {
       supplierId,
       actor.restaurantId,
     );
-    await this.assertStockAvailable(supplierId, selectedItems);
+    await this.stock.assertStockAvailable(supplierId, selectedItems);
 
     const documentItems = supplier.includeAllProductsInOrder
       ? await this.prepareSupplierCatalogItems(supplierId, selectedItems)
@@ -267,8 +190,8 @@ export class OrdersService {
           })),
         });
 
-        if (this.isStockTrackedSupplier(supplierId)) {
-          await this.createOrderInventoryMovements(
+        if (this.stock.isStockTrackedSupplier(supplierId)) {
+          await this.stock.createOrderInventoryMovements(
             tx,
             {
               orderId: draftOrder.id,
@@ -290,7 +213,9 @@ export class OrdersService {
           restaurantName: restaurant.name,
           deliveryDate: dto.deliveryDate,
           deliveryAddress: restaurant.address,
-          items: orderItems.flatMap((item) => this.toOrderDocumentItems(item)),
+          items: orderItems.flatMap((item) =>
+            this.documentItems.toOrderDocumentItems(item),
+          ),
           totalItems: totals.totalItems,
           totalAmount: totals.totalAmount,
         });
@@ -604,7 +529,7 @@ export class OrdersService {
         caseSize: item.caseSize,
         nameZh: this.ordersDocumentService.sanitizeLabel(item.nameZh),
         nameFr: this.ordersDocumentService.sanitizeLabel(item.nameFr),
-        specification: this.documentSpecification(item),
+        specification: this.documentItems.documentSpecification(item),
         unit: this.ordersDocumentService.sanitizeLabel(item.unit),
         category: item.category,
       })),
@@ -650,7 +575,7 @@ export class OrdersService {
       supplierId,
       order.restaurantId,
     );
-    await this.assertStockAvailableForUpdate(
+    await this.stock.assertStockAvailableForUpdate(
       supplierId,
       selectedItems,
       order.items,
@@ -725,8 +650,8 @@ export class OrdersService {
           })),
         });
 
-        if (this.isStockTrackedSupplier(supplierId)) {
-          await this.createOrderUpdateInventoryMovements(
+        if (this.stock.isStockTrackedSupplier(supplierId)) {
+          await this.stock.createOrderUpdateInventoryMovements(
             tx,
             {
               orderId,
@@ -747,7 +672,9 @@ export class OrdersService {
           restaurantName: order.restaurant.name,
           deliveryDate: dto.deliveryDate,
           deliveryAddress: order.restaurant.address,
-          items: orderItems.flatMap((item) => this.toOrderDocumentItems(item)),
+          items: orderItems.flatMap((item) =>
+            this.documentItems.toOrderDocumentItems(item),
+          ),
           totalItems: totals.totalItems,
           totalAmount: totals.totalAmount,
         });
@@ -884,7 +811,7 @@ export class OrdersService {
           category: item.category,
           nameZh: this.ordersDocumentService.sanitizeLabel(item.nameZh),
           nameFr: this.ordersDocumentService.sanitizeLabel(item.nameFr),
-          specification: this.documentSpecification(item),
+          specification: this.documentItems.documentSpecification(item),
           unit: this.ordersDocumentService.sanitizeLabel(item.unit),
           orderedQuantity: item.quantity,
           returnedQuantity,
@@ -1043,7 +970,7 @@ export class OrdersService {
     await this.prismaService.$transaction(async (tx) => {
       await tx.purchaseOrder.delete({ where: { id: orderId } });
 
-      if (!this.isStockTrackedSupplier(order.supplierId)) {
+      if (!this.stock.isStockTrackedSupplier(order.supplierId)) {
         return;
       }
 
@@ -1173,10 +1100,11 @@ export class OrdersService {
     quantity: number,
     specificationSlot: number | null,
   ): PreparedOrderItem {
-    const selectedSpecification = this.resolveSelectedSpecification(
-      product,
-      specificationSlot,
-    );
+    const selectedSpecification =
+      this.documentItems.resolveSelectedSpecification(
+        product,
+        specificationSlot,
+      );
     const orderedQuantity =
       this.orderQuantityConversionService.resolveOrderedQuantity(
         quantity,
@@ -1221,7 +1149,9 @@ export class OrdersService {
     const catalogItems: PreparedOrderItem[] = [];
 
     for (const product of products) {
-      for (const specification of this.listDocumentSpecifications(product)) {
+      for (const specification of this.documentItems.listDocumentSpecifications(
+        product,
+      )) {
         const key = this.buildOrderItemKey(
           Number(product.id),
           specification.slot,
@@ -1254,349 +1184,6 @@ export class OrdersService {
     }
 
     return [...supplierIds][0];
-  }
-
-  private async assertStockAvailable(
-    supplierId: number,
-    selectedItems: PreparedOrderItem[],
-  ): Promise<void> {
-    if (!this.isStockEnforcedSupplier(supplierId)) {
-      return;
-    }
-
-    const requestedByProductId = this.sumQuantitiesByProductId(selectedItems);
-    const productIds = [...requestedByProductId.keys()].map((id) => BigInt(id));
-    const stockRows = await this.prismaService.inventoryMovement.groupBy({
-      by: ['productId'],
-      where: { productId: { in: productIds } },
-      _sum: { delta: true },
-    });
-    const stockByProductId = new Map(
-      stockRows.map((row) => [row.productId.toString(), row._sum.delta ?? 0]),
-    );
-
-    for (const [productId, requestedQuantity] of requestedByProductId) {
-      const stock = stockByProductId.get(productId) ?? 0;
-      if (requestedQuantity > stock) {
-        throw new BadRequestException('INSUFFICIENT_STOCK');
-      }
-    }
-  }
-
-  private async assertStockAvailableForUpdate(
-    supplierId: number,
-    selectedItems: PreparedOrderItem[],
-    originalItems: ExistingOrderItemQuantity[],
-  ): Promise<void> {
-    if (!this.isStockEnforcedSupplier(supplierId)) {
-      return;
-    }
-
-    const requestedByProductId = this.sumQuantitiesByProductId(selectedItems);
-    const originalByProductId =
-      this.sumExistingQuantitiesByProductId(originalItems);
-    const productIds = Array.from(
-      new Set([...requestedByProductId.keys(), ...originalByProductId.keys()]),
-    );
-    const stockRows = await this.prismaService.inventoryMovement.groupBy({
-      by: ['productId'],
-      where: { productId: { in: productIds.map((id) => BigInt(id)) } },
-      _sum: { delta: true },
-    });
-    const stockByProductId = new Map(
-      stockRows.map((row) => [row.productId.toString(), row._sum.delta ?? 0]),
-    );
-
-    for (const [productId, requestedQuantity] of requestedByProductId) {
-      const currentStock = stockByProductId.get(productId) ?? 0;
-      const originalQuantity = originalByProductId.get(productId) ?? 0;
-      if (requestedQuantity > currentStock + originalQuantity) {
-        throw new BadRequestException('INSUFFICIENT_STOCK');
-      }
-    }
-  }
-
-  private async createOrderInventoryMovements(
-    tx: Prisma.TransactionClient,
-    context: OrderStockContext,
-    selectedItems: PreparedOrderItem[],
-  ): Promise<void> {
-    const requestedByProductId = this.sumQuantitiesByProductId(selectedItems);
-
-    await tx.inventoryMovement.createMany({
-      data: [...requestedByProductId.entries()].map(
-        ([productId, quantity]) => ({
-          productId: BigInt(productId),
-          delta: -quantity,
-          reason: 'Purchase order created',
-          source: 'order',
-          sourceId: String(context.orderId),
-          userId: context.userId,
-          restaurantId: context.restaurantId,
-          occurredAt: context.occurredAt,
-        }),
-      ),
-    });
-  }
-
-  private async createOrderUpdateInventoryMovements(
-    tx: Prisma.TransactionClient,
-    context: OrderStockContext,
-    originalItems: ExistingOrderItemQuantity[],
-    selectedItems: PreparedOrderItem[],
-  ): Promise<void> {
-    const originalByProductId =
-      this.sumExistingQuantitiesByProductId(originalItems);
-    const requestedByProductId = this.sumQuantitiesByProductId(selectedItems);
-    const productIds = Array.from(
-      new Set([...originalByProductId.keys(), ...requestedByProductId.keys()]),
-    );
-    const movements = productIds
-      .map((productId) => ({
-        productId: BigInt(productId),
-        delta:
-          (originalByProductId.get(productId) ?? 0) -
-          (requestedByProductId.get(productId) ?? 0),
-        reason: 'Purchase order updated',
-        source: 'order-update',
-        sourceId: String(context.orderId),
-        userId: context.userId,
-        restaurantId: context.restaurantId,
-        occurredAt: context.occurredAt,
-      }))
-      .filter((movement) => movement.delta !== 0);
-
-    if (movements.length === 0) {
-      return;
-    }
-
-    await tx.inventoryMovement.createMany({ data: movements });
-  }
-
-  private sumQuantitiesByProductId(
-    items: PreparedOrderItem[],
-  ): Map<string, number> {
-    const quantities = new Map<string, number>();
-
-    for (const item of items) {
-      if (item.quantity <= 0) {
-        continue;
-      }
-
-      const productId = item.product.id.toString();
-      quantities.set(
-        productId,
-        (quantities.get(productId) ?? 0) + item.quantity,
-      );
-    }
-
-    return quantities;
-  }
-
-  private sumExistingQuantitiesByProductId(
-    items: ExistingOrderItemQuantity[],
-  ): Map<string, number> {
-    const quantities = new Map<string, number>();
-
-    for (const item of items) {
-      if (item.quantity <= 0) {
-        continue;
-      }
-
-      const productId = item.productId.toString();
-      quantities.set(
-        productId,
-        (quantities.get(productId) ?? 0) + item.quantity,
-      );
-    }
-
-    return quantities;
-  }
-
-  private listDocumentSpecifications(
-    product: OrderProduct,
-  ): ProductSpecification[] {
-    const selectable = this.listSelectableSpecifications(product);
-    const hasMultipleChoices = selectable.some((entry) => entry.slot !== 1);
-
-    if (hasMultipleChoices) {
-      return selectable;
-    }
-
-    return [
-      {
-        slot: this.normalizeText(product.specification) ? 1 : null,
-        specification: this.normalizeText(product.specification),
-        unit: this.normalizeText(product.unit),
-        unitPrice: this.toNumber(product.unitPriceHt),
-        caseSize: product.caseSize,
-      },
-    ];
-  }
-
-  private resolveSelectedSpecification(
-    product: OrderProduct,
-    specificationSlot: number | null,
-  ): ProductSpecification {
-    const selectable = this.listSelectableSpecifications(product);
-    const hasMultipleChoices = selectable.some((entry) => entry.slot !== 1);
-
-    if (!hasMultipleChoices) {
-      if (specificationSlot !== null && specificationSlot !== 1) {
-        throw new BadRequestException('SPECIFICATION_NOT_FOUND');
-      }
-
-      return {
-        slot: this.normalizeText(product.specification) ? 1 : null,
-        specification: this.normalizeText(product.specification),
-        unit: this.normalizeText(product.unit),
-        unitPrice: this.toNumber(product.unitPriceHt),
-        caseSize: product.caseSize,
-      };
-    }
-
-    if (specificationSlot === null) {
-      throw new BadRequestException('SPECIFICATION_SLOT_REQUIRED');
-    }
-
-    const selected = selectable.find(
-      (entry) => entry.slot === specificationSlot,
-    );
-
-    if (!selected) {
-      throw new BadRequestException('SPECIFICATION_NOT_FOUND');
-    }
-
-    return selected;
-  }
-
-  private listSelectableSpecifications(
-    product: OrderProduct,
-  ): ProductSpecification[] {
-    return [
-      {
-        slot: 1,
-        specification: this.normalizeText(product.specification),
-        unit: this.normalizeText(product.unit),
-        unitPrice: this.toNumber(product.unitPriceHt),
-        caseSize: product.caseSize,
-      },
-      {
-        slot: 2,
-        specification: this.normalizeText(product.specification2),
-        unit: this.normalizeText(product.unit2),
-        unitPrice: this.toNumber(product.unitPriceHt2),
-        caseSize: product.caseSize2,
-      },
-      {
-        slot: 3,
-        specification: this.normalizeText(product.specification3),
-        unit: this.normalizeText(product.unit3),
-        unitPrice: this.toNumber(product.unitPriceHt3),
-        caseSize: product.caseSize3,
-      },
-    ].filter(
-      (entry) =>
-        entry.specification !== null ||
-        entry.unit !== null ||
-        entry.unitPrice > 0,
-    );
-  }
-
-  private toOrderDocumentItems(item: PreparedOrderItem): OrderDocumentItem[] {
-    const nameFrRaw = this.ordersDocumentService.sanitizeLabel(
-      item.product.designationFr ?? item.product.nameCn,
-    );
-    const nameFr =
-      this.ordersDocumentService.makeFrLabel(nameFrRaw) || nameFrRaw;
-
-    return [
-      this.toSupplierDocumentItem(
-        {
-          nameFr,
-          nameZh: this.ordersDocumentService.sanitizeLabel(item.product.nameCn),
-          specification: this.documentSpecification(item),
-          unit: this.ordersDocumentService.sanitizeLabel(item.unit),
-          quantity: item.quantity,
-          unitPrice: item.unitPrice,
-          lineTotal: item.lineTotal,
-        },
-        item.caseSize,
-      ),
-    ];
-  }
-
-  private toOrderDocumentItemsFromSnapshot(
-    item: OrderFileItemSnapshot,
-  ): OrderDocumentItem[] {
-    return [
-      this.toSupplierDocumentItem(
-        {
-          nameZh: this.ordersDocumentService.sanitizeLabel(item.nameZh),
-          nameFr: this.ordersDocumentService.sanitizeLabel(item.nameFr),
-          specification: this.documentSpecification(item),
-          unit: this.ordersDocumentService.sanitizeLabel(item.unit),
-          quantity: item.quantity,
-          unitPrice: this.toNumber(item.unitPriceHt),
-          lineTotal: this.toNumber(item.lineTotal),
-        },
-        item.caseSize,
-      ),
-    ];
-  }
-
-  private documentSpecification(item: {
-    specification: string | null;
-    overQuota?: boolean;
-  }): string {
-    const label = this.ordersDocumentService.sanitizeLabel(item.specification);
-    if (!item.overQuota) {
-      return label;
-    }
-
-    return label === '-' ? OVER_QUOTA_LABEL : `${label} ${OVER_QUOTA_LABEL}`;
-  }
-
-  private toSupplierDocumentItem(
-    item: Omit<OrderDocumentItem, 'pickingQuantity'>,
-    caseSize: number | null,
-  ): OrderDocumentItem {
-    const supplierUnit = this.getSupplierDocumentUnit(item.unit);
-
-    if (!caseSize || item.quantity < caseSize) {
-      return {
-        ...item,
-        unit: supplierUnit,
-        pickingQuantity: `${item.quantity} ${supplierUnit}`,
-      };
-    }
-
-    const convertedQuantity = this.orderQuantityConversionService.convert(
-      item.quantity,
-      caseSize,
-    );
-    const caseQuantity = convertedQuantity?.caseQuantity ?? 0;
-    const remainingQuantity = convertedQuantity?.remainingQuantity ?? 0;
-    const remainderLabel = remainingQuantity
-      ? ` + ${remainingQuantity} ${supplierUnit}`
-      : '';
-
-    return {
-      ...item,
-      unit: supplierUnit,
-      pickingQuantity: `${caseQuantity} CTN${remainderLabel}`,
-    };
-  }
-
-  private getSupplierDocumentUnit(unit: string): string {
-    const unitParts = unit
-      .split('/')
-      .map((part) => part.trim())
-      .filter(Boolean);
-
-    const supplierUnit = unitParts[unitParts.length - 1] || unit;
-
-    return supplierDocumentUnitAbbreviations[supplierUnit] ?? supplierUnit;
   }
 
   private calculateTotals(items: PreparedOrderItem[]): {
@@ -1708,7 +1295,7 @@ export class OrdersService {
         deliveryDate: order.deliveryDate.toISOString().slice(0, 10),
         deliveryAddress: order.deliveryAddress,
         items: order.items.flatMap((item) =>
-          this.toOrderDocumentItemsFromSnapshot(item),
+          this.documentItems.toOrderDocumentItemsFromSnapshot(item),
         ),
         totalItems: order.totalItems,
         totalAmount: this.toNumber(order.totalAmount),
@@ -1749,14 +1336,6 @@ export class OrdersService {
     specificationSlot: number | null,
   ): string {
     return `${productId}:${specificationSlot ?? 'base'}`;
-  }
-
-  private isStockEnforcedSupplier(supplierId: number): boolean {
-    return STOCK_ENFORCED_SUPPLIER_IDS.has(supplierId);
-  }
-
-  private isStockTrackedSupplier(supplierId: number): boolean {
-    return STOCK_TRACKED_SUPPLIER_IDS.has(supplierId);
   }
 
   private normalizeText(value: string | null | undefined): string | null {
