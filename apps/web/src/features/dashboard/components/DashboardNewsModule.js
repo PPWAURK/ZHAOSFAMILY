@@ -877,6 +877,15 @@ export default function DashboardNewsModule({ lang, copy }) {
                 disabled={submitState.isSubmitting}
                 onError={(message) => setSubmitState({ isSubmitting: false, message })}
                 labels={{
+                  crop: {
+                    title: copy.publish.coverCropTitle,
+                    hint: copy.publish.coverCropHint,
+                    zoom: copy.publish.coverCropZoom,
+                    confirm: copy.publish.coverCropConfirm,
+                    useOriginal: copy.publish.coverCropUseOriginal,
+                    cancel: copy.publish.coverCropCancel,
+                    error: copy.publish.coverCropError,
+                  },
                   title: copy.publish.attachmentDropTitle,
                   hint: copy.publish.attachmentHint,
                   remove: copy.publish.attachmentRemove,
