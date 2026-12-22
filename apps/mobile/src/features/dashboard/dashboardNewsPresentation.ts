@@ -41,7 +41,22 @@ export function findDashboardNewsBodyImage(body: string): { alt: string; src: st
   return null;
 }
 
-export function buildDashboardNewsImageViewerHtml(source: string): string {
+export type DashboardNewsImageFit = "contain" | "cover";
+
+const IMAGE_VIEWER_CSS: Record<DashboardNewsImageFit, string> = {
+  contain:
+    "html,body{width:100%;height:100%;margin:0;background:#fff;overflow:auto}" +
+    "body{display:flex;align-items:center;justify-content:center}" +
+    "img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;-webkit-user-select:none;user-select:none}",
+  cover:
+    "html,body{width:100%;height:100%;margin:0;background:#fff;overflow:hidden}" +
+    "img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-select:none;user-select:none}",
+};
+
+export function buildDashboardNewsImageViewerHtml(
+  source: string,
+  fit: DashboardNewsImageFit = "contain",
+): string {
   const serializedSource = JSON.stringify(source).replace(/</g, "\\u003c");
 
   return `<!doctype html>
@@ -51,9 +66,7 @@ export function buildDashboardNewsImageViewerHtml(source: string): string {
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes">
 <style>
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;background:#fff;overflow:auto}
-body{display:flex;align-items:center;justify-content:center}
-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;-webkit-user-select:none;user-select:none}
+${IMAGE_VIEWER_CSS[fit]}
 </style>
 </head>
 <body>

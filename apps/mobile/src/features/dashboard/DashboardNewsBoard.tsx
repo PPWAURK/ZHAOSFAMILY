@@ -229,7 +229,9 @@ function NewsFeaturedMedia({
       setSupportMultipleWindows={false}
       showsHorizontalScrollIndicator
       showsVerticalScrollIndicator
-      source={{ html: buildDashboardNewsImageViewerHtml(media.src) }}
+      source={{
+        html: buildDashboardNewsImageViewerHtml(media.src, isFullscreen ? "contain" : "cover"),
+      }}
       style={isFullscreen ? styles.fullscreenImage : styles.featureImage}
       onError={() => setHasError(true)}
       onMessage={(event) => {
