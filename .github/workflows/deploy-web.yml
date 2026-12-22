@@ -7,7 +7,7 @@ name: Deploy Web
 # Required secrets: WEB_SFTP_HOST, WEB_SFTP_USER, WEB_SFTP_PASSWORD,
 # WEB_SFTP_PORT, WEB_SFTP_REMOTE_DIR (the site docroot, e.g. "www"),
 # WEB_SFTP_KNOWN_HOSTS (pinned server host key, known_hosts format).
-# Optional variable: NEXT_PUBLIC_API_BASE_URL (defaults below).
+# Optional variables: NEXT_PUBLIC_API_BASE_URL (defaults below), NEXT_PUBLIC_SENTRY_DSN.
 #
 # WEB_SFTP_KNOWN_HOSTS setup (one-off, then again only if the host legitimately
 # rotates its key): from a trusted network run
@@ -52,6 +52,8 @@ jobs:
       - name: Build web (static export)
         env:
           NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || 'https://api.zhaosfamily.com/api' }}
+          # Optional. Public ingest key: leaving it unset disables browser error reporting.
+          NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
         run: pnpm --filter @zhao/web build
 
       - name: Upload out/ via SFTP
