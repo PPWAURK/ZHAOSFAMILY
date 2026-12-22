@@ -50,4 +50,13 @@ describe("dashboard news presentation", () => {
     expect(html).not.toContain("</script><script>alert");
     expect(html).toContain("\\u003c/script>");
   });
+
+  it("fits the image to fill its frame in cover mode and keeps full image in contain mode", () => {
+    const cover = buildDashboardNewsImageViewerHtml("https://example.com/a.png", "cover");
+    const contain = buildDashboardNewsImageViewerHtml("https://example.com/a.png");
+
+    expect(cover).toContain("object-fit:cover");
+    expect(contain).not.toContain("object-fit:cover");
+    expect(contain).toContain("max-width:100%");
+  });
 });

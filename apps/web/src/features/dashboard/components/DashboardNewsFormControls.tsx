@@ -3,8 +3,13 @@
 import type { ChangeEvent, DragEvent, KeyboardEvent } from "react";
 import { useId, useRef, useState } from "react";
 
+import {
+  DashboardNewsCoverCropDialog,
+  type CoverCropLabels,
+} from "@/features/dashboard/components/DashboardNewsCoverCropDialog";
 import { TextField } from "@/shared/ui";
 import styles from "@/features/dashboard/dashboard-page.module.css";
+import { isCroppableCoverImage } from "@/features/dashboard/utils/coverCrop";
 
 const MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024;
 const MAX_TAGS = 8;
@@ -17,6 +22,7 @@ type TagInputLabels = {
 };
 
 type AttachmentLabels = {
+  crop: CoverCropLabels;
   hint: string;
   remove: string;
   sizeError: string;
@@ -227,6 +233,17 @@ export function DashboardNewsAttachmentDropzone({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [pendingImage, setPendingImage] = useState<File | null>(null);
+
+  function applyCroppedFile(nextFile: File): void {
+    setPendingImage(null);
+    onChange(nextFile);
+  }
+
+  function cancelCrop(): void {
+    setPendingImage(null);
+    if (inputRef.current) inputRef.current.value = "";
+  }
 
   function selectFile(nextFile?: File): void {
     if (!nextFile) return;
@@ -237,6 +254,11 @@ export function DashboardNewsAttachmentDropzone({
     }
 
     onError("");
+    if (isCroppableCoverImage(nextFile)) {
+      setPendingImage(nextFile);
+      return;
+    }
+
     onChange(nextFile);
   }
 
@@ -269,45 +291,56 @@ export function DashboardNewsAttachmentDropzone({
   }
 
   return (
-    <div
-      className={`${styles.attachmentDropzone} ${
-        isDragging ? styles.attachmentDropzoneActive : ""
-      }`}
-      role="button"
-      tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
-      onClick={(event) => {
-        if (event.target !== inputRef.current && !disabled) {
-          inputRef.current?.click();
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
+    <>
+      {pendingImage ? (
+        <DashboardNewsCoverCropDialog
+          file={pendingImage}
+          labels={labels.crop}
+          onCancel={cancelCrop}
+          onConfirm={applyCroppedFile}
+          onUseOriginal={applyCroppedFile}
+        />
+      ) : null}
+      <div
+        className={`${styles.attachmentDropzone} ${
+          isDragging ? styles.attachmentDropzoneActive : ""
+        }`}
+        role="button"
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled}
+        onClick={(event) => {
+          if (event.target !== inputRef.current && !disabled) {
+            inputRef.current?.click();
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragEnter={(event) => {
           event.preventDefault();
-          inputRef.current?.click();
-        }
-      }}
-      onDragEnter={(event) => {
-        event.preventDefault();
-        if (!disabled) setIsDragging(true);
-      }}
-      onDragOver={(event) => event.preventDefault()}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={handleDrop}
-    >
-      <input
-        key={inputKey}
-        ref={inputRef}
-        type="file"
-        disabled={disabled}
-        onClick={(event) => event.stopPropagation()}
-        onChange={(event) => selectFile(event.target.files?.[0])}
-      />
-      <span className={styles.attachmentDropzoneIcon} aria-hidden="true">
-        ↥
-      </span>
-      <strong>{labels.title}</strong>
-      <small>{labels.hint}</small>
-    </div>
+          if (!disabled) setIsDragging(true);
+        }}
+        onDragOver={(event) => event.preventDefault()}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+      >
+        <input
+          key={inputKey}
+          ref={inputRef}
+          type="file"
+          disabled={disabled}
+          onClick={(event) => event.stopPropagation()}
+          onChange={(event) => selectFile(event.target.files?.[0])}
+        />
+        <span className={styles.attachmentDropzoneIcon} aria-hidden="true">
+          ↥
+        </span>
+        <strong>{labels.title}</strong>
+        <small>{labels.hint}</small>
+      </div>
+    </>
   );
 }
