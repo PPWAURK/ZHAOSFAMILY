@@ -60,6 +60,14 @@
       ],
       "expo-font",
       [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://de.sentry.io/",
+          "organization": "zhao-groupe",
+          "project": "zhao-mobile"
+        }
+      ],
+      [
         "expo-notifications",
         {
           "color": "#6F0D10"

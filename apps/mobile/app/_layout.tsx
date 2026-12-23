@@ -13,9 +13,13 @@ import { useEffect } from "react";
 import { Image, StatusBar, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { isAndroid } from "@/lib/platform";
+import { initErrorReporting, withErrorReporting } from "@/lib/monitoring/errorReporting";
 import privacyLogo from "../assets/logo2024/100%chinese.jpg";
 
-export default function RootLayout() {
+// Before any component renders, so errors thrown during startup are captured.
+initErrorReporting();
+
+function RootLayout() {
   const isPrivacyOverlayVisible = useScreenCaptureProtection();
 
   usePushTokenRegistration();
@@ -53,6 +57,8 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default withErrorReporting(RootLayout);
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
