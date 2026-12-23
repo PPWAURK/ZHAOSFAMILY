@@ -8,6 +8,10 @@ name: Deploy Web
 # WEB_SFTP_PORT, WEB_SFTP_REMOTE_DIR (the site docroot, e.g. "www"),
 # WEB_SFTP_KNOWN_HOSTS (pinned server host key, known_hosts format).
 # Optional variables: NEXT_PUBLIC_API_BASE_URL (defaults below), NEXT_PUBLIC_SENTRY_DSN.
+# Optional secret: SENTRY_AUTH_TOKEN (org auth token, org:ci scope). When set, the
+# build emits browser source maps, uploads them to Sentry (project zhao-web) so
+# stack traces are readable, then deletes every .map before the SFTP upload.
+# Without it the deploy is unchanged and no source maps are generated.
 #
 # WEB_SFTP_KNOWN_HOSTS setup (one-off, then again only if the host legitimately
 # rotates its key): from a trusted network run
@@ -54,7 +58,38 @@ jobs:
           NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || 'https://api.zhaosfamily.com/api' }}
           # Optional. Public ingest key: leaving it unset disables browser error reporting.
           NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+          # Source maps only when there is a token to upload them with.
+          WEB_SOURCEMAPS: ${{ secrets.SENTRY_AUTH_TOKEN != '' && '1' || '0' }}
         run: pnpm --filter @zhao/web build
+
+      - name: Upload source maps to Sentry
+        # A Sentry outage must not block a site deploy; the strip step below
+        # still runs and the site just ships with minified stack traces.
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          # Pinned: this step handles the auth token, so no floating "latest".
+          SENTRY_CLI: "@sentry/cli@4.9.0"
+        # Debug IDs (injected by the upload) tie each bundle to its map, so no
+        # release name is needed. (`secrets` cannot be used in `if:`, so the
+        # token check lives in the script; the token is scoped to this step only.)
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "SENTRY_AUTH_TOKEN not set: skipping source map upload."
+            exit 0
+          fi
+          npx --yes "$SENTRY_CLI" sourcemaps upload zhao-groupe/zhao-web apps/web/out --wait
+
+      - name: Strip source maps from the site
+        # Never publish maps: drop them (and the comments pointing at them)
+        # whether or not they were uploaded.
+        run: |
+          find apps/web/out -name '*.map' -delete
+          find apps/web/out -name '*.js' -exec sed -i -E 's#^//\# sourceMappingURL=.*$##' {} +
+          if find apps/web/out -name '*.map' | grep -q .; then
+            echo "::error::Source maps are still present in apps/web/out; refusing to deploy."
+            exit 1
+          fi
 
       - name: Upload out/ via SFTP
         env:
