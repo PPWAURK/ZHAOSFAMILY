@@ -1437,3 +1437,11 @@
     min-width: 0;
   }
 }
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}
+
+.cardAction {
+  composes: tapY from "../../shared/styles/shell.module.css";
+}

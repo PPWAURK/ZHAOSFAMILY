@@ -599,3 +599,7 @@
   font-size: var(--fs-xs);
   font-weight: 600;
 }
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}

@@ -835,3 +835,7 @@
     transition: none;
   }
 }
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}

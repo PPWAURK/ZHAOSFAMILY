@@ -490,3 +490,15 @@
     border-bottom: none;
   }
 }
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}
+
+.tab {
+  composes: tapY from "../../shared/styles/shell.module.css";
+}
+
+.sortBtn {
+  composes: tapY from "../../shared/styles/shell.module.css";
+}

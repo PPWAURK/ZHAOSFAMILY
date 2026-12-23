@@ -340,3 +340,7 @@
     width: 100%;
   }
 }
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}

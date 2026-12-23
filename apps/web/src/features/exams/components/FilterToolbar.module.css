@@ -122,3 +122,11 @@
   height: 22px;
   background: var(--ink-20);
 }
+
+.chip {
+  composes: tapY from "../../../shared/styles/shell.module.css";
+}
+
+.chipOn {
+  composes: tapY from "../../../shared/styles/shell.module.css";
+}

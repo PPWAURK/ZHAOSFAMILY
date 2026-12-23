@@ -913,3 +913,11 @@
     flex-wrap: wrap;
   }
 }
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}
+
+.btn {
+  composes: tapY from "../../shared/styles/shell.module.css";
+}

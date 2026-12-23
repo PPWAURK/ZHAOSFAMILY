@@ -1431,3 +1431,7 @@
     gap: 6px;
   }
 }
+
+.fieldAux {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}

@@ -847,3 +847,15 @@
   border: 1px solid var(--ink-10);
   background: var(--surface);
 }
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}
+
+.segment {
+  composes: tapY from "../../shared/styles/shell.module.css";
+}
+
+.inlineLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}

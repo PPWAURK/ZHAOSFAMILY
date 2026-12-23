@@ -844,7 +844,8 @@
 .newsField button[aria-haspopup="listbox"] {
   width: 100%;
   min-width: 0;
-  min-height: 0;
+  /* Fill the whole 54px field box so the entire box is the tap target. */
+  min-height: 52px;
   padding: 0;
   border: none;
   outline: none;

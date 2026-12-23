@@ -212,3 +212,7 @@
 .name {
   font-weight: 600;
 }
+
+.back {
+  composes: tapXY from "../../../shared/styles/shell.module.css";
+}

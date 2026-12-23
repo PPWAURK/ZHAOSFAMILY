@@ -121,3 +121,7 @@
 .detail:hover {
   text-decoration: underline;
 }
+
+.detail {
+  composes: tapXY from "../../../shared/styles/shell.module.css";
+}

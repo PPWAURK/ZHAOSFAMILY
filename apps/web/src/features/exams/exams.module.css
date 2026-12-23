@@ -704,3 +704,7 @@
   font: 600 22px var(--mono);
   letter-spacing: 0.25em;
 }
+
+.linkButton {
+  composes: tapXY from "../../shared/styles/shell.module.css";
+}

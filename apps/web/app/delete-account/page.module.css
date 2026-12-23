@@ -401,3 +401,7 @@
 .sectionTitle {
   composes: display from "../../src/shared/styles/shell.module.css";
 }
+
+.inlineLink {
+  composes: tapXY from "../../src/shared/styles/shell.module.css";
+}

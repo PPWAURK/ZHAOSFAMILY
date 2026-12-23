@@ -210,3 +210,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.chipRemove {
+  composes: tapXY from "../../../shared/styles/shell.module.css";
+}

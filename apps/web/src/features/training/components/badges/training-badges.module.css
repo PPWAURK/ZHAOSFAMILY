@@ -536,3 +536,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.filterButton {
+  composes: tapY from "../../../../shared/styles/shell.module.css";
+}

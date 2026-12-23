@@ -261,3 +261,11 @@
   font-family: var(--mono);
   font-size: var(--fs-sm);
 }
+
+.viewTab {
+  composes: tapY from "../../../shared/styles/shell.module.css";
+}
+
+.legendChip {
+  composes: tapY from "../../../shared/styles/shell.module.css";
+}

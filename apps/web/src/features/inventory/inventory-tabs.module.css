@@ -477,3 +477,11 @@
 .sectionTitle {
   composes: display from "../../shared/styles/shell.module.css";
 }
+
+.segment {
+  composes: tapY from "../../shared/styles/shell.module.css";
+}
+
+.countButton {
+  composes: tapY from "../../shared/styles/shell.module.css";
+}

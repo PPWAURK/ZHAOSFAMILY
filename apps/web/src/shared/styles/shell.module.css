@@ -55,3 +55,26 @@
      just enough weight. */
   -webkit-text-stroke: 0.4px currentColor;
 }
+
+/* Enlarged tap targets. The ::after pseudo-element extends the hit area
+   without changing layout or appearance. Compose into small buttons / links:
+   tapY for stacked-neighbour controls, tapXY for standalone links. A module's
+   own `position` declaration still wins over the `relative` here. */
+.tapY,
+.tapXY {
+  position: relative;
+}
+
+.tapY::after,
+.tapXY::after {
+  content: "";
+  position: absolute;
+}
+
+.tapY::after {
+  inset: -9px 0;
+}
+
+.tapXY::after {
+  inset: -9px -6px;
+}
