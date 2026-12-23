@@ -14,7 +14,7 @@ month, and the newest one are kept (`retention.sh`). `REMOTE_PRUNE_MODE` is
 it would delete or did delete. `retention.sh` must be copied to the server next
 to `zhao-backup.sh`. Tests: `tests/retention.test.sh` (see its header).
 
-## Database (drilled 2026-12-08)
+## Database (drilled 2026-12-08 and again 2026-12-23)
 
 1. Pick a backup dir: `rclone lsf "$RCLONE_DEST" --dirs-only | sort | tail`.
 2. `rclone copy "$RCLONE_DEST/<dir>/db" ./db && rclone copy "$RCLONE_DEST/<dir>/manifests" ./manifests`
@@ -28,10 +28,16 @@ per-table row counts matched prod (backup only lagged by the ~12 h of activity
 since 02:30). Wait for the *real* server before importing: the official image
 answers `mysqladmin ping` during its temporary init server.
 
-## Uploads (NOT yet drilled)
+## Uploads (drilled 2026-12-23)
 
 `rclone copy "$RCLONE_DEST/<dir>/uploads" .` then verify against the manifest and
 `tar -xzf uploads_<ts>.tar.gz -C /opt/zhao-family/apps/backend/` (about 2 GB).
+
+Drill result: the newest R2 backup (2.2 GB) passed its manifest checksum and
+`gzip -t`, and extracted in 13 s into a scratch directory: 4570 files, 2.40 GB,
+against 4571 files on prod (one file uploaded after 02:30). The whole drill ran
+on the prod host in throwaway containers and a scratch directory, all removed
+afterwards; prod data was only read.
 
 ## n8n and secrets
 
@@ -48,8 +54,17 @@ gunzip -c n8n_postgres_<ts>.sql.gz | docker exec -i n8n-postgres sh -c 'psql -U 
 ```
 
 Put `n8n-config` back at `/home/node/.n8n/config` in the n8n container (volume
-`n8n_n8n_data`) before starting n8n. Not drilled on real hardware yet; the
-script was tested end to end with a stub `docker` and real `age` in a container.
+`n8n_n8n_data`) before starting n8n.
+
+Drilled 2026-12-23 (database only, into a throwaway `postgres:16`): the dump
+imported in 19 s and the counts matched prod (18 workflows, 7 credentials, 1
+user; executions 3175 vs 3270 because the backup is older). The import prints
+about 130 `role "n8n" does not exist` errors: the dump sets the owner of each
+object to the database user `n8n`. Data is unaffected; to avoid the noise,
+create that role first (`CREATE ROLE n8n LOGIN;`) or import with the original
+`POSTGRES_USER`. The secrets bundle was not opened in the drill because the age
+private key lives only on the owner's Mac (the owner decrypted and listed it on
+2026-12-18); restoring n8n credentials needs both that bundle and the database.
 
 ## Not backed up on purpose
 
