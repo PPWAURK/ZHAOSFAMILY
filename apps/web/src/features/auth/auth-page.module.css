@@ -304,7 +304,7 @@
 
 .lede {
   margin: 0 0 48px;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.55;
   color: var(--ink-60);
   max-width: 420px;
@@ -449,7 +449,7 @@
 
 .avatarPreviewFallback {
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: var(--fs-2xl);
   letter-spacing: 0.08em;
   color: var(--ink-60);
 }
@@ -1018,7 +1018,7 @@
 
 .storeCardName {
   font-family: var(--zh-serif);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   line-height: 1.2;
   letter-spacing: -0.005em;
   font-weight: 600;
@@ -1307,7 +1307,7 @@
   }
 
   .fieldInput.fieldInput {
-    font-size: 20px;
+    font-size: var(--fs-2xl);
   }
 
   .avatarComposer {

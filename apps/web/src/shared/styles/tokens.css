@@ -45,6 +45,10 @@
   --fs-xl: 18px;
   --fs-2xl: 22px;
   --fs-3xl: 28px;
+  --fs-4xl: 36px;
+  --fs-5xl: 42px;
+  --fs-6xl: 56px;
+  --fs-7xl: 72px;
 
   /* Radius */
   --radius-0: 0;

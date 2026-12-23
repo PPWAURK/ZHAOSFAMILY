@@ -57,7 +57,7 @@
 .lede {
   max-width: 680px;
   color: var(--ink-60);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.75;
 }
 
@@ -519,7 +519,7 @@
   place-items: center;
   color: var(--ink-60);
   font-family: var(--serif);
-  font-size: 26px;
+  font-size: var(--fs-3xl);
   font-weight: 600;
 }
 
@@ -759,7 +759,7 @@
   }
 
   .title {
-    font-size: 36px;
+    font-size: var(--fs-4xl);
   }
 
   .lede {

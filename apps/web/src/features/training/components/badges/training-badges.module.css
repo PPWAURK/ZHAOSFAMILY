@@ -174,7 +174,7 @@
 .statValue {
   color: #0a0a0a;
   display: block;
-  font-size: 26px;
+  font-size: var(--fs-3xl);
   font-weight: 750;
   line-height: 1.1;
 }

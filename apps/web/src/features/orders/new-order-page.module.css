@@ -41,7 +41,7 @@
 
 .lede {
   margin: 0 0 44px;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--ink-60);
   max-width: 620px;
@@ -129,7 +129,7 @@
 
 .stepperLabel {
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 500;
   color: var(--ink);
 }
@@ -163,7 +163,7 @@
 .sectionHeading {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 24px;
+  font-size: var(--fs-2xl);
   line-height: 1.2;
   font-weight: 500;
   color: var(--ink);
@@ -387,7 +387,7 @@
 .choiceCardTitle {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   line-height: 1.2;
   font-weight: 500;
 }
@@ -914,7 +914,7 @@
 
 .productTotalValue {
   font-family: var(--mono);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   color: var(--red);
   font-weight: 700;
 }
@@ -982,7 +982,7 @@
 .reviewRow dd {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--ink);
   text-align: right;
 }
@@ -1251,7 +1251,7 @@
 .shareTitle {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 24px;
+  font-size: var(--fs-2xl);
   line-height: 1.15;
   color: var(--ink);
 }
@@ -1435,7 +1435,7 @@
   .productTable .productRow > :nth-child(3) .productCellValue {
     min-height: 0;
     font-family: var(--zh-serif);
-    font-size: 15px;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: var(--ink);
   }

@@ -151,7 +151,7 @@
 .currentHeroText h1 {
   color: #17120f;
   font-family: var(--ui-sans);
-  font-size: 42px;
+  font-size: var(--fs-5xl);
   letter-spacing: 0;
   line-height: 1.08;
   margin: 8px 0 0;
@@ -208,6 +208,6 @@
   }
 
   .currentHeroText h1 {
-    font-size: 30px;
+    font-size: var(--fs-3xl);
   }
 }

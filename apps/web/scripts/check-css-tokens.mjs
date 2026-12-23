@@ -28,7 +28,7 @@ const RULES = {
   },
   // Fixed px font sizes (use var(--fs-*)). clamp() display sizes are allowed.
   rawFontSize: {
-    baseline: 109, // 15/20/24/26/30px etc. not yet on the scale — decide, then lower.
+    baseline: 0,
     re: /font-size:\s*\d+(?:\.\d+)?px/g,
     hint: "Use a type-scale token, e.g. font-size: var(--fs-md).",
   },

@@ -186,7 +186,7 @@
 
 .kpiValue {
   font-family: var(--serif);
-  font-size: 34px;
+  font-size: var(--fs-4xl);
   font-weight: 700;
   line-height: 1;
   color: var(--ink);

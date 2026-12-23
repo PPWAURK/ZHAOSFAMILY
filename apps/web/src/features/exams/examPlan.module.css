@@ -149,7 +149,7 @@
 
 .breakCountdown {
   font-family: var(--mono);
-  font-size: 40px;
+  font-size: var(--fs-5xl);
   letter-spacing: 0.04em;
 }
 

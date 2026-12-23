@@ -203,7 +203,7 @@
 .metricValue {
   margin: 0;
   font-family: var(--serif);
-  font-size: 30px;
+  font-size: var(--fs-3xl);
   line-height: 1;
   color: var(--ink);
 }
@@ -436,7 +436,7 @@
 .amount {
   text-align: right;
   font-family: var(--serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;

@@ -41,7 +41,7 @@
 .title {
   composes: display from "../../../shared/styles/shell.module.css";
   margin: 0;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   color: var(--ink);
 }
 
@@ -65,7 +65,7 @@
 .sectionTitle {
   composes: display from "../../../shared/styles/shell.module.css";
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--ink);
 }
 

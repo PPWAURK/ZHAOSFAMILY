@@ -17,7 +17,7 @@
 .title {
   composes: display from "../../../shared/styles/shell.module.css";
   margin: 16px 0 10px;
-  font-size: 30px;
+  font-size: var(--fs-3xl);
 }
 
 .hint {

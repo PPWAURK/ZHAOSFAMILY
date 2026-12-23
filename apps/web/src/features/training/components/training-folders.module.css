@@ -252,7 +252,7 @@
   right: 12px;
   bottom: 6px;
   font-family: var(--zh-serif);
-  font-size: 64px;
+  font-size: var(--fs-6xl);
   font-weight: 700;
   line-height: 1;
   color: rgba(0, 0, 0, 0.08);
@@ -310,7 +310,7 @@
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.4;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;

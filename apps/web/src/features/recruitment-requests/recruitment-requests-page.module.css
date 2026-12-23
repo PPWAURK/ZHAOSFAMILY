@@ -48,7 +48,7 @@
   margin: 0 0 36px;
   color: var(--ink-60);
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
@@ -183,7 +183,7 @@
 .rowRequest strong {
   color: var(--ink);
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.3;
 }
 

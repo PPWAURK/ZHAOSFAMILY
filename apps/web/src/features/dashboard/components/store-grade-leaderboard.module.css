@@ -38,7 +38,7 @@
   margin: 12px 0 0;
   color: var(--ink-60);
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.75;
 }
 
@@ -100,7 +100,7 @@
 .gradeboardSummaryItem strong {
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 36px;
+  font-size: var(--fs-4xl);
   font-weight: 700;
   line-height: 1;
 }
@@ -136,7 +136,7 @@
   margin-top: 5px;
   color: var(--ink);
   font-family: var(--zh-serif);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
 }
 
@@ -243,7 +243,7 @@
   border-radius: 50%;
   color: var(--tier);
   font-family: var(--mono);
-  font-size: 24px;
+  font-size: var(--fs-2xl);
   font-weight: 800;
 }
 
@@ -444,7 +444,7 @@
 
 @media (max-width: 520px) {
   .gradeboardTitle {
-    font-size: 30px;
+    font-size: var(--fs-3xl);
   }
 
   .gradeboardSummaryItem {
@@ -452,7 +452,7 @@
   }
 
   .gradeboardSummaryItem strong {
-    font-size: 26px;
+    font-size: var(--fs-3xl);
   }
 
   .gradeCycleBar {

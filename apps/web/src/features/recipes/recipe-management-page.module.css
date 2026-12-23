@@ -366,7 +366,7 @@
     padding: 34px 18px 50px;
   }
   .heading h1 {
-    font-size: 48px;
+    font-size: var(--fs-5xl);
   }
   .editor {
     padding: 22px 0;

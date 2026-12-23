@@ -41,7 +41,7 @@
 
 .lede {
   margin: 0 0 44px;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--ink-60);
   max-width: 620px;
@@ -81,7 +81,7 @@
 
 .heroInitials {
   font-family: var(--zh-serif);
-  font-size: 42px;
+  font-size: var(--fs-5xl);
   font-weight: 600;
   color: var(--red);
   letter-spacing: 0.04em;
@@ -97,7 +97,7 @@
 .heroName {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 30px;
+  font-size: var(--fs-3xl);
   line-height: 1.1;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -393,7 +393,7 @@
 .fieldItem dd {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.4;
   color: var(--ink);
   word-break: break-word;

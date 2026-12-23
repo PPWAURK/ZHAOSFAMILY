@@ -136,7 +136,7 @@
 .faqAnswer,
 .contactDescription {
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.75;
   color: var(--ink-60);
 }

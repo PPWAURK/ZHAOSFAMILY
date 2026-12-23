@@ -31,7 +31,7 @@
 .subtitle {
   margin: 0 0 28px 22px;
   color: var(--ink-60);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 
@@ -96,7 +96,7 @@
 .sectionHeading h2 {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 24px;
+  font-size: var(--fs-2xl);
   font-weight: 500;
 }
 

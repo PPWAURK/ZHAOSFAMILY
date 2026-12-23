@@ -51,7 +51,7 @@
 .title {
   composes: display from "../../shared/styles/shell.module.css";
   margin: 0 0 10px;
-  font-size: 56px;
+  font-size: var(--fs-6xl);
   line-height: 1.02;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
@@ -134,7 +134,7 @@
 .metricValue {
   margin: 0;
   font-family: var(--serif);
-  font-size: 32px;
+  font-size: var(--fs-4xl);
   line-height: 1;
 }
 
@@ -166,7 +166,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--zh-serif);
-  font-size: 56px;
+  font-size: var(--fs-6xl);
   line-height: 1;
   color: var(--red);
   font-weight: 700;
@@ -187,7 +187,7 @@
 
 .onboardingTitle {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   letter-spacing: -0.005em;
 }
@@ -333,7 +333,7 @@
 
 .storeProgressSummary strong {
   font-family: var(--serif);
-  font-size: 30px;
+  font-size: var(--fs-3xl);
   line-height: 1;
 }
 
@@ -545,7 +545,7 @@
   right: 12px;
   bottom: 8px;
   font-family: var(--zh-serif);
-  font-size: 72px;
+  font-size: var(--fs-7xl);
   line-height: 1;
   font-weight: 700;
   color: rgba(0, 0, 0, 0.08);
@@ -596,7 +596,7 @@
 
 .courseTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.35;
   font-weight: 600;
 }
@@ -737,14 +737,14 @@
 }
 
 .certStampTop {
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   line-height: 1;
 }
 
 .certStampBottom {
   margin-top: 3px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.22em;
 }
 
@@ -899,7 +899,7 @@
 }
 
 .positionTabName {
-  font-size: 14.5px;
+  font-size: var(--fs-md);
   font-weight: 500;
 }
 
@@ -1272,7 +1272,7 @@
 .permissionDenied h2 {
   margin: 0 0 8px;
   font-family: var(--zh-serif);
-  font-size: 24px;
+  font-size: var(--fs-2xl);
 }
 
 .permissionDenied p {
@@ -1677,7 +1677,7 @@
     ),
     linear-gradient(180deg, var(--title-frame-soft, #fff7f7), var(--paper));
   font-family: var(--zh-serif);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -2353,7 +2353,7 @@
   }
 
   .title {
-    font-size: 42px;
+    font-size: var(--fs-5xl);
   }
 
   .metricGrid,

@@ -31,7 +31,7 @@
   max-width: 70ch;
   margin: 0 0 28px 22px;
   color: var(--ink-60);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 
@@ -41,7 +41,7 @@
   align-items: center;
   gap: 10px;
   margin: 36px 0 14px;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
 }
 
 .sectionTitle::before {
@@ -362,7 +362,7 @@
 .card h2 {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 500;
 }
 
@@ -487,7 +487,7 @@
 
 .timer {
   font-family: var(--mono);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
 }
 
@@ -618,7 +618,7 @@
 
 .score {
   font-family: var(--zh-serif);
-  font-size: 56px;
+  font-size: var(--fs-6xl);
   line-height: 1;
 }
 
@@ -667,7 +667,7 @@
   }
 
   .score {
-    font-size: 44px;
+    font-size: var(--fs-5xl);
   }
 }
 
