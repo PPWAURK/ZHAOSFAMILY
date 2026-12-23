@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 
 import { useQuery } from "@tanstack/react-query";
@@ -20,6 +20,7 @@ import { googleReviewsApi } from "../services/reviewsApi";
 import { shortStoreName } from "../utils/format";
 import styles from "../reviews.module.css";
 import StateBlock from "./StateBlock";
+import { TopBar } from "@shared/ui";
 
 type ReviewsFrameProps = {
   tab: ReviewsTabId;
@@ -80,40 +81,15 @@ export default function ReviewsFrame({ tab, requireManage = false, children }: R
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div className={styles.topLeft}>
-          <button
-            type="button"
-            className={styles.menuToggle}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-          >
-            <span className={styles.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-          <span className={styles.topIndex}>ZHAO / {t.topStage}</span>
-        </div>
-        <div className={styles.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={styles.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${styles.topLangBtn} ${
-                  preferredLang === option.value ? styles.topLangBtnActive : ""
-                }`}
-                onClick={() => setPreferredLang(option.value as DashboardLang)}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
+        menuLabels={menuLabels}
+        stage={t.topStage}
+        lang={preferredLang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={(value) => setPreferredLang(value as DashboardLang)}
+      />
 
       <section className={styles.main}>
         <p className={styles.kicker}>

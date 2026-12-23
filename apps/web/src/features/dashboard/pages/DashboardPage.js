@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 
 import { ABC_COPY } from "@/features/abc-scores/constants/abc-copy";
@@ -19,6 +19,7 @@ import {
 } from "@/features/dashboard/constants/dashboard-copy";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import styles from "@/features/dashboard/dashboard-page.module.css";
+import { TopBar } from "@shared/ui";
 
 function resolveDisplayName(user, fallback) {
   return (
@@ -92,50 +93,17 @@ export default function DashboardPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div className={styles.topLeft}>
-          <button
-            type="button"
-            className={`${styles.menuToggle} ${menuOpen ? styles.menuToggleOpen : ""}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={styles.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-
-          <div className={styles.topIndex}>
-            <span>
-              <span className={styles.topIndexBold}>ZHAO</span>
-              &nbsp;/&nbsp;{t.topFamily}
-            </span>
-            <span>{t.topStage}</span>
-            <span>{t.topCycle}</span>
-          </div>
-        </div>
-
-        <div className={styles.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={styles.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${styles.topLangBtn} ${
-                  lang === option.value ? styles.topLangBtnActive : ""
-                }`}
-                onClick={() => setLang(option.value)}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((prev) => !prev)}
+        menuLabels={menuLabels}
+        family={t.topFamily}
+        stage={t.topStage}
+        cycle={t.topCycle}
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={setLang}
+      />
 
       <motion.section
         className={styles.main}

@@ -1,0 +1,57 @@
+/* Shared page-shell building blocks. Page modules pull these in with
+   `composes: <name> from "<relative path>/shell.module.css"` and may add
+   page-specific declarations on top. */
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 40px 56px;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+.kicker {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.18em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.kickerDot {
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--red-soft);
+}
+
+.footer {
+  padding-top: 28px;
+  border-top: 1px solid var(--red-soft-2);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.22em;
+  color: var(--red);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Display heading face (Poppins + 楷体 fallback). Compose into any heading
+   class instead of redeclaring the font stack. */
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  /* Synthetic bold is too heavy for the KaiTi face; a hairline stroke adds
+     just enough weight. */
+  -webkit-text-stroke: 0.4px currentColor;
+}

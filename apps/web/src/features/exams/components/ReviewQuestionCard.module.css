@@ -79,7 +79,7 @@
 
 .prompt {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 600;
   line-height: 1.55;
   color: var(--ink);
@@ -88,7 +88,7 @@
 
 .promptFr {
   margin: 4px 0 14px;
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.5;
   color: var(--ink-60);
   white-space: pre-wrap;
@@ -110,7 +110,7 @@
   align-items: flex-start;
   padding: 10px 12px;
   border: 1px solid var(--ink-10);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.45;
 }
 
@@ -142,7 +142,7 @@
 }
 
 .optionFr {
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--ink-60);
 }
 
@@ -156,7 +156,7 @@
   padding: 10px 12px;
   border-left: 3px solid var(--ink-20);
   background: var(--ink-05);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.55;
 }
 
@@ -174,7 +174,7 @@
   border-left: 3px solid var(--red);
   background: var(--red-soft);
   color: var(--red-deep);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .footer {

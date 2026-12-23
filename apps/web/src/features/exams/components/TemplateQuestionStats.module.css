@@ -6,6 +6,7 @@
 }
 
 .title {
+  composes: display from "../../../shared/styles/shell.module.css";
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

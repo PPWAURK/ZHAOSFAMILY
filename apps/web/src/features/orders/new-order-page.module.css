@@ -1,163 +1,5 @@
 .page {
-  --red: #c11616;
-  --red-deep: #8c1414;
-  --red-soft: rgba(193, 22, 22, 0.08);
-  --red-soft-2: rgba(193, 22, 22, 0.16);
-  --ink: #0a0a0a;
-  --ink-60: rgba(10, 10, 10, 0.6);
-  --ink-40: rgba(10, 10, 10, 0.4);
-  --ink-20: rgba(10, 10, 10, 0.2);
-  --ink-10: rgba(10, 10, 10, 0.1);
-  --paper: #ffffff;
-  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
-  --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
-
-  min-height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: 40px 56px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--serif);
-}
-
-/* Top bar (réplique dashboard) */
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--red);
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--paper);
-}
-
-.top::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 72px;
-  height: 3px;
-  background: var(--red);
-}
-
-.topLeft {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.menuToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px 9px 12px;
-  background: var(--red);
-  border: 1px solid var(--red);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #fff;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.menuToggle:hover {
-  background: var(--red-deep);
-  border-color: var(--red-deep);
-  transform: translateY(-1px);
-}
-
-.menuToggleOpen,
-.menuToggleOpen:hover {
-  background: var(--paper);
-  border-color: var(--red);
-  color: var(--red);
-}
-
-.menuToggleIcon {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  width: 14px;
-}
-
-.menuToggleIcon span {
-  display: block;
-  height: 1.5px;
-  background: currentColor;
-  transition:
-    transform 0.25s ease,
-    opacity 0.2s ease;
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(1) {
-  transform: translateY(4.5px) rotate(45deg);
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(2) {
-  opacity: 0;
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(3) {
-  transform: translateY(-4.5px) rotate(-45deg);
-}
-
-.topIndex {
-  display: flex;
-  gap: 18px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--ink-40);
-  font-weight: 500;
-}
-
-.topIndexBold {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.topLang {
-  display: flex;
-  gap: 14px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-}
-
-.topLangBtn {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--ink-40);
-  cursor: pointer;
-  font: inherit;
-  transition: color 0.15s ease;
-}
-
-.topLangBtn:hover {
-  color: var(--ink);
-}
-
-.topLangBtnActive,
-.topLangBtnActive:hover {
-  color: var(--red);
-}
-
-.topLangSep {
-  color: var(--ink-20);
+  composes: page from "../../shared/styles/shell.module.css";
 }
 
 /* Main */
@@ -171,32 +13,18 @@
 }
 
 .kicker {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--red);
-  text-transform: uppercase;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
+  composes: kicker from "../../shared/styles/shell.module.css";
 }
 
 .kickerDot {
-  width: 8px;
-  height: 8px;
-  background: var(--red);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--red-soft);
+  composes: kickerDot from "../../shared/styles/shell.module.css";
 }
 
 .title {
+  composes: display from "../../shared/styles/shell.module.css";
   margin: 0 0 20px;
   padding-left: 18px;
   border-left: 4px solid var(--red);
-  font-family: var(--zh-serif);
-  font-weight: 500;
   font-size: clamp(40px, 4.6vw, 60px);
   line-height: 0.98;
   letter-spacing: -0.01em;
@@ -227,7 +55,7 @@
   border-left: 3px solid var(--red);
   background: var(--red-soft);
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--ink);
   white-space: pre-wrap;
@@ -237,7 +65,7 @@
   display: block;
   margin-bottom: 4px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--red);
@@ -287,7 +115,7 @@
 
 .stepperIndex {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-40);
@@ -344,7 +172,7 @@
 .sectionHint {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--ink-60);
 }
@@ -368,7 +196,7 @@
   gap: 14px;
   margin: 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   color: var(--red);
   text-transform: uppercase;
@@ -394,7 +222,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--red);
@@ -417,7 +245,7 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   cursor: pointer;
   transition: border-color 0.15s ease;
 }
@@ -428,7 +256,7 @@
 
 .categoryDropdownCaret {
   color: var(--red);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1;
 }
 
@@ -456,7 +284,7 @@
   background: none;
   text-align: left;
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--ink);
   white-space: nowrap;
   cursor: pointer;
@@ -484,7 +312,7 @@
   border: 1px solid var(--red-soft-2);
   background: var(--red-soft);
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--ink-60);
 }
@@ -544,12 +372,12 @@
   color: var(--red);
   font-family: var(--mono);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .choiceCardIndex {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.2em;
   color: var(--red);
   text-transform: uppercase;
@@ -569,7 +397,7 @@
   gap: 14px;
   flex-wrap: wrap;
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--ink-60);
 }
 
@@ -596,7 +424,7 @@
 
 .productName {
   font-family: var(--zh-serif);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   line-height: 1.2;
   font-weight: 600;
   color: var(--ink);
@@ -658,7 +486,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--mono);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   letter-spacing: 0.08em;
   color: var(--red);
   text-transform: uppercase;
@@ -688,7 +516,7 @@
   display: inline-flex;
   width: fit-content;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #0b7a3f;
@@ -702,7 +530,7 @@
   display: inline-flex;
   width: fit-content;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--red);
@@ -732,7 +560,7 @@
   background: var(--red);
   color: #fff;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.25;
 }
 
@@ -747,7 +575,7 @@
 .productSubtotal,
 .productUnit {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--ink-60);
 }
 
@@ -762,7 +590,7 @@
   background: var(--paper);
   font: inherit;
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--ink);
   text-align: center;
   transition: border-color 0.15s ease;
@@ -794,7 +622,7 @@
   flex: none;
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .productMobileQuantityLine .quantityControl {
@@ -810,7 +638,7 @@
   min-width: 0;
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -819,7 +647,7 @@
 .caseConversion {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.25;
 }
 
@@ -853,7 +681,7 @@
   background: var(--paper);
   color: var(--red);
   font-family: var(--mono);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   line-height: 1;
   cursor: pointer;
   user-select: none;
@@ -894,7 +722,7 @@
    the mobile card layout above. */
 .productMetaLegacy {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--ink-40);
 }
@@ -903,7 +731,7 @@
   display: inline-flex;
   width: fit-content;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #0b7a3f;
@@ -918,7 +746,7 @@
   display: inline-flex;
   width: fit-content;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--red);
@@ -943,7 +771,7 @@
 .productUnit,
 .productSubtotal {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--ink-60);
 }
 
@@ -960,7 +788,7 @@
   background: var(--paper);
   font: inherit;
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--ink);
   text-align: right;
   transition: border-color 0.15s ease;
@@ -1011,7 +839,7 @@
 .caseConversion {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.25;
 }
 
@@ -1020,7 +848,7 @@
   margin-top: 3px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.25;
 }
 
@@ -1034,7 +862,7 @@
   background: var(--red-soft);
   color: var(--red);
   font-family: var(--mono);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   line-height: 1;
   cursor: pointer;
   user-select: none;
@@ -1072,12 +900,12 @@
   align-items: baseline;
   padding: 16px 0 0;
   font-family: var(--zh-serif);
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 .productTotalLabel {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--red);
@@ -1108,7 +936,7 @@
   background: rgba(255, 255, 255, 0.96);
   color: var(--red);
   font-family: var(--mono);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 14px 34px rgba(10, 10, 10, 0.12);
@@ -1144,7 +972,7 @@
 
 .reviewRow dt {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--red);
@@ -1177,7 +1005,7 @@
   padding: 10px 0;
   border-bottom: 1px solid var(--red-soft);
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .reviewItemImageCell {
@@ -1187,7 +1015,7 @@
 
 .reviewItemQty {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--ink-60);
 }
 
@@ -1199,14 +1027,14 @@
 
 .reviewItemVariant {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--ink-40);
 }
 
 .reviewItemSubtotal {
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--ink);
   font-weight: 500;
   text-align: right;
@@ -1216,7 +1044,7 @@
 .reviewEmpty {
   padding: 16px 0;
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--ink-60);
   text-align: center;
 }
@@ -1239,7 +1067,7 @@
   padding: 11px 20px;
   font: inherit;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 600;
@@ -1287,7 +1115,7 @@
   flex: 1;
   text-align: center;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--red);
@@ -1300,7 +1128,7 @@
 
 .backLink {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--red);
@@ -1318,15 +1146,7 @@
 }
 
 .footer {
-  padding-top: 28px;
-  border-top: 1px solid var(--red-soft-2);
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  color: var(--red);
-  text-transform: uppercase;
-  font-weight: 600;
+  composes: footer from "../../shared/styles/shell.module.css";
 }
 
 /* Toast */
@@ -1354,7 +1174,7 @@
 
 .toastTitle {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--red);
@@ -1363,7 +1183,7 @@
 
 .toastMsg {
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--ink);
 }
 
@@ -1372,7 +1192,7 @@
   border: 1px solid var(--red-soft-2);
   padding: 5px 10px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--red);
@@ -1424,7 +1244,7 @@
   background: var(--red);
   color: #fff;
   font-family: var(--mono);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 700;
 }
 
@@ -1439,7 +1259,7 @@
 .shareSubtitle {
   margin: 8px 0 0;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
@@ -1450,7 +1270,7 @@
   background: var(--red-soft);
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1557,7 +1377,7 @@
     box-sizing: border-box;
     max-width: 100%;
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: var(--fs-2xs);
     letter-spacing: 0.04em;
     color: var(--red);
     background: var(--red-soft);
@@ -1591,7 +1411,7 @@
   }
 
   .productName {
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
 
   /* "format du carton" — label + value, below the image */
@@ -1607,7 +1427,7 @@
   .specRefLabel {
     display: block;
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: var(--fs-xs);
     letter-spacing: 0.04em;
     color: var(--ink-40);
   }
@@ -1660,14 +1480,14 @@
     min-width: 0;
     color: var(--ink-60);
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: var(--fs-base);
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
 
   .stepperBtn {
     width: 28px;
-    font-size: 18px;
+    font-size: var(--fs-xl);
   }
 
   /* hide the desktop-only subtotal cell + running total */
@@ -1681,12 +1501,6 @@
 }
 
 @media (max-width: 520px) {
-  .top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
   .title {
     font-size: clamp(34px, 9vw, 44px);
   }
@@ -1758,16 +1572,16 @@
   }
 
   .productName {
-    font-size: 13px;
+    font-size: var(--fs-base);
   }
 
   .specRefLabel {
-    font-size: 10px;
+    font-size: var(--fs-2xs);
   }
 
   .stepperBtn {
     width: 24px;
-    font-size: 16px;
+    font-size: var(--fs-lg);
   }
 
   .qtyStepper .qtyInput {
@@ -1793,7 +1607,7 @@
   }
 
   .productMobileUnit {
-    font-size: 11px;
+    font-size: var(--fs-xs);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1851,7 +1665,7 @@
 }
 
 .productTable .productName {
-  font-size: 18px;
+  font-size: var(--fs-xl);
 }
 
 .productTable .productRow > :nth-child(3) {
@@ -1871,7 +1685,7 @@
   background: var(--red);
   color: #fff;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 400;
 }
 
@@ -1930,7 +1744,7 @@
 .productTotalResultText {
   color: #0b7a3f;
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -1949,7 +1763,7 @@
   }
 
   .productTable .productName {
-    font-size: 16px;
+    font-size: var(--fs-lg);
   }
 
   .productTable .productMobileQuantityLine .quantityControl {

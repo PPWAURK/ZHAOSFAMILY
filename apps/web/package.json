@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . && node scripts/check-no-new-js.mjs",
+    "lint": "eslint . && node scripts/check-no-new-js.mjs && node scripts/check-css-tokens.mjs",
     "start": "next start",
     "test": "jest --runInBand"
   },

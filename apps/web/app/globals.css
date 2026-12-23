@@ -53,18 +53,13 @@ svg {
   font-display: swap;
 }
 
-/* Headings (大标题) use 楷体_GB2312. !important beats per-feature
-   CSS-module classes that set their own font-family. The [class*=] selectors
-   match CSS-module "title"/"sectionTitle" classes used for heading-like divs. */
+/* Bare h1/h2 always use the display face (Poppins + 楷体). !important is
+   intentional: it keeps stray heading elements consistent even when a feature
+   module styles them. Heading classes (.title, .sectionTitle, ...) opt in via
+   `composes: display from ".../shared/styles/shell.module.css"` instead. */
 h1,
-h2,
-[class*="_title__"],
-[class*="_sectionTitle__"],
-[class*="_pageTitle__"],
-[class*="_heroTitle__"] {
-  font-family: "Poppins", "KaiTi GB2312", "KaiTi", "Kaiti SC", "STKaiti", "楷体", serif !important;
-  /* Synthetic bold is too heavy for this font; a hairline stroke adds just a
-     touch of weight. Raise/lower 0.4px to taste (0 = regular). */
+h2 {
+  font-family: var(--display) !important;
   font-weight: 400 !important;
   -webkit-text-stroke: 0.4px currentColor;
 }

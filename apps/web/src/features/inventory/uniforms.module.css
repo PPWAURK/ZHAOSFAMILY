@@ -14,7 +14,7 @@
 
 .addProduct {
   min-width: 160px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .chip {
@@ -35,7 +35,7 @@
 
 .warning {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--red);
 }
 

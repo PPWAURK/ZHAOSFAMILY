@@ -90,7 +90,7 @@
   margin: 10px 0 0;
   padding: 8px 10px;
   background: var(--red-soft);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--red-deep);
 }
 

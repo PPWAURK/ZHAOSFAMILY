@@ -1,168 +1,5 @@
 .page {
-  --red: #c11616;
-  --red-deep: #8c1414;
-  --red-soft: rgba(193, 22, 22, 0.08);
-  --red-soft-2: rgba(193, 22, 22, 0.16);
-  --ink: #0a0a0a;
-  --ink-80: rgba(10, 10, 10, 0.8);
-  --ink-60: rgba(10, 10, 10, 0.6);
-  --ink-40: rgba(10, 10, 10, 0.4);
-  --ink-20: rgba(10, 10, 10, 0.2);
-  --ink-10: rgba(10, 10, 10, 0.1);
-  --ink-05: rgba(10, 10, 10, 0.05);
-  --paper: #ffffff;
-  --control-border: #d9d9d9;
-  --control-border-hover: #bfbfbf;
-  --ui-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
-  --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
-
-  min-height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: 40px 56px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--serif);
-}
-
-/* Top bar */
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--red);
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--paper);
-}
-
-.top::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 72px;
-  height: 3px;
-  background: var(--red);
-}
-
-.topLeft {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.menuToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px 9px 12px;
-  background: var(--red);
-  border: 1px solid var(--red);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #fff;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.menuToggle:hover {
-  background: var(--red-deep);
-  border-color: var(--red-deep);
-  transform: translateY(-1px);
-}
-
-.menuToggleOpen,
-.menuToggleOpen:hover {
-  background: var(--paper);
-  border-color: var(--red);
-  color: var(--red);
-}
-
-.menuToggleIcon {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  width: 14px;
-}
-
-.menuToggleIcon span {
-  display: block;
-  height: 1.5px;
-  background: currentColor;
-  transition:
-    transform 0.25s ease,
-    opacity 0.2s ease;
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(1) {
-  transform: translateY(4.5px) rotate(45deg);
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(2) {
-  opacity: 0;
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(3) {
-  transform: translateY(-4.5px) rotate(-45deg);
-}
-
-.topIndex {
-  display: flex;
-  gap: 18px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--ink-40);
-  font-weight: 500;
-}
-
-.topIndexBold {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.topLang {
-  display: flex;
-  gap: 14px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-}
-
-.topLangBtn {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--ink-40);
-  cursor: pointer;
-  font: inherit;
-  transition: color 0.15s ease;
-}
-
-.topLangBtn:hover {
-  color: var(--ink);
-}
-
-.topLangBtnActive,
-.topLangBtnActive:hover {
-  color: var(--red);
-}
-
-.topLangSep {
-  color: var(--ink-20);
+  composes: page from "../../shared/styles/shell.module.css";
 }
 
 /* Main center */
@@ -177,32 +14,18 @@
 }
 
 .kicker {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--red);
-  text-transform: uppercase;
-  margin-bottom: 28px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
+  composes: kicker from "../../shared/styles/shell.module.css";
 }
 
 .kickerDot {
-  width: 8px;
-  height: 8px;
-  background: var(--red);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--red-soft);
+  composes: kickerDot from "../../shared/styles/shell.module.css";
 }
 
 .title {
+  composes: display from "../../shared/styles/shell.module.css";
   margin: 0 0 20px;
   padding-left: 18px;
   border-left: 4px solid var(--red);
-  font-family: var(--zh-serif);
-  font-weight: 500;
   font-size: clamp(46px, 5.4vw, 72px);
   line-height: 0.96;
   letter-spacing: -0.01em;
@@ -233,7 +56,7 @@
   gap: 14px;
   margin: 0 0 22px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   color: var(--red);
   text-transform: uppercase;
@@ -309,7 +132,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   color: var(--red);
   text-transform: uppercase;
@@ -341,7 +164,7 @@
 .shortcutDetail {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--ink-60);
 }
@@ -377,7 +200,7 @@
   margin: 0 0 18px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -406,7 +229,7 @@
   margin: 18px 0 0;
   color: var(--ink-60);
   font-family: var(--zh-serif);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   line-height: 1.8;
 }
 
@@ -434,7 +257,7 @@
   max-width: 68ch;
   color: var(--ink-80);
   font-family: var(--ui-sans);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
@@ -454,7 +277,7 @@
 .publishField > span {
   color: var(--ink-80);
   font-family: var(--ui-sans);
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -467,14 +290,14 @@
 .publishField > span small {
   color: var(--ink-60);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 400;
 }
 
 .publishField small {
   color: var(--ink-60);
   font-family: var(--ui-sans);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
 }
 
@@ -486,7 +309,7 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--ui-sans);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.5;
   outline: none;
 }
@@ -554,7 +377,7 @@
 
 .publishActionStatus strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .publishActionStatus span,
@@ -562,7 +385,7 @@
   margin: 0;
   color: var(--ink-60);
   font-family: var(--ui-sans);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .publishActionStatus p:not(:empty) {
@@ -582,7 +405,7 @@
   background: var(--red);
   color: #fff;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -601,7 +424,7 @@
   background: var(--red);
   color: #fff;
   font-family: var(--ui-sans);
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -675,7 +498,7 @@
   width: 48px;
   flex: 0 0 48px;
   color: var(--red);
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 .visibilityControlBody {
@@ -698,7 +521,7 @@
 .visibilityControlBody small {
   overflow: hidden;
   color: var(--ink-60);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -773,7 +596,7 @@
   background: transparent;
   color: var(--ink-80);
   font-family: var(--ui-sans);
-  font-size: 13px;
+  font-size: var(--fs-base);
   text-align: left;
   cursor: pointer;
 }
@@ -796,7 +619,7 @@
   border-radius: 999px;
   background: var(--ink-05);
   color: var(--ink-80);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .tagChip button {
@@ -810,7 +633,7 @@
   background: transparent;
   color: var(--ink-60);
   cursor: pointer;
-  font-size: 18px;
+  font-size: var(--fs-xl);
 }
 
 .tagChip button:hover,
@@ -868,12 +691,12 @@
   border-radius: 50%;
   background: var(--red);
   color: #fff;
-  font-size: 18px;
+  font-size: var(--fs-xl);
 }
 
 .attachmentDropzone strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .attachmentFileRow {
@@ -895,7 +718,7 @@
   background: var(--red-soft);
   color: var(--red-deep);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
 }
 
@@ -909,7 +732,7 @@
 .attachmentFileDetails strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--fs-md);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -935,7 +758,7 @@
   margin: 0 0 20px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -972,7 +795,7 @@
   margin: 0 0 10px;
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -1011,7 +834,7 @@
   flex: 0 0 auto;
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1028,7 +851,7 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .newsField > div {
@@ -1041,7 +864,7 @@
   padding: 0 18px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1072,7 +895,7 @@
   color: var(--ink-60);
   padding: 10px 14px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   cursor: pointer;
   transition:
@@ -1132,7 +955,7 @@
   margin: 0 0 14px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1150,7 +973,7 @@
   margin: 8px 0 0;
   color: var(--ink-60);
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.7;
 }
 
@@ -1160,7 +983,7 @@
   white-space: nowrap;
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -1183,7 +1006,7 @@
   background: var(--paper);
   color: var(--red);
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   cursor: pointer;
   transition:
     background 0.18s ease,
@@ -1208,7 +1031,7 @@
   justify-content: center;
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -1257,7 +1080,7 @@
   margin: 0 0 8px;
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -1275,7 +1098,7 @@
   margin: 6px 0 0;
   color: var(--ink-60);
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .visibilityBadge {
@@ -1284,7 +1107,7 @@
   padding: 7px 10px;
   white-space: nowrap;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1302,7 +1125,7 @@
   margin: 0 0 14px;
   color: var(--ink-80);
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.8;
 }
 
@@ -1312,7 +1135,7 @@
   margin-bottom: 14px;
   color: var(--ink-60);
   font-family: var(--zh-serif);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .newsTags {
@@ -1330,7 +1153,7 @@
   background: rgba(255, 255, 255, 0.92);
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
 }
 
@@ -1485,7 +1308,7 @@
 .notificationItem span {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1502,7 +1325,7 @@
 .notificationItem small {
   color: var(--ink-60);
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.55;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -1524,7 +1347,7 @@
   color: #fff;
   padding: 0 16px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1586,7 +1409,7 @@
   margin: 16px 0 0;
   color: var(--ink-80);
   font-family: var(--zh-serif);
-  font-size: 17px;
+  font-size: var(--fs-xl);
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -1604,7 +1427,7 @@
 .readerMeta span {
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -1613,7 +1436,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--zh-serif);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   line-height: 1.9;
 }
 
@@ -1638,7 +1461,7 @@
 .readerBodyHeading {
   margin: 20px 0 10px;
   color: var(--red);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1694,7 +1517,7 @@
 .publishPreviewAudience {
   margin: 5px 0 0;
   color: var(--ink-60);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .publishPreviewAttachment {
@@ -1706,7 +1529,7 @@
   border: 1px solid var(--control-border);
   background: var(--ink-05);
   font-family: var(--ui-sans);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .publishPreviewAttachment span {
@@ -1737,15 +1560,7 @@
 
 /* Footer */
 .footer {
-  padding-top: 28px;
-  border-top: 1px solid var(--red-soft-2);
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  color: var(--red);
-  text-transform: uppercase;
-  font-weight: 600;
+  composes: footer from "../../shared/styles/shell.module.css";
 }
 
 /* Sidebar drawer */
@@ -1789,7 +1604,7 @@
 
 .sidebarBrand {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   color: var(--ink-40);
   text-transform: uppercase;
@@ -1806,7 +1621,7 @@
   border: 1px solid var(--red-soft-2);
   padding: 5px 10px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--red);
@@ -1835,7 +1650,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.22em;
   color: var(--red);
   text-transform: uppercase;
@@ -1871,7 +1686,7 @@
 
 .userCardInitials {
   font-family: var(--zh-serif);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   color: var(--red);
   letter-spacing: 0.04em;
@@ -1887,7 +1702,7 @@
 .userCardName {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   line-height: 1.15;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -1912,7 +1727,7 @@
   background: var(--title-frame-soft);
   color: var(--title-frame-accent);
   font-family: var(--zh-serif);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -1979,7 +1794,7 @@
 .userCardMetaHint {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--ink-60);
 }
@@ -2002,7 +1817,7 @@
 
 .userCardMetaRow dt {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.18em;
   color: var(--red);
   text-transform: uppercase;
@@ -2012,7 +1827,7 @@
 .userCardMetaRow dd {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.35;
   color: var(--ink);
   text-align: right;
@@ -2039,7 +1854,7 @@
   gap: 12px;
   margin: 0 0 6px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.22em;
   color: var(--red);
   text-transform: uppercase;
@@ -2078,7 +1893,7 @@
   color: var(--ink);
   text-decoration: none;
   font-family: var(--zh-serif);
-  font-size: 17px;
+  font-size: var(--fs-xl);
   line-height: 1.2;
   transition:
     color 0.18s ease,
@@ -2113,7 +1928,7 @@
 
 .navItemIndex {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.16em;
   color: var(--red);
   min-width: 24px;
@@ -2136,7 +1951,7 @@
 
 .navItemArrow {
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   color: var(--red);
   font-weight: 700;
   transition:
@@ -2155,7 +1970,7 @@
   border-top: 1px solid var(--red-soft-2);
   color: var(--red);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   font-weight: 600;
@@ -2215,7 +2030,7 @@
   background: transparent;
   color: var(--ink-80);
   font-family: var(--ui-sans);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -2261,7 +2076,7 @@
   background: var(--paper);
   color: var(--ink-80);
   font-family: var(--ui-sans);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .editorBlockSelect button:focus-visible {
@@ -2281,7 +2096,7 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--zh-serif);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   line-height: 1.75;
   outline: none;
   overflow-wrap: anywhere;
@@ -2377,7 +2192,7 @@
   background: #fafafa;
   color: var(--ink-60);
   font-family: var(--ui-sans);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .editorCountError {
@@ -2402,7 +2217,7 @@
   min-height: 52px;
   padding: 13px;
   font-family: var(--ui-sans);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.55;
   white-space: pre-wrap;
 }
@@ -2413,7 +2228,7 @@
 }
 
 .publishTitleField .editorInlineCanvas {
-  font-size: 19px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -2445,19 +2260,13 @@
 .editorUploadHint {
   color: var(--ink-40);
   font-family: var(--zh-serif);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.4;
 }
 
 @media (max-width: 860px) {
   .page {
     padding: 28px 24px;
-  }
-
-  .top,
-  .topLeft,
-  .topIndex {
-    flex-wrap: wrap;
   }
 
   .main {
@@ -2501,29 +2310,6 @@
 @media (max-width: 520px) {
   .page {
     padding: 22px 16px 28px;
-  }
-
-  .top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .topLeft {
-    width: 100%;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .menuToggle {
-    min-height: 44px;
-  }
-
-  .topIndex,
-  .topLang {
-    gap: 8px 12px;
-    flex-wrap: wrap;
   }
 
   .title {
@@ -2744,7 +2530,7 @@
   margin-left: auto;
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0;
 }
 
@@ -2768,7 +2554,7 @@
   margin: 0 0 14px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
 }
@@ -2790,7 +2576,7 @@
   margin: 16px 0 0;
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   line-height: 1.6;
 }
@@ -2812,7 +2598,7 @@
 
 .newsFeatureControls .newsCarouselProgress {
   min-width: 72px;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
 }
 
 .newsFeatureLayout {
@@ -2898,7 +2684,7 @@
   padding: 24px;
   color: #fff;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   text-align: center;
 }
 
@@ -2975,7 +2761,7 @@
   overflow: hidden;
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3033,7 +2819,7 @@
   background: var(--red);
   color: #fff;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-align: center;
@@ -3056,7 +2842,7 @@
   background: var(--red);
   color: #fff;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-align: center;
@@ -3237,7 +3023,7 @@
     min-height: 48px;
     justify-content: center;
     padding: 0 8px;
-    font-size: 13px;
+    font-size: var(--fs-base);
     letter-spacing: 0;
   }
 
@@ -3262,7 +3048,7 @@
   }
 
   .newsFeatureTitle {
-    font-size: 28px;
+    font-size: var(--fs-3xl);
     letter-spacing: -0.02em;
   }
 

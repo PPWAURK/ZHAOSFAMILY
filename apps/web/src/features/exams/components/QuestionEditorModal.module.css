@@ -145,5 +145,5 @@
 .footError {
   margin: 0 auto 0 0;
   color: var(--red-deep);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }

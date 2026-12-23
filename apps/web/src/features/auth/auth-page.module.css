@@ -1,17 +1,4 @@
 .page {
-  --red: #c11616;
-  --red-deep: #8c1414;
-  --ink: #0a0a0a;
-  --ink-60: rgba(10, 10, 10, 0.6);
-  --ink-40: rgba(10, 10, 10, 0.4);
-  --ink-20: rgba(10, 10, 10, 0.2);
-  --ink-10: rgba(10, 10, 10, 0.1);
-  --ink-05: rgba(10, 10, 10, 0.05);
-  --paper: #ffffff;
-  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
-  --zh-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
-
   display: grid;
   grid-template-columns: 54% 1fr;
   height: 100dvh;
@@ -127,7 +114,7 @@
 
 .sinceText {
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   letter-spacing: 0.3em;
   color: rgba(255, 255, 255, 0.7);
@@ -154,7 +141,7 @@
 .velocityScroller {
   color: white;
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   letter-spacing: 0.18em;
   line-height: 1;
@@ -179,7 +166,7 @@
 
 .typeText {
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   color: var(--red);
   letter-spacing: 0.2em;
@@ -221,7 +208,7 @@
   display: flex;
   gap: 18px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--ink-40);
   font-weight: 500;
@@ -236,7 +223,7 @@
   display: flex;
   gap: 14px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
 }
 
@@ -276,7 +263,7 @@
 
 .kicker {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   color: var(--ink-40);
   text-transform: uppercase;
@@ -294,9 +281,8 @@
 }
 
 .title {
+  composes: display from "../../shared/styles/shell.module.css";
   margin: 0 0 16px;
-  font-family: var(--serif);
-  font-weight: 400;
   font-size: clamp(46px, 5.4vw, 72px);
   line-height: 0.96;
   letter-spacing: -0.02em;
@@ -356,7 +342,7 @@
 
 .fieldNum {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--ink-40);
   letter-spacing: 0.08em;
   min-width: 28px;
@@ -371,7 +357,7 @@
 .fieldLabel {
   display: block;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--ink-40);
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -390,7 +376,7 @@
   padding: 2px 0 4px;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   line-height: 1.3;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -411,14 +397,14 @@
 .fieldTextarea {
   min-height: 120px;
   resize: vertical;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   line-height: 1.55;
 }
 
 .fieldHint {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.6;
   color: var(--ink-50);
 }
@@ -493,7 +479,7 @@
   background: #fff;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
@@ -527,7 +513,7 @@
 .roleGroupLabel {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -569,20 +555,20 @@
 
 .roleOptionLabel {
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   line-height: 1.2;
 }
 
 .roleOptionDescription {
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.55;
   color: var(--ink-60);
 }
 
 .fieldAux {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--ink-40);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -600,7 +586,7 @@
 .formError {
   margin: 12px 0 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   letter-spacing: 0.08em;
   color: var(--red);
@@ -609,7 +595,7 @@
 .formSuccess {
   margin: 12px 0 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   letter-spacing: 0.08em;
   color: #197a3d;
@@ -622,7 +608,7 @@
   align-items: center;
   margin-top: 20px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
 }
 
@@ -681,7 +667,7 @@
   cursor: pointer;
   font-family: var(--serif);
   font-weight: 500;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   letter-spacing: 0.04em;
   display: flex;
   justify-content: space-between;
@@ -702,7 +688,7 @@
 .ctaArrow {
   font-family: var(--mono);
   font-weight: 400;
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -735,7 +721,7 @@
   color: var(--ink);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -758,7 +744,7 @@
   justify-content: space-between;
   align-items: center;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
   color: var(--ink-60);
 }
@@ -790,7 +776,7 @@
 .sectionEyebrow {
   margin: 0 0 6px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-40);
@@ -800,7 +786,7 @@
   margin: 0;
   max-width: 380px;
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--ink-60);
 }
@@ -822,7 +808,7 @@
   border: 1px solid var(--ink-20);
   border-radius: 50%;
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: var(--fs-md);
   letter-spacing: 0.08em;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.72);
@@ -843,7 +829,7 @@
   border: 1px solid var(--ink-10);
   background: var(--ink-05);
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--ink-60);
 }
@@ -943,7 +929,7 @@
   background: rgba(250, 247, 242, 0.9);
   border: 1px solid rgba(33, 26, 20, 0.12);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
@@ -974,7 +960,7 @@
 .storeCardFootMeta,
 .storeCardPick {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -993,7 +979,7 @@
   border-bottom-width: 2px;
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   color: var(--ink);
   font-family: var(--mono);
   font-weight: 600;
@@ -1040,7 +1026,7 @@
 
 .storeCardEnglishName {
   font-family: var(--serif);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1;
   font-style: italic;
   font-weight: 400;
@@ -1049,7 +1035,7 @@
 
 .storeCardArea {
   font-family: var(--zh-serif);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.55;
   color: var(--ink-60);
   display: -webkit-box;
@@ -1109,7 +1095,7 @@
 
 .selectedStoreCode {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   color: var(--red);
   text-transform: uppercase;
@@ -1118,7 +1104,7 @@
 .selectedStoreName {
   display: block;
   margin-top: 10px;
-  font-size: 28px;
+  font-size: var(--fs-3xl);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1127,7 +1113,7 @@
 .selectedStoreMeta {
   margin: 8px 0 0;
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.5;
   color: var(--ink-60);
 }
@@ -1141,7 +1127,7 @@
 .pendingTitle {
   margin: 0 0 6px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1150,7 +1136,7 @@
 .pendingText {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--ink-60);
 }
@@ -1161,7 +1147,7 @@
   justify-content: space-between;
   align-items: flex-end;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   color: var(--ink-40);
   text-transform: uppercase;
@@ -1330,7 +1316,7 @@
 
   .ctaPrimary {
     padding: 18px 22px;
-    font-size: 16px;
+    font-size: var(--fs-lg);
   }
 
   .dualActionRow {
@@ -1435,7 +1421,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    font-size: 17px;
+    font-size: var(--fs-xl);
   }
 
   .storeCardBottom,

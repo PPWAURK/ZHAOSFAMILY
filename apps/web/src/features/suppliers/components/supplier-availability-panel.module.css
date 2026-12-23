@@ -39,13 +39,13 @@
 .scopeOption strong,
 .storeIdentity strong {
   color: #0a0a0a;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .scopeOption small,
 .storeIdentity small {
   color: rgba(10, 10, 10, 0.68);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
@@ -73,7 +73,7 @@
   flex: 0 0 auto;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   color: rgba(10, 10, 10, 0.68);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .storeList {
@@ -104,7 +104,7 @@
   min-height: 24px;
   margin-top: 14px;
   color: rgba(10, 10, 10, 0.68);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .successText {
@@ -118,13 +118,13 @@
 .stateText {
   margin: 0;
   color: rgba(10, 10, 10, 0.68);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .errorRow {
   justify-content: space-between;
   color: #8c1414;
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 @media (max-width: 720px) {

@@ -73,7 +73,7 @@
 .hint {
   margin: 0;
   color: var(--ink-60);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .status {
@@ -107,7 +107,7 @@
   flex-basis: 100%;
   margin: 0;
   color: var(--red);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .primaryButton,
@@ -155,7 +155,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .table th,
@@ -455,7 +455,7 @@
   .matrix .cellInput {
     height: 42.5px;
     padding: 0 4px;
-    font-size: 13px;
+    font-size: var(--fs-base);
   }
 }
 
@@ -465,11 +465,15 @@
   }
 
   .matrix thead .storeHead {
-    font-size: 11px;
+    font-size: var(--fs-xs);
   }
 
   .matrix .cellInput {
     padding: 0 8px;
     font-size: 15px;
   }
+}
+
+.sectionTitle {
+  composes: display from "../../shared/styles/shell.module.css";
 }

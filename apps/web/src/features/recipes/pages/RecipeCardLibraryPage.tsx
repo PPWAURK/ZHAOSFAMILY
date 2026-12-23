@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { recipesQueryKeys } from "@zhao/api";
 import type { RecipeCardPage } from "@zhao/types";
@@ -21,6 +21,7 @@ import {
   fetchRecipeCategories,
 } from "@/features/recipes/services/recipesApi";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
+import { TopBar } from "@shared/ui";
 
 type OpenViewer = { cardId: number; cards: RecipeCardPage[] };
 
@@ -104,44 +105,15 @@ export default function RecipeCardLibraryPage() {
 
   return (
     <main className={shell.page}>
-      <header className={shell.top}>
-        <div className={shell.topLeft}>
-          <button
-            type="button"
-            className={`${shell.menuToggle} ${menuOpen ? shell.menuToggleOpen : ""}`}
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={shell.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-          <div className={shell.topIndex}>
-            <span>
-              <span className={shell.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY
-            </span>
-            <span>食谱 · RECIPES</span>
-          </div>
-        </div>
-        <div className={shell.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={shell.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${shell.topLangBtn} ${lang === option.value ? shell.topLangActive : ""}`}
-                onClick={() => setLang(option.value as RecipeCardLanguage)}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
+        menuLabels={menuLabels}
+        stage="食谱 · RECIPES"
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={(value) => setLang(value as RecipeCardLanguage)}
+      />
 
       <section className={styles.workspace}>{renderContent()}</section>
 

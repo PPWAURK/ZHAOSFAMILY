@@ -47,7 +47,7 @@
 
 .cardHint {
   margin: 0 0 16px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--ink-60);
 }
@@ -167,7 +167,7 @@
   border: 0;
   background: transparent;
   color: var(--ink-40);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   line-height: 1;
   cursor: pointer;
 }

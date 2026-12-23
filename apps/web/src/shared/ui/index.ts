@@ -11,3 +11,5 @@ export { default as Select } from "./Select";
 export { default as Switch } from "./Switch";
 export { TextArea, TextField } from "./TextField";
 export type { UiOption } from "./types";
+export { default as TopBar } from "./TopBar";
+export type { TopBarLanguage } from "./TopBar";
