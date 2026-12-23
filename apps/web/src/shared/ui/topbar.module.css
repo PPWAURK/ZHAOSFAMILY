@@ -116,7 +116,10 @@
 .topLangBtn {
   background: none;
   border: none;
-  padding: 0;
+  /* Enlarge the hit area (~25x34px) without moving the label: padding is
+     cancelled by the negative margin. */
+  padding: 10px 6px;
+  margin: -10px -6px;
   color: var(--ink-40);
   cursor: pointer;
   font: inherit;
