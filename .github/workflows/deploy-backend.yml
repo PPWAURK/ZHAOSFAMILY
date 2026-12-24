@@ -72,6 +72,17 @@ jobs:
           source: docker-compose.backend.yml
           target: ${{ secrets.DEPLOY_DIR }}
 
+      - name: Copy smoke test to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_SSH_HOST }}
+          username: ${{ secrets.DEPLOY_SSH_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_SSH_PORT }}
+          source: ops/smoke-test.sh
+          target: ${{ secrets.DEPLOY_DIR }}/ops
+          strip_components: 1
+
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -150,8 +161,14 @@ jobs:
               if [ "$code" = "200" ]; then ok=1; echo "health OK ($code) after try $i"; break; fi
               echo "health not ready ($code), retry $i/15"; sleep 3
             done
+            # --- smoke test (read-only GETs; failure rolls back like a failed health check) ---
+            if [ "$ok" = "1" ]; then
+              if ! bash "$DEPLOY_DIR/ops/smoke-test.sh" "http://127.0.0.1:${PORT:-3002}/${PREFIX:-api}"; then
+                ok=0
+              fi
+            fi
             if [ "$ok" != "1" ]; then
-              echo "::error::health check failed at $HEALTH_URL"
+              echo "::error::health or smoke check failed at $HEALTH_URL"
               docker logs zhao-family-backend --tail 40 2>&1 || true
               if [ -n "$PREV_IMAGE" ]; then
                 echo "rolling back to $PREV_IMAGE"

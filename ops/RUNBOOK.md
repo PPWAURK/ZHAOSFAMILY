@@ -1,6 +1,6 @@
 # 出事怎么办（单人维护版）
 
-最后核对：2026-12-24（命令都在生产机上看过状态，没有演练过的会标出来）。
+最后核对：2026-12-24（命令都在生产机上看过状态，没有演练过的会标出来）。冒烟测试可以随时手动跑：`ops/smoke-test.sh https://api.zhaosfamily.com/api`。
 
 - 生产机：`ssh -i ~/.ssh/zhao_deploy ubuntu@152.228.137.101`（sudo 免密）。后端目录 `/opt/zhao-family`。
 - 后端接口：`https://api.zhaosfamily.com/api`；网页：`https://zhaosfamily.com`（OVH 共享主机，静态文件）。
@@ -29,7 +29,7 @@ docker logs zhao-family-backend --tail 100
 1. 容器没在跑或一直重启：看日志里的报错。常见原因是 `apps/backend/.env` 缺变量、数据库或 Redis 连不上。
 2. 只是卡住：`docker restart zhao-family-backend`。
 3. Redis 挂了：`docker restart zhao-family-redis`（只存在线状态，丢了没关系）。
-4. 刚部署完就坏：部署工作流自己会做健康检查，不通过会自动换回上一个镜像。**能起来但行为不对的版本不会自动回滚**，走下面的手动回滚。
+4. 刚部署完就坏：部署工作流会先做健康检查，再跑 `ops/smoke-test.sh`（4 个只读请求：健康接口、一个公开列表、两个不带令牌应返回 401 的接口），任何一项不通过都会自动换回上一个镜像。冒烟测试没覆盖到的功能出问题，不会自动回滚，走下面的手动回滚。
 
 ### 手动回滚到上一个版本
 
