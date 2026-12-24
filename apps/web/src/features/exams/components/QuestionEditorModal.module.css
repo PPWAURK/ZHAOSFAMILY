@@ -28,7 +28,7 @@
   border: 0;
   background: none;
   color: var(--ink-60);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   cursor: pointer;
 }
 
@@ -145,5 +145,5 @@
 .footError {
   margin: 0 auto 0 0;
   color: var(--red-deep);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }

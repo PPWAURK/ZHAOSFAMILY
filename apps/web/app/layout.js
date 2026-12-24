@@ -1,3 +1,4 @@
+import "@shared/styles/tokens.css";
 import "@/app/globals.css";
 import AppProviders from "@/app/providers";
 import { AuthProvider } from "@/features/auth/context/AuthContext";

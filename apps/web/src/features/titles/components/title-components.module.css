@@ -65,8 +65,8 @@
   align-self: center;
   color: #17120f;
   display: block;
-  font-family: "Avenir Next", "Noto Sans SC", sans-serif;
-  font-size: 22px;
+  font-family: var(--ui-sans);
+  font-size: var(--fs-2xl);
   font-weight: 760;
   letter-spacing: 0;
   line-height: 1.18;
@@ -79,7 +79,7 @@
 .titleMeta {
   color: rgba(54, 38, 35, 0.58);
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -87,8 +87,8 @@
 }
 
 .titleMeta {
-  font-family: "DIN Alternate", "Avenir Next Condensed", "Noto Sans SC", sans-serif;
-  font-size: 10px;
+  font-family: var(--ui-sans);
+  font-size: var(--fs-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -114,14 +114,14 @@
 
 .titleGroupHeader h2 {
   color: #17120f;
-  font-size: 18px;
+  font-size: var(--fs-xl);
   margin: 0;
 }
 
 .titleGroupHeader span {
   color: rgba(54, 38, 35, 0.52);
-  font-family: "DIN Alternate", "Avenir Next Condensed", "Noto Sans SC", sans-serif;
-  font-size: 12px;
+  font-family: var(--ui-sans);
+  font-size: var(--fs-sm);
 }
 
 .titleGrid {
@@ -150,8 +150,8 @@
 
 .currentHeroText h1 {
   color: #17120f;
-  font-family: "Avenir Next", "Noto Sans SC", sans-serif;
-  font-size: 42px;
+  font-family: var(--ui-sans);
+  font-size: var(--fs-5xl);
   letter-spacing: 0;
   line-height: 1.08;
   margin: 8px 0 0;
@@ -159,7 +159,7 @@
 
 .currentHeroText p {
   color: rgba(54, 38, 35, 0.62);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.55;
   margin: 12px 0 0;
   max-width: 34rem;
@@ -168,7 +168,7 @@
 .titlePage {
   background: #f4f1ed;
   color: #17120f;
-  font-family: "Avenir Next", "Noto Sans SC", sans-serif;
+  font-family: var(--ui-sans);
   min-height: 100vh;
   padding: 44px min(5vw, 64px) 64px;
 }
@@ -208,6 +208,6 @@
   }
 
   .currentHeroText h1 {
-    font-size: 30px;
+    font-size: var(--fs-3xl);
   }
 }

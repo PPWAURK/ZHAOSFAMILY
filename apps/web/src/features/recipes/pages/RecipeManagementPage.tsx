@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import type {
   CreateRecipeRequest,
@@ -30,6 +30,7 @@ import {
 import { Field, Select, TextArea, TextField } from "@/shared/ui";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import styles from "@/features/recipes/recipe-management-page.module.css";
+import { TopBar } from "@shared/ui";
 
 type DashboardLanguage = "zh" | "en" | "fr";
 type EditableRecipe = Omit<
@@ -407,44 +408,15 @@ export default function RecipeManagementPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div className={styles.topLeft}>
-          <button
-            type="button"
-            className={`${styles.menuToggle} ${menuOpen ? styles.menuToggleOpen : ""}`}
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={styles.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-          <div className={styles.topIndex}>
-            <span>
-              <span className={styles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY
-            </span>
-            <span>食谱 · RECIPE LIBRARY</span>
-          </div>
-        </div>
-        <div className={styles.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={styles.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${styles.topLangBtn} ${lang === option.value ? styles.topLangActive : ""}`}
-                onClick={() => setLang(option.value as DashboardLanguage)}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
+        menuLabels={menuLabels}
+        stage="食谱 · RECIPE LIBRARY"
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={(value) => setLang(value as DashboardLanguage)}
+      />
 
       <motion.section
         className={styles.workspace}

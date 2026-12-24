@@ -20,9 +20,9 @@
 }
 
 .title {
+  composes: display from "../../styles/shell.module.css";
   margin: 0 0 10px;
-  font-size: 19px;
-  font-weight: 600;
+  font-size: var(--fs-xl);
 }
 
 .message {
@@ -41,7 +41,7 @@
 .confirm {
   padding: 9px 18px;
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;

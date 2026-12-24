@@ -14,7 +14,7 @@
   align-items: center;
   padding: 0 6px;
   font-family: var(--zh-serif);
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 /* Doubled selectors below beat the form kit's own width/min-width/padding. */
@@ -58,7 +58,7 @@
   width: 56px;
   min-height: 30px;
   padding: 2px 6px;
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .cellOk,
@@ -75,7 +75,7 @@
 .cellTotal {
   margin-left: 6px;
   color: var(--ink-60);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .cellTotal::before {
@@ -87,7 +87,7 @@
   padding-top: 12px;
   background: var(--ink-05);
   font-family: var(--zh-serif);
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 500;
 }
 
@@ -99,7 +99,7 @@
 .sumOk,
 .sumBad {
   padding: 4px 8px;
-  font-size: 13px;
+  font-size: var(--fs-base);
   border: 1px solid #2f7d4f;
   color: #2f7d4f;
 }
@@ -128,7 +128,7 @@
 .sectionHeader {
   margin: 0 0 12px;
   font-family: var(--zh-serif);
-  font-size: 18px;
+  font-size: var(--fs-xl);
 }
 
 .breakPanel {
@@ -149,7 +149,7 @@
 
 .breakCountdown {
   font-family: var(--mono);
-  font-size: 40px;
+  font-size: var(--fs-5xl);
   letter-spacing: 0.04em;
 }
 
@@ -171,5 +171,5 @@
   align-items: center;
   padding: 6px 0;
   border-bottom: 1px solid var(--ink-10);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }

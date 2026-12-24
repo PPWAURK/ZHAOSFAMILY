@@ -1,0 +1,173 @@
+/* Shared sticky top bar (menu toggle, breadcrumb index, language switch). */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--red);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--paper);
+}
+
+.top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 72px;
+  height: 3px;
+  background: var(--red);
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.menuToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 12px;
+  background: var(--red);
+  border: 1px solid var(--red);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.menuToggle:hover {
+  background: var(--red-deep);
+  border-color: var(--red-deep);
+  transform: translateY(-1px);
+}
+
+.menuToggleOpen,
+.menuToggleOpen:hover {
+  background: var(--paper);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.menuToggleIcon {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 14px;
+}
+
+.menuToggleIcon span {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.menuToggleOpen .menuToggleIcon span:nth-child(1) {
+  transform: translateY(4.5px) rotate(45deg);
+}
+
+.menuToggleOpen .menuToggleIcon span:nth-child(2) {
+  opacity: 0;
+}
+
+.menuToggleOpen .menuToggleIcon span:nth-child(3) {
+  transform: translateY(-4.5px) rotate(-45deg);
+}
+
+.topIndex {
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--ink-40);
+  font-weight: 500;
+}
+
+.topIndexBold {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.topLang {
+  display: flex;
+  gap: 14px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+}
+
+.topLangBtn {
+  background: none;
+  border: none;
+  /* Enlarge the hit area (~25x34px) without moving the label: padding is
+     cancelled by the negative margin. */
+  padding: 10px 6px;
+  margin: -10px -6px;
+  color: var(--ink-40);
+  cursor: pointer;
+  font: inherit;
+  transition: color 0.15s ease;
+}
+
+.topLangBtn:hover {
+  color: var(--ink);
+}
+
+.topLangBtnActive,
+.topLangBtnActive:hover {
+  color: var(--red);
+}
+
+.topLangSep {
+  color: var(--ink-20);
+}
+
+@media (max-width: 860px) {
+  .top,
+  .topLeft,
+  .topIndex {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .topLeft {
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .menuToggle {
+    min-height: 44px;
+  }
+
+  .topIndex,
+  .topLang {
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
+}

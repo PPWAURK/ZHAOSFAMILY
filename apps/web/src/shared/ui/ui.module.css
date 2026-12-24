@@ -12,20 +12,20 @@
 
 .fieldLabel {
   padding: 0;
-  font-family: var(--mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-60, rgba(10, 10, 10, 0.6));
 }
 
 .fieldHint {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--ink-60, rgba(10, 10, 10, 0.6));
 }
 
 .fieldError {
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--red, #c11616);
 }
 
@@ -38,8 +38,8 @@
   border-radius: 0;
   background: var(--paper-raised, #fff);
   color: var(--ink, #0a0a0a);
-  font-family: var(--serif, inherit);
-  font-size: 14px;
+  font-family: var(--serif);
+  font-size: var(--fs-md);
   transition: border-color 0.15s ease;
 }
 
@@ -121,8 +121,8 @@
   overflow-y: auto;
   list-style: none;
   outline: none;
-  font-family: var(--serif, inherit);
-  font-size: 14px;
+  font-family: var(--serif);
+  font-size: var(--fs-md);
 }
 
 .listItem {
@@ -153,7 +153,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
 
@@ -252,8 +252,8 @@
 .button {
   min-height: 36px;
   padding: 8px 14px;
-  font-family: var(--mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
   letter-spacing: 0.1em;
   cursor: pointer;
 }
@@ -295,7 +295,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: var(--fs-md);
   text-transform: capitalize;
 }
 
@@ -304,7 +304,7 @@
   height: 28px;
   border: 1px solid var(--ink-20, rgba(10, 10, 10, 0.2));
   background: transparent;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   cursor: pointer;
 }
 
@@ -322,8 +322,8 @@
 .calendarWeekday {
   padding: 4px 0;
   text-align: center;
-  font-family: var(--mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
   text-transform: uppercase;
   color: var(--ink-60, rgba(10, 10, 10, 0.6));
 }
@@ -332,8 +332,8 @@
   height: 32px;
   border: 1px solid transparent;
   background: transparent;
-  font-family: var(--mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 
@@ -372,8 +372,8 @@
 .calendarLink {
   border: 0;
   background: transparent;
-  font-family: var(--mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--red, #c11616);
@@ -465,5 +465,5 @@
 .timeInput {
   flex: 0 0 104px;
   width: 104px;
-  font-family: var(--mono, "JetBrains Mono", ui-monospace, monospace);
+  font-family: var(--mono);
 }

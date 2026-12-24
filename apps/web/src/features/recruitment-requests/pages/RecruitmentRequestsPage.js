@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
 import Sidebar from "@/features/dashboard/components/Sidebar";
@@ -13,6 +13,7 @@ import StoreRequestPanel from "@/features/recruitment-requests/components/StoreR
 import { RECRUITMENT_REQUEST_COPY } from "@/features/recruitment-requests/constants/recruitment-requests-copy";
 import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import styles from "@/features/recruitment-requests/recruitment-requests-page.module.css";
+import { TopBar } from "@shared/ui";
 
 export default function RecruitmentRequestsPage() {
   const { user } = useAuth();
@@ -24,50 +25,17 @@ export default function RecruitmentRequestsPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div className={styles.topLeft}>
-          <button
-            type="button"
-            className={`${styles.menuToggle} ${menuOpen ? styles.menuToggleOpen : ""}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={styles.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-
-          <div className={styles.topIndex}>
-            <span>
-              <span className={styles.topIndexBold}>ZHAO</span>
-              &nbsp;/&nbsp;{t.topFamily}
-            </span>
-            <span>{t.topStage}</span>
-            <span>{t.topCycle}</span>
-          </div>
-        </div>
-
-        <div className={styles.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={styles.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${styles.topLangBtn} ${
-                  lang === option.value ? styles.topLangBtnActive : ""
-                }`}
-                onClick={() => setLang(option.value)}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((prev) => !prev)}
+        menuLabels={menuLabels}
+        family={t.topFamily}
+        stage={t.topStage}
+        cycle={t.topCycle}
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={setLang}
+      />
 
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} lang={lang} />
 

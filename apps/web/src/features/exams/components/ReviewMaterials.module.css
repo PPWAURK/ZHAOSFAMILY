@@ -27,7 +27,7 @@
 
 .viewerHeader h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 .pdfViewer {
@@ -67,7 +67,7 @@
   z-index: 1;
   color: var(--paper);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   transform: translate(-50%, -50%);
 }

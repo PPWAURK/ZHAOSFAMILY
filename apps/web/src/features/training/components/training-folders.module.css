@@ -64,7 +64,7 @@
 .folderName {
   overflow: hidden;
   font-family: var(--zh-serif);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -74,7 +74,7 @@
   grid-column: 2 / 4;
   color: var(--ink-50);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
@@ -102,14 +102,14 @@
 .folderRequired {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
 
 .chevron {
   color: var(--ink-50);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   line-height: 1;
   transition: transform 0.15s ease;
 }
@@ -135,7 +135,7 @@
   padding: 28px 16px;
   border: 1px dashed var(--ink-20);
   color: var(--ink-50);
-  font-size: 13px;
+  font-size: var(--fs-base);
   text-align: center;
 }
 
@@ -145,7 +145,7 @@
   border: 1px solid var(--red);
   background: var(--red-soft);
   color: var(--red-deep);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 /* ---- material card ---- */
@@ -220,7 +220,7 @@
 .requiredTag {
   padding: 3px 8px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
@@ -252,7 +252,7 @@
   right: 12px;
   bottom: 6px;
   font-family: var(--zh-serif);
-  font-size: 64px;
+  font-size: var(--fs-6xl);
   font-weight: 700;
   line-height: 1;
   color: rgba(0, 0, 0, 0.08);
@@ -276,7 +276,7 @@
   border-radius: 50%;
   background: #fff;
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--fs-base);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   transform: translate(-50%, -50%);
 }
@@ -291,7 +291,7 @@
   background: rgba(0, 0, 0, 0.5);
   color: #fff;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -306,11 +306,11 @@
 }
 
 .title {
+  composes: display from "../../../shared/styles/shell.module.css";
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--fs-md);
   line-height: 1.4;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -323,7 +323,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--ink-50);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.5;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -354,7 +354,7 @@
 .status {
   color: var(--ink-70);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   white-space: nowrap;
 }

@@ -64,7 +64,7 @@
 
 .sub {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--ink-60);
 }
 
@@ -106,7 +106,7 @@
 
 .mono {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--ink-60);
   white-space: nowrap;
 }
@@ -120,4 +120,8 @@
 
 .detail:hover {
   text-decoration: underline;
+}
+
+.detail {
+  composes: tapXY from "../../../shared/styles/shell.module.css";
 }

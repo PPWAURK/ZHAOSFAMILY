@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 
@@ -14,6 +14,7 @@ import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import { DatePicker } from "@/shared/ui";
 import shell from "@/features/order-history/order-history-page.module.css";
 import styles from "@/features/order-history/order-stats-page.module.css";
+import { TopBar } from "@shared/ui";
 
 const COPY = {
   zh: {
@@ -379,50 +380,17 @@ export default function OrderStatsPage() {
 
   return (
     <main className={shell.page}>
-      <header className={shell.top}>
-        <div className={shell.topLeft}>
-          <button
-            type="button"
-            className={`${shell.menuToggle} ${menuOpen ? shell.menuToggleOpen : ""}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={shell.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-
-          <div className={shell.topIndex}>
-            <span>
-              <span className={shell.topIndexBold}>ZHAO</span>
-              &nbsp;/&nbsp;{t.topFamily}
-            </span>
-            <span>{t.topStage}</span>
-            <span>{t.topCycle}</span>
-          </div>
-        </div>
-
-        <div className={shell.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={shell.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${shell.topLangBtn} ${
-                  lang === option.value ? shell.topLangBtnActive : ""
-                }`}
-                onClick={() => setLang(option.value)}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((prev) => !prev)}
+        menuLabels={menuLabels}
+        family={t.topFamily}
+        stage={t.topStage}
+        cycle={t.topCycle}
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={setLang}
+      />
 
       <motion.section
         className={shell.main}

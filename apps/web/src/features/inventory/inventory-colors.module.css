@@ -67,7 +67,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: #4b5563;
 }
 

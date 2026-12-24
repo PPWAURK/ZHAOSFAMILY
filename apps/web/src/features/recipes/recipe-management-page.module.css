@@ -1,19 +1,8 @@
 .page {
-  --red: #c11616;
-  --ink: #0a0a0a;
-  --paper: #fffdf9;
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
   font-family: "Noto Serif", "Noto Serif SC", "Songti SC", serif;
-}
-.top {
-  align-items: center;
-  border-bottom: 1px solid rgba(10, 10, 10, 0.15);
-  display: flex;
-  justify-content: space-between;
-  min-height: 72px;
-  padding: 0 4vw;
 }
 .topLeft,
 .topIndex,
@@ -27,9 +16,6 @@
 .timeFields {
   align-items: center;
   display: flex;
-}
-.topLeft {
-  gap: 22px;
 }
 .menuToggle,
 .topLang button,
@@ -47,31 +33,12 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.menuToggle {
-  border: 1px solid var(--ink);
-  min-height: 36px;
-  padding: 0 12px;
-}
-.topIndex {
-  flex-wrap: wrap;
-  font:
-    11px/1.2 "JetBrains Mono",
-    monospace;
-  gap: 12px;
-  letter-spacing: 0.08em;
-}
 .topIndex strong {
   font-weight: 800;
-}
-.topLang {
-  gap: 7px;
 }
 .topLang button {
   color: rgba(10, 10, 10, 0.45);
   padding: 8px 0;
-}
-.topLangActive {
-  color: var(--red) !important;
 }
 .workspace {
   margin: 0 auto;
@@ -113,7 +80,7 @@
 }
 .heading > div > p:last-child {
   color: rgba(10, 10, 10, 0.62);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   line-height: 1.65;
   margin: 18px 0 0;
   max-width: 540px;
@@ -133,7 +100,7 @@
   white-space: nowrap;
 }
 .primaryButton span {
-  font-size: 17px;
+  font-size: var(--fs-xl);
   margin-left: 7px;
 }
 .layout {
@@ -211,7 +178,7 @@
   color: var(--red);
 }
 .recipeRow strong {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -240,7 +207,7 @@
   text-transform: uppercase;
 }
 .editorHead h2 {
-  font-size: 28px;
+  font-size: var(--fs-3xl);
   font-weight: 500;
   letter-spacing: -0.04em;
   margin: 0;
@@ -289,7 +256,7 @@
 }
 .assignment > div > span {
   color: rgba(10, 10, 10, 0.58);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.5;
 }
 .roleChoices {
@@ -300,7 +267,7 @@
 .roleChoices button {
   border: 1px solid rgba(10, 10, 10, 0.2);
   font-family: "Noto Serif", "Noto Serif SC", serif;
-  font-size: 13px;
+  font-size: var(--fs-base);
   letter-spacing: 0;
   min-height: 32px;
   padding: 0 10px;
@@ -321,13 +288,13 @@
   margin-bottom: 12px;
 }
 .sectionHeading h3 {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 500;
   margin: 0;
 }
 .sectionHeading button {
   color: var(--red);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
 }
 .ingredients,
 .steps {
@@ -395,17 +362,11 @@
   }
 }
 @media (max-width: 620px) {
-  .top {
-    padding: 0 18px;
-  }
-  .topIndex span:last-child {
-    display: none;
-  }
   .workspace {
     padding: 34px 18px 50px;
   }
   .heading h1 {
-    font-size: 48px;
+    font-size: var(--fs-5xl);
   }
   .editor {
     padding: 22px 0;
@@ -437,138 +398,9 @@
 
 /* Keep the shell identical to the existing dashboard modules. */
 .page {
-  --red-deep: #8c1414;
-  --red-soft: rgba(193, 22, 22, 0.08);
-  --ink-40: rgba(10, 10, 10, 0.4);
-  --ink-20: rgba(10, 10, 10, 0.2);
-  --paper: #ffffff;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
   display: grid;
   grid-template-rows: auto 1fr;
   padding: 40px 56px;
-}
-
-.top {
-  gap: 24px;
-  min-height: auto;
-  padding: 0 0 18px;
-  position: sticky;
-  top: 0;
-  z-index: 30;
-}
-
-.top::after {
-  background: var(--red);
-  bottom: -1px;
-  content: "";
-  height: 3px;
-  left: 0;
-  position: absolute;
-  width: 72px;
-}
-
-.topLeft {
-  gap: 20px;
-  min-width: 0;
-}
-
-.menuToggle {
-  align-items: center;
-  background: var(--red);
-  border: 1px solid var(--red);
-  color: #fff;
-  display: inline-flex;
-  font-family: var(--mono);
-  font-size: 11px;
-  gap: 10px;
-  letter-spacing: 0.18em;
-  min-height: 0;
-  padding: 9px 16px 9px 12px;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.menuToggle:hover {
-  background: var(--red-deep);
-  border-color: var(--red-deep);
-  transform: translateY(-1px);
-}
-
-.menuToggleOpen,
-.menuToggleOpen:hover {
-  background: var(--paper);
-  border-color: var(--red);
-  color: var(--red);
-}
-
-.menuToggleIcon {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 3px;
-  justify-content: center;
-  width: 14px;
-}
-
-.menuToggleIcon span {
-  background: currentColor;
-  display: block;
-  height: 1.5px;
-  transition:
-    transform 0.25s ease,
-    opacity 0.2s ease;
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(1) {
-  transform: translateY(4.5px) rotate(45deg);
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(2) {
-  opacity: 0;
-}
-
-.menuToggleOpen .menuToggleIcon span:nth-child(3) {
-  transform: translateY(-4.5px) rotate(-45deg);
-}
-
-.topIndex {
-  color: var(--ink-40);
-  font-family: var(--mono);
-  font-weight: 500;
-  gap: 18px;
-}
-
-.topIndexBold {
-  color: var(--ink);
-}
-
-.topLang {
-  font-family: var(--mono);
-  font-size: 11px;
-  gap: 14px;
-  letter-spacing: 0.08em;
-}
-
-.topLangBtn {
-  color: var(--ink-40) !important;
-  font: inherit !important;
-  padding: 0 !important;
-  transition: color 0.15s ease;
-}
-
-.topLangBtn:hover {
-  color: var(--ink) !important;
-}
-
-.topLangActive,
-.topLangActive:hover {
-  color: var(--red) !important;
-}
-
-.topLangSep {
-  color: var(--ink-20);
 }
 
 .imageField {
@@ -633,10 +465,6 @@
 @media (max-width: 620px) {
   .page {
     padding: 24px 18px;
-  }
-
-  .top {
-    padding: 0 0 16px;
   }
 }
 

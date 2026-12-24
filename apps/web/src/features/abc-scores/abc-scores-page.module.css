@@ -1,15 +1,4 @@
 .page {
-  --red: #c11616;
-  --red-deep: #8c1414;
-  --ink: #0a0a0a;
-  --ink-80: rgba(10, 10, 10, 0.8);
-  --ink-60: rgba(10, 10, 10, 0.6);
-  --ink-40: rgba(10, 10, 10, 0.4);
-  --ink-20: rgba(10, 10, 10, 0.2);
-  --ink-10: rgba(10, 10, 10, 0.1);
-  --ink-05: rgba(10, 10, 10, 0.05);
-  --paper: #fdfcf9;
-  --paper-raised: #ffffff;
   --surface: #f3f0e9;
   --gold: oklch(0.68 0.15 83);
   --gold-soft: oklch(0.96 0.035 83);
@@ -17,8 +6,6 @@
   --silver-soft: oklch(0.96 0.009 255);
   --bronze: oklch(0.58 0.1 53);
   --bronze-soft: oklch(0.955 0.025 53);
-  --serif: "Poppins", "Noto Serif", "Noto Serif SC", "Songti SC", serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
 
   min-height: 100vh;
   display: grid;
@@ -28,101 +15,6 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--serif);
-}
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--red);
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--paper);
-  min-width: 0;
-}
-
-.topLeft {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-}
-
-.menuToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px 9px 12px;
-  background: var(--red);
-  border: 1px solid var(--red);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.menuToggle:hover {
-  background: var(--red-deep);
-}
-
-.menuToggleIcon {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.menuToggleIcon span {
-  width: 16px;
-  height: 2px;
-  background: currentColor;
-}
-
-.topIndex {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-60);
-  min-width: 0;
-}
-
-.topIndexBold {
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.topLang {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--mono);
-  font-size: 12px;
-}
-
-.topLangSep {
-  color: var(--ink-20);
-}
-
-.topLangBtn {
-  background: none;
-  border: none;
-  color: var(--ink-40);
-  cursor: pointer;
-  letter-spacing: 0.1em;
-}
-
-.topLangBtnActive {
-  color: var(--red);
-  font-weight: 700;
 }
 
 .main {
@@ -135,7 +27,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--red);
@@ -149,10 +41,10 @@
 }
 
 .title {
+  composes: display from "../../shared/styles/shell.module.css";
   max-width: 760px;
   margin: 14px 0 14px;
   font-size: clamp(36px, 4vw, 54px);
-  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.02;
 }
@@ -165,7 +57,7 @@
 .lede {
   max-width: 680px;
   color: var(--ink-60);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.75;
 }
 
@@ -189,7 +81,7 @@
 
 .cycleLabel {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-60);
@@ -209,7 +101,7 @@
 
 .cycleStatus {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 5px 7px;
@@ -238,7 +130,7 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   color: var(--ink-80);
 }
@@ -281,7 +173,7 @@
   border: 1px solid var(--red);
   color: #fff;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -303,7 +195,7 @@
   border: 1px solid var(--ink-20);
   color: var(--ink-80);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -325,7 +217,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--ink-10);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.03em;
   color: var(--ink-60);
 }
@@ -340,13 +232,13 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .table th {
   text-align: left;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-60);
@@ -405,7 +297,7 @@
 }
 
 .storeAddress {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--ink-40);
 }
 
@@ -416,7 +308,7 @@
 
 .scoreEmpty {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--ink-40);
 }
 
@@ -432,7 +324,7 @@
   border: none;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   cursor: pointer;
   padding: 0;
   text-decoration: underline;
@@ -446,7 +338,7 @@
 .reportLink {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--red);
   margin-right: 8px;
 }
@@ -489,7 +381,7 @@
 
 .gradeSectionHeading h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -627,7 +519,7 @@
   place-items: center;
   color: var(--ink-60);
   font-family: var(--serif);
-  font-size: 26px;
+  font-size: var(--fs-3xl);
   font-weight: 600;
 }
 
@@ -647,7 +539,7 @@
   border-color: currentColor;
   border-radius: 50%;
   color: var(--ink);
-  font-size: 17px;
+  font-size: var(--fs-xl);
 }
 
 .gradeStoreCardS .gradeBadge {
@@ -673,7 +565,7 @@
 .gradeStoreNotes {
   margin: 0;
   color: var(--ink-80);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
@@ -716,7 +608,7 @@
   margin: 4px 0 0;
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .modalHeader {
@@ -728,14 +620,14 @@
 }
 
 .modalTitle {
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
 }
 
 .modalClose {
   background: none;
   border: none;
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   cursor: pointer;
   color: var(--ink-60);
 }
@@ -756,7 +648,7 @@
 
 .formError {
   color: var(--red);
-  font-size: 13px;
+  font-size: var(--fs-base);
   margin: 4px 0 12px;
 }
 
@@ -764,7 +656,7 @@
 .previewTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .previewTable th,
@@ -787,7 +679,7 @@
   border: 1px dashed var(--ink-20);
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .backRow {
@@ -796,7 +688,7 @@
 
 .backLink {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--red);
@@ -807,7 +699,7 @@
   padding-top: 18px;
   border-top: 1px solid var(--ink-10);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-40);
@@ -820,7 +712,7 @@
   border: 1px solid var(--red);
   color: var(--red);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -857,49 +749,21 @@
     padding: 20px;
   }
 
-  .top {
-    align-items: flex-start;
-    gap: 16px;
-    padding-bottom: 14px;
-  }
-
-  .topLeft {
-    gap: 12px;
-  }
-
-  .menuToggle {
-    padding: 9px 11px;
-  }
-
-  .menuToggle {
-    font-size: 0;
-  }
-
-  .topIndex {
-    font-size: 9px;
-    letter-spacing: 0.09em;
-  }
-
-  .topLang {
-    gap: 3px;
-    font-size: 10px;
-  }
-
   .main {
     padding: 40px 0 28px;
   }
 
   .kicker {
-    font-size: 10px;
+    font-size: var(--fs-2xs);
     letter-spacing: 0.14em;
   }
 
   .title {
-    font-size: 36px;
+    font-size: var(--fs-4xl);
   }
 
   .lede {
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
 
   .cycleBar {
@@ -935,7 +799,7 @@
   }
 
   .gradeSectionHeading h2 {
-    font-size: 17px;
+    font-size: var(--fs-xl);
   }
 
   .gradeStoreGrid {
@@ -961,7 +825,7 @@
   }
 
   .footer {
-    font-size: 9px;
+    font-size: var(--fs-2xs);
   }
 }
 
@@ -970,4 +834,8 @@
   .progressFill {
     transition: none;
   }
+}
+
+.backLink {
+  composes: tapXY from "../../shared/styles/shell.module.css";
 }

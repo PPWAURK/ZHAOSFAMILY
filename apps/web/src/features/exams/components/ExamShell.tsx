@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import Sidebar from "@/features/dashboard/components/Sidebar";
 import {
@@ -11,6 +11,7 @@ import dashboardStyles from "@/features/dashboard/dashboard-page.module.css";
 
 import { toUiLanguage, type ExamUiLanguage } from "../constants/exam-languages";
 import styles from "../exams.module.css";
+import { TopBar } from "@shared/ui";
 
 type ExamShellProps = {
   lang: ExamUiLanguage;
@@ -35,44 +36,15 @@ export default function ExamShell({
 
   return (
     <main className={`${dashboardStyles.page} ${styles.page}`}>
-      <header className={dashboardStyles.top}>
-        <div className={dashboardStyles.topLeft}>
-          <button
-            type="button"
-            className={`${dashboardStyles.menuToggle} ${isMenuOpen ? dashboardStyles.menuToggleOpen : ""}`}
-            onClick={() => setIsMenuOpen((open) => !open)}
-            aria-expanded={isMenuOpen}
-            aria-label={isMenuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={dashboardStyles.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {isMenuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-          <div className={dashboardStyles.topIndex}>
-            <span>
-              <span className={dashboardStyles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY
-            </span>
-            <span>EXAM</span>
-          </div>
-        </div>
-        <div className={dashboardStyles.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={dashboardStyles.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${dashboardStyles.topLangBtn} ${lang === option.value ? dashboardStyles.topLangBtnActive : ""}`}
-                onClick={() => onLanguageChange(toUiLanguage(option.value))}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={isMenuOpen}
+        onToggleMenu={() => setIsMenuOpen((open) => !open)}
+        menuLabels={menuLabels}
+        stage="EXAM"
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={(value) => onLanguageChange(toUiLanguage(value))}
+      />
 
       <section className={styles.content}>
         <p className={styles.kicker}>{kicker}</p>

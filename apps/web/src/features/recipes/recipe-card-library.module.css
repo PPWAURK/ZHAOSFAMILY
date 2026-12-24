@@ -1,12 +1,4 @@
 .workspace {
-  --red: #c11616;
-  --ink: #0a0a0a;
-  --ink-60: rgba(10, 10, 10, 0.6);
-  --ink-40: rgba(10, 10, 10, 0.4);
-  --ink-20: rgba(10, 10, 10, 0.2);
-  --ink-10: rgba(10, 10, 10, 0.1);
-  --ink-05: rgba(10, 10, 10, 0.05);
-  --paper: #fffdf9;
   box-sizing: border-box;
   margin: 0 auto;
   max-width: 960px;
@@ -38,8 +30,8 @@
 
 .kicker {
   color: var(--red);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.18em;
   margin: 0;
@@ -49,16 +41,16 @@
 .countBadge {
   background: var(--red);
   color: var(--paper);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 14px;
+  font-family: var(--mono);
+  font-size: var(--fs-md);
   font-weight: 700;
   padding: 2px 9px;
 }
 
 .meta {
   color: var(--ink-60);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
   font-weight: 600;
   margin: 0;
 }
@@ -82,7 +74,7 @@
   color: var(--ink);
   flex: 1;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   min-height: 48px;
   outline: none;
 }
@@ -92,7 +84,7 @@
   border: 0;
   color: var(--ink-40);
   cursor: pointer;
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   height: 36px;
   width: 36px;
 }
@@ -126,14 +118,14 @@
 
 .tileCount {
   color: var(--red);
-  font-size: 32px;
+  font-size: var(--fs-4xl);
   font-weight: 500;
   line-height: 1.1;
 }
 
 .tileName {
   flex: 1;
-  font-size: 17px;
+  font-size: var(--fs-xl);
   line-height: 1.3;
 }
 
@@ -143,8 +135,8 @@
   border: 0;
   color: var(--red);
   cursor: pointer;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.08em;
   min-height: 40px;
@@ -158,7 +150,7 @@
 }
 
 .sectionHead h2 {
-  font-size: 28px;
+  font-size: var(--fs-3xl);
   font-weight: 500;
   margin: 0;
 }
@@ -195,26 +187,26 @@
 
 .rowTag {
   color: var(--red);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
 .rowTitle {
-  font-size: 19px;
+  font-size: var(--fs-xl);
   line-height: 1.3;
 }
 
 .rowSubtitle {
   color: var(--ink-60);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .pageChip {
   border: 1px solid var(--ink-20);
   color: var(--ink-60);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
   font-weight: 700;
   padding: 3px 8px;
   white-space: nowrap;
@@ -222,7 +214,7 @@
 
 .chevron {
   color: var(--ink-40);
-  font-size: 22px;
+  font-size: var(--fs-2xl);
 }
 
 .state {
@@ -242,7 +234,7 @@
   border: 1px solid var(--red);
   color: var(--red);
   cursor: pointer;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-weight: 700;
   min-height: 44px;
   padding: 0 22px;
@@ -251,11 +243,6 @@
 /* ---- full-screen PDF viewer ---- */
 
 .viewer {
-  --red: #c11616;
-  --ink: #0a0a0a;
-  --ink-60: rgba(10, 10, 10, 0.6);
-  --ink-10: rgba(10, 10, 10, 0.1);
-  --paper: #fffdf9;
   background: var(--paper);
   color: var(--ink);
   display: flex;
@@ -282,7 +269,7 @@
 }
 
 .viewerTitles h2 {
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 500;
   margin: 0;
   overflow: hidden;
@@ -294,7 +281,7 @@
   background: transparent;
   border: 0;
   cursor: pointer;
-  font-size: 30px;
+  font-size: var(--fs-3xl);
   height: 44px;
   width: 44px;
 }
@@ -356,8 +343,8 @@
   align-items: center;
   color: rgba(189, 40, 40, 0.28);
   display: flex;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 15px;
+  font-family: var(--mono);
+  font-size: var(--fs-md);
   font-weight: 800;
   justify-content: center;
   left: 50%;
@@ -386,8 +373,8 @@
   border: 0;
   color: var(--red);
   cursor: pointer;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: var(--fs-base);
   font-weight: 700;
   letter-spacing: 0.06em;
   min-height: 48px;
@@ -417,15 +404,15 @@
   border: 1px solid var(--ink-10);
   color: var(--ink);
   cursor: pointer;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 18px;
+  font-family: var(--mono);
+  font-size: var(--fs-xl);
   font-weight: 700;
   height: 44px;
   min-width: 44px;
 }
 
 .zoomValue {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   min-width: 64px;
 }
 

@@ -24,8 +24,8 @@
 
 .fieldLabel {
   color: var(--ink-50, #6b6b6b);
-  font-family: var(--mono, monospace);
-  font-size: 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -39,7 +39,7 @@
 
 .resultCount {
   color: var(--ink, #0a0a0a);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .clearButton,
@@ -49,8 +49,8 @@
   border: 1px solid var(--ink, #0a0a0a);
   background: var(--paper, #fff);
   color: var(--ink, #0a0a0a);
-  font-family: var(--mono, monospace);
-  font-size: 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -74,8 +74,8 @@
 .pageInfo {
   min-width: 64px;
   color: var(--ink-50, #6b6b6b);
-  font-family: var(--mono, monospace);
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
   text-align: center;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/context/AuthContext";
 import Sidebar from "@/features/dashboard/components/Sidebar";
@@ -31,6 +31,7 @@ import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import { Select } from "@/shared/ui";
 import dashboardStyles from "@/features/dashboard/dashboard-page.module.css";
 import styles from "@/features/dashboard/platform-report-page.module.css";
+import { TopBar } from "@shared/ui";
 
 function getCurrentParisMonth(): string {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -166,46 +167,17 @@ export default function PlatformReportPage() {
 
   return (
     <main className={`${dashboardStyles.page} ${styles.page}`}>
-      <header className={dashboardStyles.top}>
-        <div className={dashboardStyles.topLeft}>
-          <button
-            type="button"
-            className={`${dashboardStyles.menuToggle} ${menuOpen ? dashboardStyles.menuToggleOpen : ""}`}
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={dashboardStyles.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-          <div className={dashboardStyles.topIndex}>
-            <span>
-              <span className={dashboardStyles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY
-            </span>
-            <span>REPORT</span>
-          </div>
-        </div>
-        <div className={dashboardStyles.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option, index) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={dashboardStyles.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${dashboardStyles.topLangBtn} ${lang === option.value ? dashboardStyles.topLangBtnActive : ""}`}
-                onClick={() => {
-                  if (typeof setLang === "function") setLang(option.value);
-                }}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
+        menuLabels={menuLabels}
+        stage="REPORT"
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={(value) => {
+          if (typeof setLang === "function") setLang(value);
+        }}
+      />
 
       <section className={styles.content}>
         <p className={styles.kicker}>ZHAO · PLATFORM REPORT</p>

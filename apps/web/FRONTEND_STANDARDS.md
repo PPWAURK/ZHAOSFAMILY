@@ -184,6 +184,22 @@ app route
 - 文本不能溢出按钮、卡片、表格单元格。
 - 移动端和桌面端都必须考虑布局可用性。
 
+### 9.1 视觉 Token 与共享样式
+
+全站视觉(红 / 黑 / 白编辑风格)由全局 token 统一,**不要在页面模块里重新定义**:
+
+- Token 定义在 `src/shared/styles/tokens.css`(`:root`),由 `app/layout.js` 引入:
+  - 颜色:`--red`、`--red-deep`、`--red-soft(-2)`、`--ink` 及 `--ink-80/70/60/50/40/20/10/05`、`--paper`、`--paper-raised`、`--surface`、`--control-border(-hover)`、`--ok`、`--warn`
+  - 字体:`--serif`(正文)、`--zh-serif`、`--mono`(标签/数据)、`--ui-sans`、`--display`(标题)
+  - 字号阶梯:`--fs-2xs`(10) / `xs`(11) / `sm`(12) / `base`(13) / `md`(14) / `lg`(16) / `xl`(18) / `2xl`(22) / `3xl`(28);超大展示字号用 `clamp()`
+  - 圆角 `--radius-*`、阴影 `--shadow-*`、焦点环 `--focus-ring`、间距 `--space-*`(4px 栅格)
+- 禁止在页面 `*.module.css` 里重新声明上述 token(如 `--red:`、`--paper:`),也不要写裸 `font-size: Npx`、裸 `monospace` 字体栈。页面特有的变量(如 `--gold`、`--ink-35`)可以保留。
+- 共享布局块:
+  - `src/shared/ui` 的 `TopBar`(菜单按钮 + 面包屑 + 语言切换)。新页面一律使用它,不要再复制顶栏 JSX/CSS。
+  - `src/shared/styles/shell.module.css` 提供 `page`、`kicker`、`kickerDot`、`footer`、`display`。页面模块通过 `composes: page from "<相对路径>/shell.module.css"` 引入,再在同一规则里追加页面特有声明。
+- 标题:`h1`/`h2` 全局使用 `--display` 字体;带标题 class(`.title`、`.sectionTitle` 等)的规则请 `composes: display from …`,不要自己写 `font-family` / `font-weight` / `-webkit-text-stroke`。
+- 回退防护:`pnpm lint` 会运行 `scripts/check-css-tokens.mjs`(只降不升的计数棘轮)。清理违规后请同步降低其中的 `BASELINE`,不要提高。
+
 ## 10. 命名规范
 
 命名必须体现真实业务语义。

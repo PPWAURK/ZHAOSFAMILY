@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 import Sidebar from "@/features/dashboard/components/Sidebar";
 import {
@@ -26,6 +26,7 @@ import { usePreferredLanguage } from "@/shared/hooks/usePreferredLanguage";
 import { Field, Select } from "@/shared/ui";
 import pageStyles from "@/features/inventory/inventory-page.module.css";
 import styles from "@/features/inventory/inventory-tabs.module.css";
+import { TopBar } from "@shared/ui";
 
 type Props = {
   supplierId: OfficeSupplierId;
@@ -51,46 +52,15 @@ export default function InventoryPage({ supplierId, tab, onNavigate }: Props) {
 
   return (
     <main className={pageStyles.page}>
-      <header className={pageStyles.top}>
-        <div className={pageStyles.topLeft}>
-          <button
-            type="button"
-            className={`${pageStyles.menuToggle} ${menuOpen ? pageStyles.menuToggleOpen : ""}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? menuLabels.close : menuLabels.open}
-          >
-            <span className={pageStyles.menuToggleIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {menuOpen ? menuLabels.close : menuLabels.open}
-          </button>
-          <div className={pageStyles.topIndex}>
-            <span>
-              <span className={pageStyles.topIndexBold}>ZHAO</span>&nbsp;/&nbsp;FAMILY
-            </span>
-            <span>{t.topStage}</span>
-          </div>
-        </div>
-        <div className={pageStyles.topLang} role="group" aria-label="Language">
-          {DASHBOARD_LANGUAGES.map((option: { value: string; label: string }, index: number) => (
-            <Fragment key={option.value}>
-              {index > 0 ? <span className={pageStyles.topLangSep}>/</span> : null}
-              <button
-                type="button"
-                className={`${pageStyles.topLangBtn} ${
-                  lang === option.value ? pageStyles.topLangBtnActive : ""
-                }`}
-                onClick={() => setLang(option.value as InventoryLang)}
-              >
-                {option.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      </header>
+      <TopBar
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
+        menuLabels={menuLabels}
+        stage={t.topStage}
+        lang={lang}
+        languages={DASHBOARD_LANGUAGES}
+        onLangChange={(value) => setLang(value as InventoryLang)}
+      />
 
       <section className={pageStyles.main}>
         <p className={pageStyles.kicker}>

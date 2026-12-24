@@ -12,7 +12,7 @@
   margin: 0 0 20px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.18em;
 }
@@ -31,7 +31,7 @@
 .subtitle {
   margin: 0 0 28px 22px;
   color: var(--ink-60);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 
@@ -48,7 +48,7 @@
   width: min(280px, 100%);
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.05em;
 }
 
@@ -75,7 +75,7 @@
 .metrics span {
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .metrics strong {
@@ -96,7 +96,7 @@
 .sectionHeading h2 {
   margin: 0;
   font-family: var(--zh-serif);
-  font-size: 24px;
+  font-size: var(--fs-2xl);
   font-weight: 500;
 }
 
@@ -126,7 +126,7 @@
   border-collapse: collapse;
   text-align: left;
   font-family: var(--ui-sans);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .table th,
@@ -139,7 +139,7 @@
 .table thead th {
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -166,7 +166,7 @@
 .storeDetailsButton span {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 500;
 }
 
@@ -188,7 +188,7 @@
 .moduleDetails {
   margin-top: 6px;
   color: var(--ink-60);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .moduleDetails summary {
@@ -205,7 +205,7 @@
 .note {
   margin: 28px 0 0;
   color: var(--ink-60);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 
@@ -216,7 +216,7 @@
   gap: 16px;
   margin-top: 16px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .pagination button {
@@ -237,7 +237,7 @@
   border-top: 1px solid var(--ink-10);
   color: var(--ink-40);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
